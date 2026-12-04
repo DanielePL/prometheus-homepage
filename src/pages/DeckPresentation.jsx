@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Head } from 'vite-react-ssg'
-import { ArrowRight, Maximize } from 'lucide-react'
+import { ArrowRight, Maximize, X } from 'lucide-react'
 
 /* /praesentation/?d=<slug> — a slide deck for one meeting, fullscreen, on our
  * own domain (owner, 2026-11-05: no claude.ai bar, fast, protected).
@@ -18,14 +18,19 @@ import { ArrowRight, Maximize } from 'lucide-react'
  *
  * Keys: → / space / PageDown (clickers send these) forward, ← / PageUp back,
  * F fullscreen, Home/End. Click the right part to go on, swipe on a tablet.
+ *
+ * A deck may carry its own stylesheet (`css`, from project/deck.css). Links in
+ * a slide open in a new tab and do not turn the page (live demo, 2026-12-04).
+ * An image with class "zoom" opens full screen on click; Escape, the X or a
+ * click anywhere closes it.
  */
 
 const WIDTH = 1920
 const HEIGHT = 1080
 
 const COPY = {
-  de: { title: 'Präsentation', label: 'Zugangscode', open: 'Öffnen', wrong: 'Dieser Code stimmt nicht.', missing: 'Diese Präsentation gibt es nicht.', hint: 'Sie haben den Code von Ihrem Ansprechpartner erhalten.', fullscreen: 'Vollbild' },
-  en: { title: 'Presentation', label: 'Access code', open: 'Open', wrong: 'That code is not right.', missing: 'This presentation does not exist.', hint: 'Your Prometheus contact gave you the code.', fullscreen: 'Fullscreen' },
+  de: { title: 'Präsentation', label: 'Zugangscode', open: 'Öffnen', wrong: 'Dieser Code stimmt nicht.', missing: 'Diese Präsentation gibt es nicht.', hint: 'Sie haben den Code von Ihrem Ansprechpartner erhalten.', fullscreen: 'Vollbild', close: 'Schliessen' },
+  en: { title: 'Presentation', label: 'Access code', open: 'Open', wrong: 'That code is not right.', missing: 'This presentation does not exist.', hint: 'Your Prometheus contact gave you the code.', fullscreen: 'Fullscreen', close: 'Close' },
 }
 
 /* The slide format assumes these defaults; the site's reset removes them. */
@@ -89,6 +94,7 @@ function Gate({ copy, busy, error, onSubmit }) {
 function Slides({ deck, copy }) {
   const [i, setI] = useState(0)
   const [scale, setScale] = useState(0)
+  const [zoom, setZoom] = useState(null)
   const total = deck.slides.length
   const go = useCallback((n) => setI((cur) => Math.max(0, Math.min(total - 1, typeof n === 'function' ? n(cur) : n))), [total])
 
@@ -115,6 +121,7 @@ function Slides({ deck, copy }) {
 
   useEffect(() => {
     const onKey = (e) => {
+      if (zoom) { if (e.key === 'Escape') { e.preventDefault(); setZoom(null) } return }
       if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); go((c) => c + 1) }
       else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go((c) => c - 1) }
       else if (e.key === 'Home') go(0)
@@ -123,7 +130,7 @@ function Slides({ deck, copy }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go, total, fullscreen])
+  }, [go, total, fullscreen, zoom])
 
   const x0 = useRef(null)
 
@@ -131,10 +138,12 @@ function Slides({ deck, copy }) {
     <main
       className="fixed inset-0 overflow-hidden bg-black select-none"
       onClick={(e) => {
-        if (e.target.closest('button')) return
+        if (e.target.closest('button') || e.target.closest('a')) return
+        const img = e.target.closest('img.zoom')
+        if (img) { setZoom({ src: img.currentSrc || img.src, alt: img.alt || '' }); return }
         go((c) => c + (e.clientX > window.innerWidth / 3 ? 1 : -1))
       }}
-      onTouchStart={(e) => { x0.current = e.touches[0].clientX }}
+      onTouchStart={(e) => { x0.current = zoom ? null : e.touches[0].clientX }}
       onTouchEnd={(e) => {
         if (x0.current === null) return
         const dx = e.changedTouches[0].clientX - x0.current
@@ -143,12 +152,33 @@ function Slides({ deck, copy }) {
       }}
     >
       <style>{SLIDE_CSS}</style>
+      {deck.css && <style>{deck.css}</style>}
       {scale > 0 && (
         <div
           className="deck-slide absolute left-1/2 top-1/2"
           style={{ width: WIDTH, height: HEIGHT, transform: `translate(-50%, -50%) scale(${scale})` }}
           dangerouslySetInnerHTML={{ __html: deck.slides[i] }}
         />
+      )}
+      {zoom && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoom.alt}
+          className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/95 p-4"
+          onClick={(e) => { e.stopPropagation(); setZoom(null) }}
+        >
+          <img src={zoom.src} alt={zoom.alt} className="max-h-full max-w-full object-contain" />
+          <button
+            type="button"
+            aria-label={copy.close}
+            title={copy.close}
+            onClick={(e) => { e.stopPropagation(); setZoom(null) }}
+            className="absolute right-4 top-4 rounded-full bg-white/15 p-3 text-white hover:bg-white/25"
+          >
+            <X size={28} />
+          </button>
+        </div>
       )}
       <div className="absolute right-3 top-3 flex items-center gap-2 rounded-full bg-black/40 px-3 py-1.5 text-xs text-white/60 opacity-0 transition-opacity hover:opacity-100 focus-within:opacity-100">
         <span className="tabular-nums">{i + 1} / {total}</span>
@@ -178,7 +208,7 @@ export default function DeckPresentation({ slug: fixedSlug }) {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('missing'))))
       .then(async (f) => {
         setFile(f)
-        if (f.open) { setDeck({ title: f.title, slides: f.slides }); return }
+        if (f.open) { setDeck({ title: f.title, slides: f.slides, css: f.css }); return }
         let saved = null
         try { saved = sessionStorage.getItem(`deck:${s}`) } catch { /* blocked storage: ask for the code */ }
         if (saved) {
@@ -207,7 +237,7 @@ export default function DeckPresentation({ slug: fixedSlug }) {
       <Head>
         <title>Prometheus</title>
         <meta name="robots" content="noindex, nofollow" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Archivo:wght@400;500;600;700&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Archivo:wdth,wght@62..125,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" />
       </Head>
       {deck ? (
         <Slides deck={deck} copy={copy} />

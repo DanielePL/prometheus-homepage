@@ -129,6 +129,8 @@ export const routes = [
   { path: '/praesentation', element: wrap(<DeckPresentation />) },
   /* Balboa's deck without a code (owner, 2026-11-12). Same rules otherwise. */
   { path: '/balboa', element: wrap(<DeckPresentation slug="balboa" />) },
+  /* SPORTORT's deck behind an access code, with live links (owner, 2026-12-04). */
+  { path: '/sportort', element: wrap(<DeckPresentation slug="sportort" />) },
   /* The business case for advisors, sent as a link. noindex, Disallow. */
   { path: '/business-case', element: wrap(<BusinessCasePage />) },
   /* The order form for gyms (2026-10-25). Same rules: unlinked, noindex,

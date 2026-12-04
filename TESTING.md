@@ -10,6 +10,13 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-04] SPORTORT-Deck unter prometheus.coach/sportort, mit Code, Live-Links und Vollbild-Screenshots
+Why: Präsentation bei SPORTORT Wallisellen mit Live-Sprung in Enterprise (Xcellent) und Coach. Das Deck bringt sein eigenes `deck.css` mit; Links in Folien öffnen einen neuen Tab und blättern nicht; Bilder mit Klasse `zoom` öffnen im Vollbild (X, Klick oder Escape schliesst). Bestehende Decks ohne `css` und ohne `zoom` bleiben unverändert. Unverlinkt, noindex, Disallow, kein Cookie-Banner.
+Rückweg: `public/decks/sportort.json` entfernen, dann zeigt `/sportort` „Diese Präsentation gibt es nicht“; die Route-Einträge in routes.jsx, vite.config.js, render.yaml, robots.txt, main.jsx zurücknehmen.
+- [x] Lokal (vite preview): Code-Maske, richtiger Code öffnet, 11 Folien durchgeblättert, Screenshot Folie 2 öffnet im Vollbild und schliesst mit X, Klick auf Live-Link blättert nicht weiter. — ✅ 2026-12-04, Daniele (Claude, Chrome, localhost)
+- [ ] Live nach dem Deploy: prometheus.coach/sportort mit Code öffnen, Folie 2 Screenshot im Vollbild, Live-Link „Enterprise“ öffnet Xcellent im neuen Tab.
+- [ ] Verschlüsselte Decks unverändert: `/balboa` und `/praesentation/?d=scl-tigers` wie bisher.
+
 ### [2026-11-12] Balboa-Deck offen unter prometheus.coach/balboa, ohne Code
 Why: Owner will das Balboa-Deck ohne Zugangscode teilen. `encrypt-deck.mjs --open` schreibt die Folien unverschlüsselt (Sprechernotizen entfernt), `/balboa` zeigt sie sofort. Ohne Xcellent-Zahlen: Folien „Im Betrieb bewiesen“ und „Gewünscht am Morgen“ sind weggelassen (`--skip beweis,tempo`). Unverlinkt, noindex, Disallow, kein Cookie-Banner.
 Rückweg: `public/decks/balboa.json` entfernen, dann zeigt `/balboa` „Diese Präsentation gibt es nicht“.

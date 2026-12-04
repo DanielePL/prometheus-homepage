@@ -67,6 +67,7 @@ export default defineConfig(({ isSsrBuild }) => ({
       '/praesentation-team',
       '/praesentation',
       '/balboa',
+      '/sportort',
       '/business-case',
       '/bestellen',
       '/nda',

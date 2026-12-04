@@ -43,6 +43,9 @@ if (!src || !slug || !/^[a-z0-9-]+$/.test(slug) || (!open && code.length < 10)) 
 
 const MIME = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.mp4': 'video/mp4' }
 const deck = JSON.parse(readFileSync(join(src, 'project/deck.json'), 'utf8'))
+/* The deck's own stylesheet, if it has one (decks built on project/deck.css). */
+let css
+try { css = readFileSync(join(src, 'project/deck.css'), 'utf8') } catch { css = undefined }
 const slides = deck.order.filter((id) => !skip.has(id)).map((id) => {
   const html = readFileSync(join(src, 'project/slides', `${id}.html`), 'utf8')
     .replace(/<aside>[\s\S]*?<\/aside>/g, '')
@@ -59,7 +62,7 @@ const slides = deck.order.filter((id) => !skip.has(id)).map((id) => {
 if (open) {
   mkdirSync('public/decks', { recursive: true })
   const out = `public/decks/${slug}.json`
-  writeFileSync(out, JSON.stringify({ v: 1, lang, open: true, title: deck.title, slides }))
+  writeFileSync(out, JSON.stringify({ v: 1, lang, open: true, title: deck.title, slides, css }))
   console.log(`${out}: ${slides.length} slides, open (no code)`)
   process.exit(0)
 }
@@ -75,7 +78,7 @@ const key = await crypto.subtle.deriveKey(
   false,
   ['encrypt'],
 )
-const plain = new TextEncoder().encode(JSON.stringify({ title: deck.title, slides }))
+const plain = new TextEncoder().encode(JSON.stringify({ title: deck.title, slides, css }))
 const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain))
 const b64 = (u8) => Buffer.from(u8).toString('base64')
 
