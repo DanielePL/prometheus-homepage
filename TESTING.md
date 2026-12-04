@@ -10,6 +10,12 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-04] Code-Maske der Präsentationen mit Gym-Bildfolge aus dem Coach-Login
+Why: Owner: hinter das Code-Feld gehört dieselbe Bildfolge wie beim Prometheus-Coach-Login. 11 eigene Renderings in public/login/, Überblendung alle 8 s, langsamer Zoom, bei reduzierter Bewegung nur das erste Bild. Gilt für alle Decks mit Code (sportort, praesentation/?d=…).
+Rückweg: <GateBackdrop /> in DeckPresentation.jsx entfernen, Maske ist wieder einfarbig.
+- [x] Lokal (vite preview): /sportort zeigt die Garage mit Bergblick hinter der Maske, nach 8 s Wechsel zur Turnhalle, Feld lesbar. — ✅ 2026-12-04, Daniele (Claude, Chrome, localhost)
+- [ ] Live: prometheus.coach/sportort, Bildfolge läuft, Code öffnet die Folien.
+
 ### [2026-12-04] SPORTORT-Deck unter prometheus.coach/sportort, mit Code, Live-Links und Vollbild-Screenshots
 Why: Präsentation bei SPORTORT Wallisellen mit Live-Sprung in Enterprise (Xcellent) und Coach. Das Deck bringt sein eigenes `deck.css` mit; Links in Folien öffnen einen neuen Tab und blättern nicht; Bilder mit Klasse `zoom` öffnen im Vollbild (X, Klick oder Escape schliesst). Bestehende Decks ohne `css` und ohne `zoom` bleiben unverändert. Unverlinkt, noindex, Disallow, kein Cookie-Banner.
 Rückweg: `public/decks/sportort.json` entfernen, dann zeigt `/sportort` „Diese Präsentation gibt es nicht“; die Route-Einträge in routes.jsx, vite.config.js, render.yaml, robots.txt, main.jsx zurücknehmen.
