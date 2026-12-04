@@ -14,7 +14,8 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 Why: Präsentation bei SPORTORT Wallisellen mit Live-Sprung in Enterprise (Xcellent) und Coach. Das Deck bringt sein eigenes `deck.css` mit; Links in Folien öffnen einen neuen Tab und blättern nicht; Bilder mit Klasse `zoom` öffnen im Vollbild (X, Klick oder Escape schliesst). Bestehende Decks ohne `css` und ohne `zoom` bleiben unverändert. Unverlinkt, noindex, Disallow, kein Cookie-Banner.
 Rückweg: `public/decks/sportort.json` entfernen, dann zeigt `/sportort` „Diese Präsentation gibt es nicht“; die Route-Einträge in routes.jsx, vite.config.js, render.yaml, robots.txt, main.jsx zurücknehmen.
 - [x] Lokal (vite preview): Code-Maske, richtiger Code öffnet, 11 Folien durchgeblättert, Screenshot Folie 2 öffnet im Vollbild und schliesst mit X, Klick auf Live-Link blättert nicht weiter. — ✅ 2026-12-04, Daniele (Claude, Chrome, localhost)
-- [ ] Live nach dem Deploy: prometheus.coach/sportort mit Code öffnen, Folie 2 Screenshot im Vollbild, Live-Link „Enterprise“ öffnet Xcellent im neuen Tab.
+- [x] Live nach dem Deploy (390f673): prometheus.coach/sportort mit Code geöffnet, Folie 2 Screenshot im Vollbild und mit X geschlossen; /balboa, /studios/, /praesentation/ weiter 200. — ✅ 2026-12-04, Daniele (Claude, Chrome, live)
+- [ ] Am Beamer: Live-Link „Enterprise“ öffnet Xcellent im neuen Tab, Coach-Links mit eingeschalteter Team-Demo.
 - [ ] Verschlüsselte Decks unverändert: `/balboa` und `/praesentation/?d=scl-tigers` wie bisher.
 
 ### [2026-11-12] Balboa-Deck offen unter prometheus.coach/balboa, ohne Code
