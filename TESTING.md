@@ -10,6 +10,11 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-04] Chrome speichert den Präsentations-Code
+Why: Owner will den Code schnell zur Hand; das Feld war autocomplete="off" ohne Benutzername, Chrome bot nichts an. Jetzt Benutzername deck-<slug> (versteckt) + Passwortfeld.
+Rückweg: Felder in Gate (DeckPresentation.jsx) zurück auf autocomplete="off".
+- [ ] Live: prometheus.coach/sportort, Code eingeben, Chrome fragt „Passwort speichern?“, nach dem Speichern in neuem Tab füllt Chrome den Code ein.
+
 ### [2026-12-04] Code-Maske der Präsentationen mit Gym-Bildfolge aus dem Coach-Login
 Why: Owner: hinter das Code-Feld gehört dieselbe Bildfolge wie beim Prometheus-Coach-Login. 11 eigene Renderings in public/login/, Überblendung alle 8 s, langsamer Zoom, bei reduzierter Bewegung nur das erste Bild. Gilt für alle Decks mit Code (sportort, praesentation/?d=…).
 Rückweg: <GateBackdrop /> in DeckPresentation.jsx entfernen, Maske ist wieder einfarbig.

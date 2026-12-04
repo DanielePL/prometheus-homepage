@@ -130,7 +130,7 @@ function GateBackdrop() {
   )
 }
 
-function Gate({ copy, busy, error, onSubmit }) {
+function Gate({ slug, copy, busy, error, onSubmit }) {
   const [code, setCode] = useState('')
   return (
     <main className="fixed inset-0 isolate flex items-center justify-center bg-[#17181C] px-5 text-white">
@@ -142,13 +142,18 @@ function Gate({ copy, busy, error, onSubmit }) {
         <img src="/images/flame.png" alt="" aria-hidden="true" width="500" height="500" className="h-10 w-10" />
         <h1 className="mt-5 text-2xl font-semibold tracking-tight">{copy.title}</h1>
         <p className="mt-2 text-white/60">{copy.hint}</p>
+        {/* Username + password field so Chrome offers to save the code per deck
+            and fills it next time (owner, 2026-12-04: needs the code at hand). */}
+        <input type="text" name="username" autoComplete="username" value={`deck-${slug}`} readOnly hidden />
         <label htmlFor="deck-code" className="mt-6 block text-sm font-medium text-white/80">{copy.label}</label>
         <input
           id="deck-code"
+          name="password"
+          type="password"
           value={code}
           onChange={(e) => setCode(e.target.value)}
           autoFocus
-          autoComplete="off"
+          autoComplete="current-password"
           autoCapitalize="none"
           spellCheck={false}
           className="mt-2 h-12 w-full rounded-xl border border-white/15 bg-black/30 px-4 text-base text-white outline-none focus:border-accent"
@@ -315,7 +320,7 @@ export default function DeckPresentation({ slug: fixedSlug }) {
       ) : missing ? (
         <main className="fixed inset-0 flex items-center justify-center bg-[#17181C] text-white/70">{copy.missing}</main>
       ) : file ? (
-        <Gate copy={copy} busy={busy} error={error} onSubmit={unlock} />
+        <Gate slug={slug} copy={copy} busy={busy} error={error} onSubmit={unlock} />
       ) : (
         <main className="fixed inset-0 bg-[#17181C]" />
       )}
