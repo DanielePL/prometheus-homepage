@@ -175,12 +175,14 @@ function compute(p, scen) {
     const revSublet = p.subletOn ? p.sublet * 12 * Math.pow(1 + p.rentIndex / 100, y) : 0
     const revShop = p.shopMargin * 12 * ramp
 
-    const revenue = revAbos + revGroup + revDropIn + revPtExt + revPtInt + revParking + revSublet + revShop
+    // The physio's share is netted against the rent, not booked as revenue:
+    // the gym carries rent minus sublet (owner, 2026-12-06: "die miete ist 10k").
+    const revenue = revAbos + revGroup + revDropIn + revPtExt + revPtInt + revParking + revShop
 
     const newMembers = Math.max(0, members - prevMembers) + (y === 0 ? 0 : s.churn * prevMembers)
     prevMembers = members
 
-    const costRent = p.rent * 12 * Math.pow(1 + p.rentIndex / 100, y)
+    const costRent = Math.max(0, p.rent * 12 * Math.pow(1 + p.rentIndex / 100, y) - revSublet)
     const costParking = p.parkingOn ? p.parkingCost * 12 : 0
     const costUtilities = p.utilities * 12 * costInfl
     const costStaff = (managerYear + p.staffOther * 12 * socialF) * costInfl
@@ -192,10 +194,10 @@ function compute(p, scen) {
     const costAdmin = p.insuranceAdmin * 12 * costInfl
     const costMaintenance = p.invEquipment * p.maintenancePct / 100
     const costMarketing = p.marketing * 12 + newMembers * p.cac
-    const costFees = (revenue - revSublet - revParking) * p.payFee / 100
+    const costFees = (revenue - revParking) * p.payFee / 100
 
     const costs = {
-      'Miete': costRent,
+      'Miete Gym (nach Anteil Physio)': costRent,
       'Parkplätze': costParking,
       'Nebenkosten, Energie': costUtilities,
       'Personal (Leitung, Empfang)': costStaff,
@@ -222,13 +224,12 @@ function compute(p, scen) {
         'Einzeleintritte, Probetrainings': revDropIn,
         'PT extern (Raummiete Trainer)': revPtExt,
         'PT intern': revPtInt,
-        'Untermiete Physio': revSublet,
         'Parkplätze (Weitervermietung)': revParking,
         'Shop, Getränke (Marge)': revShop,
       },
       extSession, extFlat,
       revenue, costs, totalCost, ebitda, ebit, cum,
-      rentNet: costRent - revSublet,
+      rentNet: costRent,
       staffAll: costStaff + costClasses + costPtInt,
     }
   })
@@ -525,7 +526,7 @@ function Tool() {
   const R = results[si]
   const ky = R.rows[kpiYear - 1]
 
-  const opRevenue = ky.revenue - ky.rev['Untermiete Physio'] - ky.rev['Parkplätze (Weitervermietung)']
+  const opRevenue = ky.revenue - ky.rev['Parkplätze (Weitervermietung)']
   const arpm = ky.members ? (ky.rev['Jahresabos (Zeitfenster)'] + ky.rev['Group-Abos']) * (p.vatIncluded ? VAT : 1) / ky.members / 12 : 0
   const churn = scenParams(p, scenKey).churn
   const ltv = churn ? arpm * 12 / churn : 0
@@ -552,9 +553,9 @@ function Tool() {
 
   const KPI = [
     ['Mitglieder total', ky.members.toString(), `${(ky.members / p.area).toFixed(2)} pro m²`],
-    ['Umsatz pro m²', `CHF ${chf(opRevenue / p.area)}`, 'Betriebsumsatz ohne Untermiete, Parkplätze'],
+    ['Umsatz pro m²', `CHF ${chf(opRevenue / p.area)}`, 'Betriebsumsatz ohne Parkplätze'],
     ['Ø Beitrag pro Mitglied', `CHF ${chf(arpm)} / Mt.`, 'Schweiz Ø CHF 83 / Mt. (Swiss Active 2025)'],
-    ['Nettomiete in % Umsatz', pct(ky.rentNet / opRevenue), 'Faustregel unter 15–20 %'],
+    ['Miete Gym in % Umsatz', pct(ky.rentNet / opRevenue), 'Faustregel unter 15–20 %'],
     ['Personal in % Umsatz', pct(ky.staffAll / opRevenue), 'Faustregel 25–35 %'],
     ['EBITDA-Marge', pct(ky.ebitda / ky.revenue), 'Faustregel 15–25 %'],
     ['Kündigungsquote', pct(churn), `${Math.round(ky.newMembers)} Neumitglieder nötig im Jahr`],
@@ -632,10 +633,11 @@ function Tool() {
           <Group title="Miete und Objekt">
             <Knob p={p} set={set} k="area" label="Trainingsfläche" min={50} max={1000} step={10} unit="m²" note="Gesamt 310 m²: Physio 120, Garderoben und Durchgang 70, Training 120." />
             <Knob p={p} set={set} k="capacity" label="Personen gleichzeitig im Raum" min={5} max={60} note={<>4 Plattformen, 4 Geräte, freie Fläche <Assume /></>} />
-            <Knob p={p} set={set} k="rent" label="Miete gesamt" min={5000} max={40000} step={500} unit="CHF/Mt." />
+            <Knob p={p} set={set} k="rent" label="Miete gesamt (310 m²)" min={5000} max={40000} step={500} unit="CHF/Mt." />
             <Knob p={p} set={set} k="rentIndex" label="Mietanstieg pro Jahr (Index)" min={0} max={5} step={0.5} unit="%" />
             <Toggle p={p} set={set} k="subletOn" label="Physio als Untermieter" note="Bestätigung ausstehend." />
-            {p.subletOn && <Knob p={p} set={set} k="sublet" label="Untermiete Physio" min={0} max={20000} step={500} unit="CHF/Mt." />}
+            {p.subletOn && <Knob p={p} set={set} k="sublet" label="Anteil Physio" min={0} max={20000} step={500} unit="CHF/Mt." />}
+            <p className="text-sm py-1">Miete Gym: <b>CHF {chf(Math.max(0, p.rent - (p.subletOn ? p.sublet : 0)))}</b> pro Monat</p>
             <Knob p={p} set={set} k="utilities" label="Nebenkosten, Energie" min={0} max={10000} step={100} unit="CHF/Mt." note={<Assume />} />
             <Toggle p={p} set={set} k="parkingOn" label="Parkplätze dazu mieten" note="Nicht gesichert, Vermieter entscheidet." />
             {p.parkingOn && <>
