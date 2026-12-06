@@ -52,7 +52,7 @@ const DEFAULTS = {
   invWet: 0,
   invTech: 20000,
   invOpening: 30000,
-  consultFee: 80000,
+  consultFee: 0,
   consultMonthly: 0,
   deprYears: 5,
   // Personal
@@ -646,7 +646,7 @@ function Tool() {
             <Knob p={p} set={set} k="invWet" label="Garderoben, Duschen" min={0} max={300000} step={5000} unit="CHF" note="Bestehen, bleiben." />
             <Knob p={p} set={set} k="invTech" label="Zutritt, IT, Audio" min={0} max={100000} step={1000} unit="CHF" />
             <Knob p={p} set={set} k="invOpening" label="Eröffnungsmarketing" min={0} max={150000} step={1000} unit="CHF" />
-            <Knob p={p} set={set} k="consultFee" label="Honorar Consultant Aus- und Aufbau (einmalig)" min={0} max={300000} step={5000} unit="CHF" />
+            <Knob p={p} set={set} k="consultFee" label="Honorar Consultant Aus- und Aufbau (einmalig)" min={0} max={300000} step={1000} unit="CHF" note="Offen: Beteiligung und Sitz in der Geschäftsleitung im Gespräch." />
             <Knob p={p} set={set} k="consultMonthly" label="Honorar Consultant laufend" min={0} max={10000} step={250} unit="CHF/Mt." />
             <Knob p={p} set={set} k="deprYears" label="Abschreibung über" min={3} max={10} unit="Jahre" />
           </Group>
@@ -830,7 +830,7 @@ function Tool() {
             <ul className="list-disc pl-5 space-y-1 text-muted">
               <li>Fläche, Raumhöhe und Nebenkosten aus dem Inserat übernehmen.</li>
               <li>Offerten für Ausbau Raum 1 und Geräte einholen (Schätzung CHF 100’000).</li>
-              <li>Honorar Consultant für Aus- und Aufbau festlegen.</li>
+              <li>Vergütung Consultant klären: Honorar, Beteiligung oder Sitz in der Geschäftsleitung.</li>
               <li>Untermiete Physio schriftlich bestätigen.</li>
               <li>Parkplätze: Zusage des Vermieters einholen.</li>
               <li>Mietbeginn, mietfreie Umbauzeit und Laufzeit verhandeln.</li>
