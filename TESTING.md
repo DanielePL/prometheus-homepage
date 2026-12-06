@@ -78,6 +78,9 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
   4. „Link mit diesen Werten kopieren“ → Link in privatem Fenster öffnen (nach Code) → geänderte Werte sind da.
   5. Quelltext enthält `noindex, nofollow`; `/robots.txt` hat `Disallow: /prognose`.
   6. Handy: Regler oben, Ergebnis darunter, keine horizontale Scrollleiste ausser in den Tabellen.
+  7. **Konkurrenz (seit 2026-12-06):** Abschnitt „Konkurrenz im Umkreis von 1 km“ → Karte mit orangem Punkt St. Annagasse 9,
+     gestricheltem 1-km-Kreis und blauen Punkten (dunkel = hoch, hell = gering); Punkt antippen → Name, Distanz, Preis.
+     Tabelle „Nach Grad“ / „Nach Distanz“ umschalten. SWOT „PT extern: Monatspauschale (empfohlen)“.
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
 

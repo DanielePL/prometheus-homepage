@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Head } from 'vite-react-ssg'
 import { Lock, RotateCcw, Link2, Check } from 'lucide-react'
+import Konkurrenz from '../components/prognose/Konkurrenz'
 
 /* /prognose/ — five-year forecast for taking over a strength & group-class
  * gym (owner, 2026-12-06): "ein berechnungstool auf web basis ... wo wir an
@@ -395,7 +396,7 @@ function CashChart({ results }) {
 const SWOT = {
   standort: {
     title: 'Standort und Übernahme',
-    s: ['Fläche und Lage sind dem Team seit Jahren aus dem Betrieb bekannt, keine Blindübernahme.', 'Untermieter Physio deckt die halbe Miete und bringt Laufkundschaft (Reha → Training).', 'Bekannter Standort für Kraftsport in der Region, Kundschaft ist an die Adresse gewöhnt.'],
+    s: ['Privatsphäre und Community an der Bahnhofstrasse: man kennt sich, tauscht sich aus, macht Geschäfte. Das bieten grosse Clubs nicht.', 'Fläche und Lage sind dem Team seit Jahren aus dem Betrieb bekannt, keine Blindübernahme.', 'Untermieter Physio deckt die halbe Miete und bringt Laufkundschaft (Reha → Training).', 'Bekannter Standort für Kraftsport in der Region, Kundschaft ist an die Adresse gewöhnt.'],
     w: ['Hohe Fixkosten ab Tag 1, vor allem die Miete.', 'Parkplätze nicht gesichert, Nachbarschaft hat sich wiederholt beschwert.', 'Umbau (versenkte Plattformen) bindet Kapital und Zeit vor der Eröffnung.'],
     o: ['Vorbetreiber hört auf: bestehende Nachfrage ist da, Kundschaft sucht neues Zuhause.', 'Klares Profil (Powerlifting, Weightlifting, Functional, Yoga) gegen Discount-Ketten.', 'Eigene Software mit Zutritt nach Zeitfenster macht neue Abo-Modelle möglich.'],
     t: ['Kundenkartei des Vorbetreibers wird nicht gekauft: Neuaufbau der Mitgliederbasis.', 'Mietvertrag, Parkplätze und Bewilligungen hängen vom Vermieter ab.', 'Lärm und Vibrationen durch Gewichtheben: Auflagen oder Beschwerden möglich.'],
@@ -424,13 +425,13 @@ const SWOT = {
   session: {
     title: 'PT extern: pro Session (heute CHF 45)',
     s: ['Trainer zahlen nur, was sie nutzen: niedrige Einstiegshürde.', 'Bekanntes Modell, keine Umstellung.'],
-    w: ['Ertrag schwankt mit Ferien und Absagen.', 'Kontrolle und Abrechnung jeder Session nötig.'],
+    w: ['Ertrag schwankt mit Ferien und Absagen.', 'Kontrolle und Abrechnung jeder Session nötig.', 'Bestraft Erfolg: wer mehr Kunden bringt, zahlt mehr. Der Vorbetreiber hat mit CHF 45 pro Session mehrere Trainer verloren.'],
     o: ['Mit der Software automatisch erfasst beim Zutritt mit Kunde.'],
     t: ['Trainer verlagern Sessions an günstigere Orte, Ertrag sinkt unbemerkt.'],
   },
   flat: {
-    title: 'PT extern: Monatspauschale',
-    s: ['Planbarer, fixer Ertrag jeden Monat.', 'Kein Zählen und Abrechnen einzelner Sessions.', 'Trainer mit vielen Stunden sind gebunden.'],
+    title: 'PT extern: Monatspauschale (empfohlen)',
+    s: ['Belohnt Erfolg: jeder zusätzliche Kunde bringt dem Trainer mehr, nicht uns mehr Gebühren. Trainer haben Grund, Kunden mitzubringen.', 'Planbarer, fixer Ertrag jeden Monat.', 'Kein Zählen und Abrechnen einzelner Sessions.', 'Trainer mit vielen Stunden sind gebunden.'],
     w: ['Trainer mit wenig Stunden steigen aus, wenn die Pauschale zu hoch ist.'],
     o: ['Stufen (z. B. bis 40 / bis 80 / unbegrenzt) holen alle Trainer ab.', 'Zeitfenster pro Trainer steuern die Belegung.'],
     t: ['Vieltrainer belegen die Fläche zu Spitzenzeiten günstig.'],
@@ -810,6 +811,8 @@ function Tool() {
               </tbody>
             </table>
           </div>
+
+          <Konkurrenz />
 
           <div>
             <h2 className="font-semibold mb-3">SWOT</h2>
