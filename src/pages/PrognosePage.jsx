@@ -84,9 +84,9 @@ const DEFAULTS = {
   tierStarter: 800,
   tierDay: 1200,
   tierFull: 1800,
-  shareStarter: 25,
-  shareDay: 35,
-  shareFull: 40,
+  shareStarter: 0,
+  shareDay: 45,
+  shareFull: 55,
   mixFlatShare: 50,
   intSessions: 160,
   intRate: 170,
@@ -128,9 +128,10 @@ const scenParams = (p, key) => ({
 
 // Three flat tiers for external trainers (owner, 2026-12-06): Starter up to
 // 20 sessions, Day 06–16 unlimited, Full 06–22 unlimited. The model uses the
-// weighted average per trainer.
+// weighted average per trainer. At opening only experienced trainers (Day and
+// Full), so Starter defaults to 0 % and stays as a lever for later.
 const TIERS = [
-  ['Starter', 'tierStarter', 'shareStarter', 'bis 20 Sessions pro Monat'],
+  ['Starter', 'tierStarter', 'shareStarter', 'bis 20 Sessions pro Monat (erst nach dem Start)'],
   ['Day', 'tierDay', 'shareDay', '06–16 Uhr, unbegrenzt'],
   ['Full', 'tierFull', 'shareFull', '06–22 Uhr, unbegrenzt'],
 ]

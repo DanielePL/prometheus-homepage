@@ -83,6 +83,8 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
      Tabelle „Nach Grad“ / „Nach Distanz“ umschalten. SWOT „PT extern: Monatspauschale (empfohlen)“.
   8. **Ein Raum (seit 2026-12-06):** Miete und Objekt → Trainingsfläche 120 m², Personen gleichzeitig 18. Belegung zeigt
      pro Zeitfenster Gym, PT und Kurse getrennt; Basis Jahr 3 abends „überbelegt“. Regler „Kurse pro Woche“ senken → Abend wird grün.
+  9. **Pauschalen ohne Starter (seit 2026-12-06):** Personal Training → Anteil Starter 0 %, Day 45 %, Full 55 %,
+     „Ø Pauschale pro Trainer: CHF 1'530“. Anteil Starter auf 20 % ziehen → Ø sinkt, Mietdeckung sinkt mit.
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
 
