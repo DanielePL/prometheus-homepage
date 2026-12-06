@@ -551,7 +551,16 @@ function Tool() {
     return { ...sl, avg, gym, pt, cls, peak: avg * p.peakFactor }
   })
 
+  // Room cost the external trainers should carry (owner, 2026-12-06: "das gym
+  // kann nur ueberleben wenn die externen trainer die miete decken").
+  const roomCost = ky.rentNet / 12 + p.utilities * Math.pow(1 + p.priceIncrease / 100, kpiYear - 1)
+    + (p.parkingOn ? p.parkingCost - p.parkingSpots * p.parkingPrice : 0)
+  const ptExtMonth = ky.rev['PT extern (Raummiete Trainer)'] / 12
+  const perTrainer = ky.trainers ? ptExtMonth / ky.trainers : 0
+  const trainersNeeded = perTrainer ? Math.ceil(roomCost / perTrainer) : null
+
   const KPI = [
+    ['Mietdeckung durch Trainer', pct(ptExtMonth / roomCost), `${ky.trainers} Trainer · nötig ${trainersNeeded ?? '–'} für Miete, Nebenkosten, Parkplätze (CHF ${chf(roomCost)}/Mt.)`],
     ['Mitglieder total', ky.members.toString(), `${(ky.members / p.area).toFixed(2)} pro m²`],
     ['Umsatz pro m²', `CHF ${chf(opRevenue / p.area)}`, 'Betriebsumsatz ohne Parkplätze'],
     ['Ø Beitrag pro Mitglied', `CHF ${chf(arpm)} / Mt.`, 'Schweiz Ø CHF 83 / Mt. (Swiss Active 2025)'],
