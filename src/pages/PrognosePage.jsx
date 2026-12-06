@@ -32,8 +32,9 @@ const VAT = 1.081
 
 const DEFAULTS = {
   // Objekt
-  area: 1000,
-  capacity: 45,
+  area: 120,
+  capacity: 18,
+  classSize: 10,
   rent: 20000,
   rentIndex: 1.0,
   subletOn: true,
@@ -67,12 +68,12 @@ const DEFAULTS = {
   priceAfternoon: 1100,
   priceNight: 1900,
   priceGroup: 190,
-  membersFull: 40,
-  membersMorning: 90,
-  membersAfternoon: 50,
-  membersNight: 160,
-  membersGroup: 110,
-  classesPerWeek: 30,
+  membersFull: 25,
+  membersMorning: 45,
+  membersAfternoon: 30,
+  membersNight: 60,
+  membersGroup: 60,
+  classesPerWeek: 20,
   dropIns: 60,
   dropInPrice: 35,
   // PT
@@ -531,15 +532,22 @@ function Tool() {
 
   // Capacity per time slot (open-gym members; group classes use their own slots).
   const sm = scenParams(p, scenKey).mult * SCENARIOS[si].ramp[kpiYear - 1]
+  // One room of 120 m² carries open gym, PT and classes. PT hours (trainer +
+  // client = 2 people) spread by opening hours; classes sit mostly in the
+  // evening (60 %) and morning (30 %).
+  const ptSessionsWeek = (p.extTrainers * scenParams(p, scenKey).pt * p.extSessions + p.intSessions * sm) / 4.33
   const slots = [
-    { name: 'Morgen 06–12', hours: 42, members: p.membersMorning },
-    { name: 'Nachmittag 12–17', hours: 35, members: p.membersAfternoon },
-    { name: 'Abend 17–22', hours: 35, members: p.membersNight },
+    { name: 'Morgen 06–12', hours: 42, members: p.membersMorning, classShare: 0.3 },
+    { name: 'Nachmittag 12–17', hours: 35, members: p.membersAfternoon, classShare: 0.1 },
+    { name: 'Abend 17–22', hours: 35, members: p.membersNight, classShare: 0.6 },
   ].map(sl => {
     const share = sl.hours / 112
     const m = (sl.members + p.membersFull * share) * sm
-    const avg = m * p.visitsPerWeek * p.visitHours / sl.hours
-    return { ...sl, avg, peak: avg * p.peakFactor }
+    const gym = m * p.visitsPerWeek * p.visitHours / sl.hours
+    const pt = ptSessionsWeek * share * 2 / sl.hours
+    const cls = p.classesPerWeek * sl.classShare * p.classSize * sm / sl.hours
+    const avg = gym + pt + cls
+    return { ...sl, avg, gym, pt, cls, peak: avg * p.peakFactor }
   })
 
   const KPI = [
@@ -597,6 +605,7 @@ function Tool() {
             <Knob p={p} set={set} k="membersNight" label="Night" min={0} max={400} />
             <Knob p={p} set={set} k="membersGroup" label="Group-Abo" min={0} max={400} />
             <Knob p={p} set={set} k="classesPerWeek" label="Kurse pro Woche" min={0} max={80} />
+            <Knob p={p} set={set} k="classSize" label="Teilnehmende pro Kurs" min={2} max={25} note={<Assume />} />
             <Knob p={p} set={set} k="dropIns" label="Einzeleintritte pro Monat" min={0} max={300} />
           </Group>
 
@@ -621,8 +630,8 @@ function Tool() {
           </Group>
 
           <Group title="Miete und Objekt">
-            <Knob p={p} set={set} k="area" label="Fläche" min={300} max={3000} step={10} unit="m²" note={<>aus dem Inserat übernehmen <Assume /></>} />
-            <Knob p={p} set={set} k="capacity" label="Trainingsplätze gleichzeitig (Open Gym)" min={10} max={150} note={<>Plattformen, Racks, Stationen <Assume /></>} />
+            <Knob p={p} set={set} k="area" label="Trainingsfläche" min={50} max={1000} step={10} unit="m²" note="Gesamt 310 m²: Physio 120, Garderoben und Durchgang 70, Training 120." />
+            <Knob p={p} set={set} k="capacity" label="Personen gleichzeitig im Raum" min={5} max={60} note={<>4 Plattformen, 4 Geräte, freie Fläche <Assume /></>} />
             <Knob p={p} set={set} k="rent" label="Miete gesamt" min={5000} max={40000} step={500} unit="CHF/Mt." />
             <Knob p={p} set={set} k="rentIndex" label="Mietanstieg pro Jahr (Index)" min={0} max={5} step={0.5} unit="%" />
             <Toggle p={p} set={set} k="subletOn" label="Physio als Untermieter" note="Bestätigung ausstehend." />
@@ -778,7 +787,7 @@ function Tool() {
             </div>
             <p className="text-xs text-muted mt-2">Faustregeln für Miete, Personal und Marge sind Branchenrichtwerte, nicht für die Schweiz belegt.</p>
 
-            <h3 className="font-semibold mt-5 mb-2 text-sm">Belegung pro Zeitfenster (Open Gym, Jahr {kpiYear})</h3>
+            <h3 className="font-semibold mt-5 mb-2 text-sm">Belegung pro Zeitfenster (ein Raum, {p.area} m², Jahr {kpiYear})</h3>
             <div className="space-y-2">
               {slots.map(sl => {
                 const ratio = sl.peak / p.capacity
@@ -787,7 +796,7 @@ function Tool() {
                   <div key={sl.name} className="text-sm">
                     <div className="flex justify-between">
                       <span>{sl.name}</span>
-                      <span className="tabular-nums text-muted">Ø {sl.avg.toFixed(0)} · Spitze {sl.peak.toFixed(0)} von {p.capacity} Plätzen {ratio > 1 ? '· überbelegt' : ratio > 0.85 ? '· eng' : ''}</span>
+                      <span className="tabular-nums text-muted">Ø {sl.avg.toFixed(1)} (Gym {sl.gym.toFixed(1)}, PT {sl.pt.toFixed(1)}, Kurse {sl.cls.toFixed(1)}) · Spitze {sl.peak.toFixed(0)} von {p.capacity} Plätzen {ratio > 1 ? '· überbelegt' : ratio > 0.85 ? '· eng' : ''}</span>
                     </div>
                     <div className="h-2 rounded bg-tint-deep mt-1 overflow-hidden">
                       <div className={`h-full rounded ${tone}`} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
@@ -796,7 +805,7 @@ function Tool() {
                 )
               })}
             </div>
-            <p className="text-xs text-muted mt-2">Full-Access-Mitglieder sind anteilig nach Stunden verteilt. Group-Kurse laufen in eigenen Slots und sind hier nicht enthalten.</p>
+            <p className="text-xs text-muted mt-2">Ein Raum für alles: Open Gym, PT (Trainer und Kunde zählen als zwei) und Kurse. Full Access und PT sind nach Öffnungsstunden verteilt, Kurse zu 30 % morgens, 10 % nachmittags, 60 % abends.</p>
           </div>
 
           <div className="rounded-lg border border-line bg-white p-4 overflow-x-auto">
@@ -828,7 +837,7 @@ function Tool() {
           <div className="rounded-lg border border-line bg-white p-4 text-sm">
             <h2 className="font-semibold mb-2">Offene Punkte</h2>
             <ul className="list-disc pl-5 space-y-1 text-muted">
-              <li>Fläche, Raumhöhe und Nebenkosten aus dem Inserat übernehmen.</li>
+              <li>Nebenkosten aus dem Mietvertrag übernehmen.</li>
               <li>Offerten für Ausbau Raum 1 und Geräte einholen (Schätzung CHF 100’000).</li>
               <li>Vergütung Consultant klären: Honorar, Beteiligung oder Sitz in der Geschäftsleitung.</li>
               <li>Untermiete Physio schriftlich bestätigen.</li>

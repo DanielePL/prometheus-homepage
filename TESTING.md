@@ -81,6 +81,8 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
   7. **Konkurrenz (seit 2026-12-06):** Abschnitt „Konkurrenz im Umkreis von 1 km“ → Karte mit orangem Punkt St. Annagasse 9,
      gestricheltem 1-km-Kreis und blauen Punkten (dunkel = hoch, hell = gering); Punkt antippen → Name, Distanz, Preis.
      Tabelle „Nach Grad“ / „Nach Distanz“ umschalten. SWOT „PT extern: Monatspauschale (empfohlen)“.
+  8. **Ein Raum (seit 2026-12-06):** Miete und Objekt → Trainingsfläche 120 m², Personen gleichzeitig 18. Belegung zeigt
+     pro Zeitfenster Gym, PT und Kurse getrennt; Basis Jahr 3 abends „überbelegt“. Regler „Kurse pro Woche“ senken → Abend wird grün.
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
 
