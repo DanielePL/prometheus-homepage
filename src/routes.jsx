@@ -50,6 +50,7 @@ const BusinessCasePage = lazy(() => import('./pages/BusinessCasePage'))
 const BestellenPage = lazy(() => import('./pages/BestellenPage'))
 const NdaPage = lazy(() => import('./pages/NdaPage'))
 const UnterlagenPage = lazy(() => import('./pages/UnterlagenPage'))
+const PrognosePage = lazy(() => import('./pages/PrognosePage'))
 const AuthCallback = lazy(() => import('./pages/AuthCallback'))
 const StripeTitanSuccess = lazy(() => import('./pages/StripeTitanSuccess'))
 
@@ -139,6 +140,9 @@ export const routes = [
   { path: '/bestellen', element: wrap(<BestellenPage />) },
   { path: '/nda', element: wrap(<NdaPage />) },
   { path: '/unterlagen', element: wrap(<UnterlagenPage />) },
+  /* Five-year forecast for a gym takeover, a tool for the owner and the
+     investors (2026-12-06). Access code, noindex, Disallow, unlinked. */
+  { path: '/prognose', element: wrap(<PrognosePage />) },
 
   /* NOT prerendered — see PRERENDERED_PATHS and vite.config.js.
    *

@@ -69,6 +69,18 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
 - [ ] Unterschreiben → „Danke“, Knopf „Zu den Unterlagen“; Seite neu laden → wieder „Danke“, kein zweites Unterschreiben.
 - [ ] Quelltext von /nda/ → `noindex`; robots.txt enthält `Disallow: /nda`.
 
+- [ ] **Standort-Prognose `/prognose/` für eine Gym-Übernahme (2026-12-06)** (live, Chrome Desktop + iPhone Safari):
+  1. `prometheus.coach/prognose/` öffnen → Seite „Standort-Prognose“ mit Feld Zugangscode. Falscher Code → „Code stimmt nicht.“
+     Richtiger Code (bei Daniele) → Tool öffnet sich, beim nächsten Besuch ohne Code.
+  2. Drei Karten Vorsichtig / Basis / Ambitioniert mit Kapitalbedarf, EBITDA Jahr 1 und 5, Kassenstand, Rückzahlung.
+     Regler „Night 17–22“ ziehen → alle Zahlen, Grafik und Tabelle folgen sofort.
+  3. Personal Training → „Pro Session“ / „Pauschale“ / „Mix“ umschalten → Zeile „PT extern“ in der Erfolgsrechnung ändert sich.
+  4. „Link mit diesen Werten kopieren“ → Link in privatem Fenster öffnen (nach Code) → geänderte Werte sind da.
+  5. Quelltext enthält `noindex, nofollow`; `/robots.txt` hat `Disallow: /prognose`.
+  6. Handy: Regler oben, Ergebnis darunter, keine horizontale Scrollleiste ausser in den Tabellen.
+  - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
+    Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
+
 - [ ] **Business Case `/business-case/` für Berater, Partner, Investoren (2026-10-29)** (live,
   Chrome Desktop + iPhone Safari): `prometheus.coach/business-case/` öffnen → Hero „Das
   Betriebssystem für Fitnessbetriebe.", Eyebrow „Business Case · Oktober 2026". Niemand wird
