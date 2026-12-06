@@ -81,7 +81,12 @@ const DEFAULTS = {
   extTrainers: 12,
   extSessions: 40,
   extSessionPrice: 45,
-  extFlat: 1600,
+  tierStarter: 800,
+  tierDay: 1200,
+  tierFull: 1800,
+  shareStarter: 25,
+  shareDay: 35,
+  shareFull: 40,
   mixFlatShare: 50,
   intSessions: 160,
   intRate: 170,
@@ -120,6 +125,19 @@ const scenParams = (p, key) => ({
 }[key])
 
 /* ------------------------------------------------------------------ model */
+
+// Three flat tiers for external trainers (owner, 2026-12-06): Starter up to
+// 20 sessions, Day 06–16 unlimited, Full 06–22 unlimited. The model uses the
+// weighted average per trainer.
+const TIERS = [
+  ['Starter', 'tierStarter', 'shareStarter', 'bis 20 Sessions pro Monat'],
+  ['Day', 'tierDay', 'shareDay', '06–16 Uhr, unbegrenzt'],
+  ['Full', 'tierFull', 'shareFull', '06–22 Uhr, unbegrenzt'],
+]
+function flatAvg(p) {
+  const total = TIERS.reduce((a, t) => a + p[t[2]], 0)
+  return total ? TIERS.reduce((a, t) => a + p[t[1]] * p[t[2]], 0) / total : 0
+}
 
 function compute(p, scen) {
   const s = scenParams(p, scen.key)
@@ -165,7 +183,7 @@ function compute(p, scen) {
 
     const trainers = Math.round(p.extTrainers * s.pt)
     const extSession = trainers * p.extSessions * 12 * p.extSessionPrice * infl / vat
-    const extFlat = trainers * p.extFlat * 12 * infl / vat
+    const extFlat = trainers * flatAvg(p) * 12 * infl / vat
     const revPtExt = p.ptModel === 'session' ? extSession
       : p.ptModel === 'flat' ? extFlat
         : extFlat * p.mixFlatShare / 100 + extSession * (1 - p.mixFlatShare / 100)
@@ -571,7 +589,7 @@ function Tool() {
     ['LTV / CAC', ltv && p.cac ? (ltv / p.cac).toFixed(1) + '×' : '–', `LTV CHF ${chf(ltv)} · CAC CHF ${chf(p.cac)}`],
   ]
 
-  const extBreakEven = p.extSessionPrice ? p.extFlat / p.extSessionPrice : 0
+  const extBreakEven = p.extSessionPrice ? flatAvg(p) / p.extSessionPrice : 0
 
   return (
     <main className="bg-tint min-h-svh text-ink">
@@ -632,7 +650,14 @@ function Tool() {
             <Knob p={p} set={set} k="extTrainers" label="Externe Trainer" min={0} max={40} />
             <Knob p={p} set={set} k="extSessions" label="Sessions pro Trainer und Monat" min={0} max={160} note={<>Ø Nutzung <Assume /></>} />
             <Knob p={p} set={set} k="extSessionPrice" label="Preis pro Session (heute 45)" min={0} max={100} unit="CHF" />
-            <Knob p={p} set={set} k="extFlat" label="Monatspauschale pro Trainer" min={0} max={4000} step={50} unit="CHF" note={`Lohnt sich für Trainer ab ${extBreakEven.toFixed(0)} Sessions pro Monat.`} />
+            <div className="text-xs font-semibold mt-2">Pauschalen (Preis und Anteil der Trainer)</div>
+            {TIERS.map(([n, kp, ks, d]) => (
+              <div key={n} className="border-l-2 border-line pl-2 my-1">
+                <Knob p={p} set={set} k={kp} label={`${n}: ${d}`} min={0} max={4000} step={50} unit="CHF/Mt." />
+                <Knob p={p} set={set} k={ks} label={`Anteil ${n}`} min={0} max={100} step={5} unit="%" />
+              </div>
+            ))}
+            <p className="text-sm py-1">Ø Pauschale pro Trainer: <b>CHF {chf(flatAvg(p))}</b> pro Monat, entspricht {extBreakEven.toFixed(0)} Sessions zu CHF {p.extSessionPrice}.</p>
             {p.ptModel === 'mix' && <Knob p={p} set={set} k="mixFlatShare" label="Anteil Trainer mit Pauschale" min={0} max={100} step={5} unit="%" />}
             <Knob p={p} set={set} k="intSessions" label="Interne PT-Stunden pro Monat (Ziel)" min={0} max={600} step={10} />
             <Knob p={p} set={set} k="intRate" label="Stundensatz intern" min={80} max={250} step={5} unit="CHF" />
@@ -821,12 +846,12 @@ function Tool() {
 
           <div className="rounded-lg border border-line bg-white p-4 overflow-x-auto">
             <h2 className="font-semibold mb-1">Externe Trainer: pro Session oder Pauschale</h2>
-            <p className="text-xs text-muted mb-3">Ertrag pro Jahr netto, {SCENARIOS[si].name}, {R.rows[0].trainers} Trainer. Eine Pauschale von CHF {chf(p.extFlat)} entspricht {extBreakEven.toFixed(0)} Sessions zu CHF {p.extSessionPrice}.</p>
+            <p className="text-xs text-muted mb-3">Ertrag pro Jahr netto, {SCENARIOS[si].name}, {R.rows[0].trainers} Trainer. Die Ø Pauschale von CHF {chf(flatAvg(p))} entspricht {extBreakEven.toFixed(0)} Sessions zu CHF {p.extSessionPrice}.</p>
             <table className="w-full text-sm tabular-nums min-w-[520px]">
               <thead><tr className="text-xs text-muted border-b border-line"><th className="text-left font-normal py-1">Modell</th>{YEARS.map(y => <th key={y} className="text-right font-normal">Jahr {y}</th>)}</tr></thead>
               <tbody>
                 <tr><td className="py-1">Pro Session (CHF {p.extSessionPrice} × {p.extSessions})</td>{R.rows.map(r => <td key={r.year} className="text-right">{chf(r.extSession)}</td>)}</tr>
-                <tr className="border-t border-line/60"><td className="py-1">Pauschale (CHF {chf(p.extFlat)} / Mt.)</td>{R.rows.map(r => <td key={r.year} className="text-right">{chf(r.extFlat)}</td>)}</tr>
+                <tr className="border-t border-line/60"><td className="py-1">Pauschalen (Ø CHF {chf(flatAvg(p))} / Mt.)</td>{R.rows.map(r => <td key={r.year} className="text-right">{chf(r.extFlat)}</td>)}</tr>
                 <tr className="border-t border-line font-semibold"><td className="py-1">Differenz Pauschale</td>{R.rows.map(r => <td key={r.year} className={`text-right ${r.extFlat - r.extSession < 0 ? 'text-rose-700' : ''}`}>{chf(r.extFlat - r.extSession)}</td>)}</tr>
               </tbody>
             </table>
