@@ -21,7 +21,9 @@ import { Lock, RotateCcw, Link2, Check } from 'lucide-react'
 
 const CODE_HASH = '58a98216bebb19892ebfef7d005d5837665cccc405403c1c04d1ba1832585b72'
 const GATE_KEY = 'prognose-open'
-const STORE_KEY = 'prognose-v1'
+// v2: stores only the values that differ from DEFAULTS, so new defaults reach
+// every browser (v1 stored everything and froze the old defaults).
+const STORE_KEY = 'prognose-v2'
 const YEARS = [1, 2, 3, 4, 5]
 const VAT = 1.081
 
@@ -42,9 +44,11 @@ const DEFAULTS = {
   parkingPrice: 120,
   buildMonths: 3,
   // Investition
-  invFloor: 180000,
-  invEquipment: 220000,
-  invWet: 60000,
+  capital: 400000,
+  invFloor: 40000,
+  invEquipment: 60000,
+  invLight: 25000,
+  invWet: 0,
   invTech: 20000,
   invOpening: 30000,
   consultFee: 80000,
@@ -118,7 +122,7 @@ const scenParams = (p, key) => ({
 function compute(p, scen) {
   const s = scenParams(p, scen.key)
   const vat = p.vatIncluded ? VAT : 1
-  const capex = p.invFloor + p.invEquipment + p.invWet + p.invTech
+  const capex = p.invFloor + p.invEquipment + p.invLight + p.invWet + p.invTech
   const oneOff = p.invOpening + p.consultFee
   const invest = capex + oneOff
   const depr = invest / Math.max(1, p.deprYears)
@@ -503,7 +507,7 @@ function Tool() {
   }, [])
 
   useEffect(() => {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(p)) } catch { /* ignore */ }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(Object.entries(p).filter(([k, v]) => DEFAULTS[k] !== v)))) } catch { /* ignore */ }
   }, [p])
 
   const set = (k, v) => setP(prev => ({ ...prev, [k]: v }))
@@ -633,10 +637,12 @@ function Tool() {
           </Group>
 
           <Group title="Investition und Honorar">
-            <p className="text-xs text-muted mb-1">Budget noch offen. <Assume /></p>
-            <Knob p={p} set={set} k="invFloor" label="Boden mit versenkten Plattformen" min={0} max={600000} step={5000} unit="CHF" />
-            <Knob p={p} set={set} k="invEquipment" label="Equipment (Produktion China)" min={0} max={800000} step={5000} unit="CHF" />
-            <Knob p={p} set={set} k="invWet" label="Garderoben, Duschen" min={0} max={300000} step={5000} unit="CHF" />
+            <Knob p={p} set={set} k="capital" label="Verfügbares Kapital" min={0} max={2000000} step={10000} unit="CHF" />
+            <p className="text-xs text-muted mb-1">Ausbau Trainingsraum 1 (120 m²) und Geräte zusammen rund CHF 100’000 (Schätzung). Garderoben bleiben.</p>
+            <Knob p={p} set={set} k="invFloor" label="Raum 1: Unterboden, 4 versenkte Plattformen, Fitnessboden" min={0} max={300000} step={1000} unit="CHF" note={<Assume />} />
+            <Knob p={p} set={set} k="invEquipment" label="Geräte: Beinpresse, Latzug/Low Row, Chest/Shoulder Press, Leg Ext./Curl" min={0} max={400000} step={1000} unit="CHF" note={<Assume />} />
+            <Knob p={p} set={set} k="invLight" label="Licht" min={0} max={100000} step={1000} unit="CHF" />
+            <Knob p={p} set={set} k="invWet" label="Garderoben, Duschen" min={0} max={300000} step={5000} unit="CHF" note="Bestehen, bleiben." />
             <Knob p={p} set={set} k="invTech" label="Zutritt, IT, Audio" min={0} max={100000} step={1000} unit="CHF" />
             <Knob p={p} set={set} k="invOpening" label="Eröffnungsmarketing" min={0} max={150000} step={1000} unit="CHF" />
             <Knob p={p} set={set} k="consultFee" label="Honorar Consultant Aus- und Aufbau (einmalig)" min={0} max={300000} step={5000} unit="CHF" />
@@ -692,6 +698,9 @@ function Tool() {
                   </div>
                   <div className="text-2xl font-semibold mt-2 tabular-nums">CHF {chf(r.capitalNeed)}</div>
                   <div className="text-xs text-muted">Kapitalbedarf (Investition, Umbauzeit, Anlaufverlust)</div>
+                  <div className={`text-xs mt-1 font-medium ${p.capital - r.capitalNeed < 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
+                    {p.capital - r.capitalNeed < 0 ? `Fehlen CHF ${chf(r.capitalNeed - p.capital)}` : `Reserve CHF ${chf(p.capital - r.capitalNeed)}`} bei CHF {chf(p.capital)} Kapital
+                  </div>
                   <dl className="grid grid-cols-2 gap-y-1 text-sm mt-3">
                     <dt className="text-muted">EBITDA Jahr 1</dt><dd className="text-right tabular-nums">{chf(r.rows[0].ebitda)}</dd>
                     <dt className="text-muted">EBITDA Jahr 5</dt><dd className="text-right tabular-nums">{chf(y5.ebitda)}</dd>
@@ -817,7 +826,7 @@ function Tool() {
             <h2 className="font-semibold mb-2">Offene Punkte</h2>
             <ul className="list-disc pl-5 space-y-1 text-muted">
               <li>Fläche, Raumhöhe und Nebenkosten aus dem Inserat übernehmen.</li>
-              <li>Investitionsbudget (Boden, Plattformen, Equipment) festlegen.</li>
+              <li>Offerten für Ausbau Raum 1 und Geräte einholen (Schätzung CHF 100’000).</li>
               <li>Honorar Consultant für Aus- und Aufbau festlegen.</li>
               <li>Untermiete Physio schriftlich bestätigen.</li>
               <li>Parkplätze: Zusage des Vermieters einholen.</li>
