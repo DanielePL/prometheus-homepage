@@ -85,6 +85,8 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
      pro Zeitfenster Gym, PT und Kurse getrennt; Basis Jahr 3 abends „überbelegt“. Regler „Kurse pro Woche“ senken → Abend wird grün.
   9. **Pauschalen ohne Starter (seit 2026-12-06):** Personal Training → Anteil Starter 0 %, Day 45 %, Full 55 %,
      „Ø Pauschale pro Trainer: CHF 1'530“. Anteil Starter auf 20 % ziehen → Ø sinkt, Mietdeckung sinkt mit.
+  10. **Zeitplan (seit 2026-12-06):** unter dem Titel „Raum frei ab Oktober 2027 … Eröffnung im Januar 2028“.
+     Regler „Umbau bis Eröffnung“ auf 5 → „März 2028“.
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
 

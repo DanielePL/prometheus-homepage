@@ -135,6 +135,13 @@ const TIERS = [
   ['Day', 'tierDay', 'shareDay', '06–16 Uhr, unbegrenzt'],
   ['Full', 'tierFull', 'shareFull', '06–22 Uhr, unbegrenzt'],
 ]
+// The room is free from October 2027 (owner, 2026-12-06); opening follows the build-out.
+const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+function openingLabel(buildMonths) {
+  const m = 9 + buildMonths // October 2027 = month index 9
+  return `${MONTHS_DE[m % 12]} ${2027 + Math.floor(m / 12)}`
+}
+
 function flatAvg(p) {
   const total = TIERS.reduce((a, t) => a + p[t[2]], 0)
   return total ? TIERS.reduce((a, t) => a + p[t[1]] * p[t[2]], 0) / total : 0
@@ -601,6 +608,10 @@ function Tool() {
           Alle Werte links sind Stellschrauben. Die Rechnung läuft sofort mit, für alle drei Szenarien
           gleichzeitig. Beträge in CHF, ohne Steuern. Werte mit <Assume /> sind nicht belegt und müssen geprüft werden.
         </p>
+        <p className="text-sm mt-2 max-w-3xl">
+          <b>Zeitplan:</b> Raum frei ab Oktober 2027. Mit {p.buildMonths} Monaten Umbau Eröffnung im {openingLabel(p.buildMonths)}.
+          Jahr 1 ist das erste Betriebsjahr. Noch offen: ob wir den Raum bekommen und ob der Vermieter dort wieder ein Studio will.
+        </p>
         <div className="flex flex-wrap gap-2 mt-4">
           <button onClick={share} className="inline-flex items-center gap-1.5 rounded border border-line bg-white px-3 py-1.5 text-sm">
             {copied ? <Check size={14} /> : <Link2 size={14} />} {copied ? 'Link kopiert' : 'Link mit diesen Werten kopieren'}
@@ -874,6 +885,7 @@ function Tool() {
           <div className="rounded-lg border border-line bg-white p-4 text-sm">
             <h2 className="font-semibold mb-2">Offene Punkte</h2>
             <ul className="list-disc pl-5 space-y-1 text-muted">
+              <li>Klären, ob wir den Raum bekommen und ob der Vermieter dort wieder ein Fitnessstudio will.</li>
               <li>Nebenkosten aus dem Mietvertrag übernehmen.</li>
               <li>Offerten für Ausbau Raum 1 und Geräte einholen (Schätzung CHF 100’000).</li>
               <li>Vergütung Consultant klären: Honorar, Beteiligung oder Sitz in der Geschäftsleitung.</li>
