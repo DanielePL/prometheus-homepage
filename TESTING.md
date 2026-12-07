@@ -13,7 +13,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 ### [2026-12-07] Zone-4-Performance-Deck unter prometheus.coach/z4p, mit Code
 Why: Präsentation bei Zone 4 Performance (Winterthur) am 8.12.2026, gleiches Gerüst wie SPORTORT, dazu Folien Reha/Return-to-Sport und Teams. Unverlinkt, noindex, Disallow, kein Cookie-Banner. Code bei Daniele.
 Rückweg: `public/decks/z4p.json` entfernen, dann zeigt `/z4p` „Diese Präsentation gibt es nicht“; die Route-Einträge in routes.jsx, vite.config.js, render.yaml, robots.txt, main.jsx zurücknehmen.
-- [ ] Live: prometheus.coach/z4p, Code eingeben, 11 Folien durchblättern, Bild auf Folie «Reha» öffnet im Vollbild.
+- [x] Lokal (vite preview): Code öffnet, Folien 1, 2, 5, 6 und 11 sauber, Reha- und Team-Bild lesbar. — ✅ 2026-12-07, Daniele (Claude, Chrome, localhost)
+- [x] Live (da056ae): prometheus.coach/z4p zeigt die Code-Maske mit Bildfolge und Auge im Feld. — ✅ 2026-12-07, Daniele (Claude, Chrome, live)
+- [ ] Live mit Code: 11 Folien durchblättern, Bild auf Folie «Reha» öffnet im Vollbild.
 - [ ] `/sportort` öffnet weiter mit seinem Code.
 
 ### [2026-12-04] Chrome speichert den Präsentations-Code
