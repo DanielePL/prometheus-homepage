@@ -760,7 +760,7 @@ function Tool() {
             Raumkonzept Trainingsraum 1 (KI-Visualisierung, keine Planung). Links vier Gewichtheber-Plattformen bündig im Boden,
             mobile Squat-Ständer, Squat-Racks an der Wand hochgeklappt. Rechts freie Fläche für Group-Klassen, Material an der Wand.
             Rig mit Klimmzugstangen und Ringen hängt an der Decke entlang der Stromtrassen, Pfosten nur in den Ecken.
-            LED-Pro-Lichtleisten rahmen die Kühldecken-Panels.
+            LED-Pro-Lichtleisten rahmen die Kühldecken-Panels, zwei rote Leisten laufen entlang dem Ring-Rig, Bodenspots leuchten die Säulen an.
           </figcaption>
         </figure>
         <div className="flex flex-wrap gap-2 mt-4">
