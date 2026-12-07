@@ -37,11 +37,13 @@ const DEFAULTS = {
   area: 120,
   capacity: 18,
   classSize: 10,
-  rent: 18000,
+  // Livit, mail 7.12.2026: net CHF 620/m²/yr × 309 m² = CHF 15'965/month,
+  // NK akonto CHF 55/m²/yr = CHF 1'416/month (gross 675/m²/yr = CHF 17'381).
+  rent: 15965,
   rentIndex: 1.0,
   subletOn: true,
   sublet: 10000,
-  utilities: 2500,
+  utilities: 2100,
   parkingOn: true,
   parkingCost: 2000,
   // Parking is for members; renting spots out on weekends is only an idea
@@ -793,7 +795,7 @@ function Tool() {
         </p>
         <p className="text-sm mt-2 max-w-3xl">
           <b>Zeitplan:</b> Raum frei ab Oktober 2027. Mit {p.buildMonths} Monaten Umbau Eröffnung im {openingLabel(p.buildMonths)}.
-          Jahr 1 ist das erste Betriebsjahr. Livit hat bestätigt, dass Fitness wieder erwünscht ist (Mail vom 7.12.2026). Offen ist, ob wir den Raum bekommen.
+          Jahr 1 ist das erste Betriebsjahr. Livit bietet die Übernahme des bestehenden Fitness-Ausbaus an und will Nutzung und Kurzkonzept sehen, danach Besichtigung (Mail vom 7.12.2026). Offen ist, ob wir den Raum bekommen.
         </p>
         <div className="flex flex-wrap gap-2 mt-4">
           <button onClick={share} className="inline-flex items-center gap-1.5 rounded border border-line bg-white px-3 py-1.5 text-sm">
@@ -862,12 +864,12 @@ function Tool() {
           <Group title="Miete und Objekt">
             <Knob p={p} set={set} k="area" label="Trainingsfläche" min={50} max={1000} step={10} unit="m²" note="Gesamt 310 m²: Physio 120, Garderoben und Durchgang 70, Training 120." />
             <Knob p={p} set={set} k="capacity" label="Personen gleichzeitig im Raum" min={5} max={60} note={<>4 Plattformen, 4 Geräte, freie Fläche <Assume /></>} />
-            <Knob p={p} set={set} k="rent" label="Miete gesamt (310 m², Erdgeschoss, ohne Parkplätze)" min={5000} max={40000} step={500} unit="CHF/Mt." />
+            <Knob p={p} set={set} k="rent" label="Nettomiete (309 m², Erdgeschoss, ohne Parkplätze)" min={5000} max={40000} step={5} unit="CHF/Mt." note="Livit: CHF 620/m²/Jahr" />
             <Knob p={p} set={set} k="rentIndex" label="Mietanstieg pro Jahr (Index)" min={0} max={5} step={0.5} unit="%" />
             <Toggle p={p} set={set} k="subletOn" label="Physio als Untermieter" note="Bestätigung ausstehend." />
             {p.subletOn && <Knob p={p} set={set} k="sublet" label="Anteil Physio" min={0} max={20000} step={500} unit="CHF/Mt." />}
             <p className="text-sm py-1">Miete Gym: <b>CHF {chf(Math.max(0, p.rent - (p.subletOn ? p.sublet : 0)))}</b> pro Monat</p>
-            <Knob p={p} set={set} k="utilities" label="Nebenkosten, Energie" min={0} max={10000} step={100} unit="CHF/Mt." note={<Assume />} />
+            <Knob p={p} set={set} k="utilities" label="Nebenkosten, Energie" min={0} max={10000} step={50} unit="CHF/Mt." note={<>Akonto NK Livit CHF 1’416 plus Strom rund CHF 700 <Assume /></>} />
             <Toggle p={p} set={set} k="parkingOn" label="Parkplätze dazu mieten (für Kunden)" note="Nicht gesichert, Vermieter entscheidet." />
             {p.parkingOn && <>
               <Knob p={p} set={set} k="parkingCost" label="Parkplätze Miete" min={0} max={5000} step={100} unit="CHF/Mt." />
@@ -1085,7 +1087,8 @@ function Tool() {
             <p className="mb-2 text-muted">Patrick ist bei jeder Aufgabe dabei: Es ist sein Studio.</p>
             <ul className="list-disc pl-5 space-y-1 text-muted">
               <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Gespräch mit Livit / Swiss Life führen: Vergabe, Zeitplan, Konditionen. Fitness ist laut Livit wieder erwünscht.</li>
-              <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Nebenkosten bei Livit anfragen (im Inserat nicht ausgewiesen): Akonto, Heizung, Wasser (hoch wegen Duschen), Strom (tiefer dank LED).</li>
+              <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Livit antworten: geplante Nutzung und Kurzkonzept (oder Link), dann Besichtigung vereinbaren.</li>
+              <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Nebenkosten: Akonto CHF 55/m²/Jahr ist bekannt. Klären, was es deckt (Heizung, Wasser, Kühlung und Lüftung) und ob Strom separat läuft.</li>
               <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Parkplätze klären: Inserat nennt 3 Abstellplätze vor der Liegenschaft (Modell: CHF 2’000 pro Monat).</li>
               <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Mietvertrag verhandeln: Übernahme Mieterausbau (Garderoben, Duschen), mietfreie Umbauzeit, Mietstaffel, Laufzeit mit Option, Depot oder Bankgarantie, schriftliche Erlaubnis für Gewichtheben.</li>
               <li><b className="text-ink">Fritz Maurer und Daniele mit Patrick:</b> Physio: Untermiete CHF 10’000 und Anteil am Depot schriftlich.</li>
