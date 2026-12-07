@@ -44,8 +44,10 @@ const DEFAULTS = {
   utilities: 2500,
   parkingOn: true,
   parkingCost: 2000,
-  parkingSpots: 12,
-  parkingPrice: 120,
+  // Parking is for members; renting spots out on weekends is only an idea
+  // (owner, 2026-12-07: "das ist wage"), so it starts at 0.
+  parkingSpots: 0,
+  parkingPrice: 40,
   buildMonths: 3,
   rentFreeMonths: 3,
   compOn: true,
@@ -281,7 +283,7 @@ function compute(p, scen) {
         'Einzeleintritte, Probetrainings': revDropIn,
         'PT extern (Raummiete Trainer)': revPtExt,
         'PT intern': revPtInt,
-        'Parkplätze (Weitervermietung)': revParking,
+        'Parkplätze (Wochenendvermietung)': revParking,
         'Shop, Getränke (Marge)': revShop,
       },
       extSession, extFlat,
@@ -717,7 +719,7 @@ function Tool() {
   const R = results[si]
   const ky = R.rows[kpiYear - 1]
 
-  const opRevenue = ky.revenue - ky.rev['Parkplätze (Weitervermietung)']
+  const opRevenue = ky.revenue - ky.rev['Parkplätze (Wochenendvermietung)']
   const arpm = ky.members ? (ky.rev['Jahresabos (Zeitfenster)'] + ky.rev['Group-Abos']) * (p.vatIncluded ? VAT : 1) / ky.members / 12 : 0
   const churn = scenParams(p, scenKey).churn
   const ltv = churn ? arpm * 12 / churn : 0
@@ -850,11 +852,11 @@ function Tool() {
             {p.subletOn && <Knob p={p} set={set} k="sublet" label="Anteil Physio" min={0} max={20000} step={500} unit="CHF/Mt." />}
             <p className="text-sm py-1">Miete Gym: <b>CHF {chf(Math.max(0, p.rent - (p.subletOn ? p.sublet : 0)))}</b> pro Monat</p>
             <Knob p={p} set={set} k="utilities" label="Nebenkosten, Energie" min={0} max={10000} step={100} unit="CHF/Mt." note={<Assume />} />
-            <Toggle p={p} set={set} k="parkingOn" label="Parkplätze dazu mieten" note="Nicht gesichert, Vermieter entscheidet." />
+            <Toggle p={p} set={set} k="parkingOn" label="Parkplätze dazu mieten (für Kunden)" note="Nicht gesichert, Vermieter entscheidet." />
             {p.parkingOn && <>
               <Knob p={p} set={set} k="parkingCost" label="Parkplätze Miete" min={0} max={5000} step={100} unit="CHF/Mt." />
-              <Knob p={p} set={set} k="parkingSpots" label="Plätze weitervermietet" min={0} max={40} note={<Assume />} />
-              <Knob p={p} set={set} k="parkingPrice" label="Preis pro Platz" min={0} max={300} step={10} unit="CHF/Mt." />
+              <Knob p={p} set={set} k="parkingSpots" label="Plätze am Wochenende vermietet" min={0} max={40} note={<>nur eine Idee, vage <Assume /></>} />
+              <Knob p={p} set={set} k="parkingPrice" label="Ertrag pro Platz (Wochenenden)" min={0} max={300} step={10} unit="CHF/Mt." />
             </>}
             <Knob p={p} set={set} k="buildMonths" label="Umbau bis Eröffnung" min={0} max={9} unit="Mt." note="Leitung und Nebenkosten laufen, kein Ertrag." />
             <Knob p={p} set={set} k="rentFreeMonths" label="Mietfreie Monate" min={0} max={12} unit="Mt." note={<>zuerst für den Umbau, der Rest senkt die Miete im Jahr 1 <Assume /></>} />

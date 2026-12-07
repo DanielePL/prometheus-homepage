@@ -98,6 +98,7 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
   15. **Trend versus Kompetenz (seit 2026-12-07):** unter den drei Karten der Abschnitt „Trend versus Kompetenz“ mit zwei Spalten,
      Reglern und Tabelle „ohne Aufbaukosten / mit Kompetenz-Aufbau / Differenz“. Schalter „Im Modell einrechnen“ aus → Karten oben
      zeigen weniger Kapitalbedarf, Tabelle zeigt Differenz 0.
+  17. **Parkplätze für Kunden (seit 2026-12-07):** Miete und Objekt → „Parkplätze dazu mieten (für Kunden)“, „Plätze am Wochenende vermietet“ steht auf 0. Auf 10 ziehen → Erfolgsrechnung zeigt „Parkplätze (Wochenendvermietung)“.
   16. **Raumbild entfernt (2026-12-07):** kein Bild unter dem Zeitplan; „Offene Punkte“ nennt die unfertige Raumvisualisierung (Maschinen und Squat-Ständer fehlen).
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
