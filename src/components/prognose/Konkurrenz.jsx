@@ -215,7 +215,7 @@ function Positioning() {
         </div>
         <div className="rounded bg-tint p-3">
           <div className="font-medium">Alleinstellung</div>
-          <p className="text-muted text-xs mt-1">Powerlifting und Gewichtheben mit Coaching auf Wettkampfniveau. Kleiner Anteil am Umsatz, aber kein anderes Studio in der Innenstadt bietet das. Fachlich gleichwertig ist erst der Klub der Sportfreunde in Altstetten.</p>
+          <p className="text-muted text-xs mt-1">Powerlifting und Gewichtheben mit Coaching auf Wettkampfniveau. Kleiner Anteil am Umsatz, aber kein anderes Studio in der Innenstadt bietet das.</p>
         </div>
       </div>
       <div>
@@ -362,7 +362,7 @@ export default function Konkurrenz() {
       <div className="rounded bg-tint p-4 text-sm">
         <h3 className="font-semibold mb-2">Folgerungen für Preise und Modell</h3>
         <ul className="list-disc pl-5 space-y-1">
-          <li>Plattformen mit Coaching für Powerlifting und Gewichtheben bietet im Umkreis niemand an. Holmes Place hat Plattformen, aber ohne Coaching. Fachlich gleichwertig ist erst der Klub der Sportfreunde in Altstetten.</li>
+          <li>Plattformen mit Coaching für Powerlifting und Gewichtheben bietet im Umkreis niemand an. Holmes Place hat Plattformen, aber ohne Coaching.</li>
           <li>Full Access zu CHF 2’800 liegt am oberen Rand (Balboa CHF 2’880 mit Klassen, INDIGO CHF 1’848, Baur au Lac CHF 1’600). Tragen muss ihn das Gesamtpaket.</li>
           <li>Morning und Night liegen im Markt: INDIGO verlangt Off-Peak CHF 1’440 und Standard CHF 1’848 und ist voll.</li>
           <li>Das Group-Abo zu CHF 190 unbegrenzt ist günstig. Balboa verlangt CHF 240 für 15 Klassen.</li>
