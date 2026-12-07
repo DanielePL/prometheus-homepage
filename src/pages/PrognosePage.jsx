@@ -45,6 +45,7 @@ const DEFAULTS = {
   parkingSpots: 12,
   parkingPrice: 120,
   buildMonths: 3,
+  rentFreeMonths: 3,
   // Investition
   capital: 400000,
   invFloor: 40000,
@@ -157,11 +158,15 @@ function compute(p, scen) {
   const socialF = 1 + p.social / 100
   const managerYear = p.managerSalary * p.salaryMonths * socialF
 
-  // Months between handover and opening: rent, utilities and the manager run,
-  // the subtenant keeps paying, nothing else comes in.
-  const preOpening = p.buildMonths * (
-    p.rent + p.utilities + (p.parkingOn ? p.parkingCost : 0)
-    - (p.subletOn ? p.sublet : 0)
+  // Months between handover and opening: utilities and the manager run,
+  // nothing comes in. Rent-free months (owner, 2026-12-07: "rechne mit 3 monaten
+  // mietfreiem umbau") cover the build-out first; free months beyond it lower
+  // the rent in year 1. While rent-free, the gym's net rent share is zero.
+  const freeBuild = Math.min(p.rentFreeMonths, p.buildMonths)
+  const freeYear1 = Math.min(12, p.rentFreeMonths - freeBuild)
+  const rentNetMonth = Math.max(0, p.rent - (p.subletOn ? p.sublet : 0))
+  const preOpening = (p.buildMonths - freeBuild) * rentNetMonth + p.buildMonths * (
+    p.utilities + (p.parkingOn ? p.parkingCost : 0)
     + p.managerSalary * socialF
   )
 
@@ -208,7 +213,7 @@ function compute(p, scen) {
     const newMembers = Math.max(0, members - prevMembers) + (y === 0 ? 0 : s.churn * prevMembers)
     prevMembers = members
 
-    const costRent = Math.max(0, p.rent * 12 * Math.pow(1 + p.rentIndex / 100, y) - revSublet)
+    const costRent = Math.max(0, p.rent * 12 * Math.pow(1 + p.rentIndex / 100, y) - revSublet) * (y === 0 ? (12 - freeYear1) / 12 : 1)
     const costParking = p.parkingOn ? p.parkingCost * 12 : 0
     const costUtilities = p.utilities * 12 * costInfl
     const costStaff = (managerYear + p.staffOther * 12 * socialF) * costInfl
@@ -691,7 +696,8 @@ function Tool() {
               <Knob p={p} set={set} k="parkingSpots" label="Plätze weitervermietet" min={0} max={40} note={<Assume />} />
               <Knob p={p} set={set} k="parkingPrice" label="Preis pro Platz" min={0} max={300} step={10} unit="CHF/Mt." />
             </>}
-            <Knob p={p} set={set} k="buildMonths" label="Umbau bis Eröffnung" min={0} max={9} unit="Mt." note="Miete und Leitung laufen, kein Ertrag." />
+            <Knob p={p} set={set} k="buildMonths" label="Umbau bis Eröffnung" min={0} max={9} unit="Mt." note="Leitung und Nebenkosten laufen, kein Ertrag." />
+            <Knob p={p} set={set} k="rentFreeMonths" label="Mietfreie Monate" min={0} max={12} unit="Mt." note={<>zuerst für den Umbau, der Rest senkt die Miete im Jahr 1 <Assume /></>} />
           </Group>
 
           <Group title="Investition und Honorar">
