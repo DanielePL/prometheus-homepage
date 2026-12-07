@@ -73,6 +73,7 @@ export default defineConfig(({ isSsrBuild }) => ({
       '/nda',
       '/unterlagen',
       '/prognose',
+      '/annagasse',
       '/404',
     ],
     formatting: 'minify',

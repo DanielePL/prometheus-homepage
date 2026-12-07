@@ -11,6 +11,7 @@
 #   /nda   a non-disclosure agreement, sent to one person to sign
 #   /unterlagen   confidential material, opens only after a signed NDA
 #   /prognose   a forecast tool for one project, behind an access code
+#   /annagasse   a usage concept sent to one landlord as a link
 User-agent: *
 Allow: /
 Disallow: /goodbye
@@ -25,6 +26,7 @@ Disallow: /business-case
 Disallow: /nda
 Disallow: /unterlagen
 Disallow: /prognose
+Disallow: /annagasse
 Disallow: /crossfit
 
 Sitemap: https://prometheus.coach/sitemap.xml

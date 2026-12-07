@@ -561,3 +561,5 @@ QR-Code auf der Folie „Next step“ im Deck für den 12.11. öffnet https://pr
 2. Dieselbe Seite ohne `?event=csa` → der Block fehlt, sonst alles wie bisher. Unter dem Preis von Studio steht in beiden Fällen die Karte „Prometheus Coach“ mit zehn Grössen ($19 für 5 Kunden bis $89 für 70), am Handy zweispaltig ohne seitliches Scrollen; „Start as a coach“ führt auf `app.prometheus.coach/onboarding`. Im Formular gibt es den Chip „I coach my own clients“.
 3. „Claim the offer“ → Formular öffnet mit Chip „Moving from our current system“ vorgewählt; das Nachrichtenfeld fragt nach Stadt, Mitgliederzahl und heutigem System.
 4. **Echter Versand:** Anfrage mit Name „[QA] Daniele“ absenden → Zeile in `demo_requests` mit `source = prometheus.coach/crossfit?event=csa`, Mail „Demo-Anfrage: [QA] …“ bei management@.
+
+- [ ] **/annagasse — Nutzungskonzept für Livit (2026-12-07):** prometheus.coach/annagasse öffnen (Handy und Desktop). Erwartet: dunkle Seite „A9 Kraft & Athletik“, Abschnitte Nutzung, Für wen, Für die Liegenschaft, Team (Daniele mit Foto, Patrick, Fritz), Zeitplan, Kontakt. Keine Zahlen, keine Preise. Seitenquelltext enthält `noindex`.
