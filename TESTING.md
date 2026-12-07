@@ -91,6 +91,8 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
      CHF 30'000 (3 × 10'000 Miete netto). Auf 6 → Zeile „Miete Gym“ im Jahr 1 sinkt um rund CHF 30'000.
   12. **Depot und Mietstaffel (seit 2026-12-07):** Karten zeigen „Depot 60’000“ im Kapitalbedarf. Schalter „Physio hinterlegt
      seinen Anteil“ aus → Depot 120’000. „Mietstaffel“ ein → fünf Regler 30/20/10/0/0 %, „Miete Gym“ Jahr 1 in der Erfolgsrechnung sinkt.
+  13. **Kapital-Warnung (seit 2026-12-07):** über den drei Karten ein farbiger Kasten „Dringend: mehr Kapital nötig …“ mit
+     vorhandenem, empfohlenem Kapital und Reserve in Monaten Fixkosten. Kapital-Regler hochziehen bis über den empfohlenen Betrag → Kasten wird grün.
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Head } from 'vite-react-ssg'
-import { Lock, RotateCcw, Link2, Check } from 'lucide-react'
+import { Lock, RotateCcw, Link2, Check, AlertTriangle } from 'lucide-react'
 import Konkurrenz from '../components/prognose/Konkurrenz'
 
 /* /prognose/ — five-year forecast for taking over a strength & group-class
@@ -35,7 +35,7 @@ const DEFAULTS = {
   area: 120,
   capacity: 18,
   classSize: 10,
-  rent: 20000,
+  rent: 18000,
   rentIndex: 1.0,
   subletOn: true,
   sublet: 10000,
@@ -340,6 +340,37 @@ function Knob({ p, set, k, label, min, max, step = 1, unit = '', note }) {
       />
       {note && <p className="text-xs text-muted mt-0.5">{note}</p>}
     </label>
+  )
+}
+
+// Capital urgency (owner, 2026-12-07: "hast du die dringlichkeit mehr kapital zu
+// haben gekennzeichnet?"). Recommended = base-case need plus three months of
+// fixed costs (year 1) as a buffer; variable costs fall with revenue.
+const FIXED_COSTS = ['Miete Gym (nach Anteil Physio)', 'Parkplätze', 'Nebenkosten, Energie', 'Personal (Leitung, Empfang)',
+  'Software Prometheus', 'Reinigung', 'Versicherung, Verwaltung', 'Unterhalt Geräte']
+function CapitalAlert({ p, results }) {
+  const [low, base] = results
+  const fixedMonth = FIXED_COSTS.reduce((a, k) => a + (base.rows[0].costs[k] || 0), 0) / 12
+  const buffer = fixedMonth * 3
+  const recommended = Math.ceil((base.capitalNeed + buffer) / 10000) * 10000
+  const gap = recommended - p.capital
+  const reserveBase = p.capital - base.capitalNeed
+  const level = reserveBase < 0 ? 'rot' : gap > 0 ? 'gelb' : 'grün'
+  const cls = level === 'rot' ? 'border-rose-300 bg-rose-50 text-rose-900'
+    : level === 'gelb' ? 'border-amber-300 bg-amber-50 text-amber-900'
+      : 'border-emerald-300 bg-emerald-50 text-emerald-900'
+  return (
+    <div className={`rounded-lg border p-4 text-sm ${cls}`}>
+      <div className="flex items-center gap-2 font-semibold">
+        <AlertTriangle size={16} />
+        {level === 'grün' ? 'Kapital reicht mit Puffer' : `Dringend: mehr Kapital nötig, mindestens CHF ${chf(gap)}`}
+      </div>
+      <ul className="list-disc pl-5 mt-2 space-y-0.5">
+        <li>Vorhanden CHF {chf(p.capital)}. Empfohlen CHF {chf(recommended)}: Bedarf Basis CHF {chf(base.capitalNeed)} plus 3 Monate Fixkosten als Puffer (CHF {chf(buffer)}).</li>
+        <li>Reserve im Basisszenario: {reserveBase < 0 ? <b>es fehlen CHF {chf(-reserveBase)}</b> : <>CHF {chf(reserveBase)}, das sind rund {(reserveBase / fixedMonth).toFixed(1)} Monate Fixkosten (CHF {chf(fixedMonth)} pro Monat)</>}.</li>
+        <li>Vorsichtig braucht CHF {chf(low.capitalNeed)}{low.capitalNeed > p.capital ? <>, es fehlen <b>CHF {chf(low.capitalNeed - p.capital)}</b>. Dieses Szenario lässt sich nicht mit Kapital retten, nur mit Trainer-Zusagen und Vorverkauf vor der Unterschrift.</> : '.'}</li>
+      </ul>
+    </div>
   )
 }
 
@@ -703,7 +734,7 @@ function Tool() {
           <Group title="Miete und Objekt">
             <Knob p={p} set={set} k="area" label="Trainingsfläche" min={50} max={1000} step={10} unit="m²" note="Gesamt 310 m²: Physio 120, Garderoben und Durchgang 70, Training 120." />
             <Knob p={p} set={set} k="capacity" label="Personen gleichzeitig im Raum" min={5} max={60} note={<>4 Plattformen, 4 Geräte, freie Fläche <Assume /></>} />
-            <Knob p={p} set={set} k="rent" label="Miete gesamt (310 m²)" min={5000} max={40000} step={500} unit="CHF/Mt." />
+            <Knob p={p} set={set} k="rent" label="Miete gesamt (310 m², Erdgeschoss, ohne Parkplätze)" min={5000} max={40000} step={500} unit="CHF/Mt." />
             <Knob p={p} set={set} k="rentIndex" label="Mietanstieg pro Jahr (Index)" min={0} max={5} step={0.5} unit="%" />
             <Toggle p={p} set={set} k="subletOn" label="Physio als Untermieter" note="Bestätigung ausstehend." />
             {p.subletOn && <Knob p={p} set={set} k="sublet" label="Anteil Physio" min={0} max={20000} step={500} unit="CHF/Mt." />}
@@ -777,6 +808,7 @@ function Tool() {
 
         {/* ------------------------------------------------------- Ergebnis */}
         <section className="space-y-6 min-w-0">
+          <CapitalAlert p={p} results={results} />
           <div className="grid sm:grid-cols-3 gap-3">
             {results.map((r, i) => {
               const y5 = r.rows[4]
