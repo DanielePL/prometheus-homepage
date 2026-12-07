@@ -91,8 +91,8 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
      CHF 30'000 (3 × 10'000 Miete netto). Auf 6 → Zeile „Miete Gym“ im Jahr 1 sinkt um rund CHF 30'000.
   12. **Depot und Mietstaffel (seit 2026-12-07):** Karten zeigen „Depot 60’000“ im Kapitalbedarf. Schalter „Physio hinterlegt
      seinen Anteil“ aus → Depot 120’000. „Mietstaffel“ ein → fünf Regler 30/20/10/0/0 %, „Miete Gym“ Jahr 1 in der Erfolgsrechnung sinkt.
-  13. **Kapital-Warnung (seit 2026-12-07):** über den drei Karten ein farbiger Kasten „Dringend: mehr Kapital nötig …“ mit
-     vorhandenem, empfohlenem Kapital und Reserve in Monaten Fixkosten. Kapital-Regler hochziehen bis über den empfohlenen Betrag → Kasten wird grün.
+  13. **Kapital-Warnung (seit 2026-12-07):** über den drei Karten ein farbiger Kasten „Forecast: Kapitalbedarf liegt … über dem Kapitalrahmen“ mit
+     Kapitalrahmen (Verhandlungsbasis), empfohlenem Kapital und Reserve in Monaten Fixkosten. Kapital-Regler hochziehen bis über den empfohlenen Betrag → Kasten wird grün.
   14. **Positionierung (seit 2026-12-07):** unter „Folgerungen“ der Block „Positionierung: wer den Umsatz trägt …“ mit
      Umsatzträger, Alleinstellung, Was gegen uns spricht, Chance Gewichtheben. BLG in der Tabelle: Coaching 1 Punkt, „Keine Kompetenz im Gewichtheben“.
   15. **Trend versus Kompetenz (seit 2026-12-07):** unter den drei Karten der Abschnitt „Trend versus Kompetenz“ mit zwei Spalten,

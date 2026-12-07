@@ -375,12 +375,12 @@ function CapitalAlert({ p, results }) {
     <div className={`rounded-lg border p-4 text-sm ${cls}`}>
       <div className="flex items-center gap-2 font-semibold">
         <AlertTriangle size={16} />
-        {level === 'grün' ? 'Kapital reicht mit Puffer' : `Dringend: mehr Kapital nötig, mindestens CHF ${chf(gap)}`}
+        {level === 'grün' ? 'Forecast: Kapitalrahmen deckt den Bedarf mit Puffer' : `Forecast: Kapitalbedarf liegt CHF ${chf(gap)} über dem Kapitalrahmen`}
       </div>
       <ul className="list-disc pl-5 mt-2 space-y-0.5">
-        <li>Vorhanden CHF {chf(p.capital)}. Empfohlen CHF {chf(recommended)}: Bedarf Basis CHF {chf(base.capitalNeed)} plus 3 Monate Fixkosten als Puffer (CHF {chf(buffer)}).</li>
-        <li>Reserve im Basisszenario: {reserveBase < 0 ? <b>es fehlen CHF {chf(-reserveBase)}</b> : <>CHF {chf(reserveBase)}, das sind rund {(reserveBase / fixedMonth).toFixed(1)} Monate Fixkosten (CHF {chf(fixedMonth)} pro Monat)</>}.</li>
-        <li>Vorsichtig braucht CHF {chf(low.capitalNeed)}{low.capitalNeed > p.capital ? <>, es fehlen <b>CHF {chf(low.capitalNeed - p.capital)}</b>. Dieses Szenario lässt sich nicht mit Kapital retten, nur mit Trainer-Zusagen und Vorverkauf vor der Unterschrift.</> : '.'}</li>
+        <li>Kapitalrahmen (Verhandlungsbasis, nicht zugesagt) CHF {chf(p.capital)}. Empfohlen laut Forecast CHF {chf(recommended)}: Bedarf Basis CHF {chf(base.capitalNeed)} plus 3 Monate Fixkosten als Puffer (CHF {chf(buffer)}).</li>
+        <li>Reserve im Basisszenario: {reserveBase < 0 ? <b>Differenz CHF {chf(-reserveBase)}</b> : <>CHF {chf(reserveBase)}, das sind rund {(reserveBase / fixedMonth).toFixed(1)} Monate Fixkosten (CHF {chf(fixedMonth)} pro Monat)</>}.</li>
+        <li>Vorsichtig braucht CHF {chf(low.capitalNeed)}{low.capitalNeed > p.capital ? <>, <b>CHF {chf(low.capitalNeed - p.capital)}</b> über dem Kapitalrahmen. Dieses Szenario lässt sich nicht mit Kapital retten, nur mit Trainer-Zusagen und Vorverkauf vor der Unterschrift.</> : '.'}</li>
       </ul>
     </div>
   )
@@ -456,7 +456,7 @@ function TrendVsKompetenz({ p, set }) {
       <p className="mt-3">
         Der Kompetenz-Weg kostet im Basisszenario bis Ende Jahr 2 rund <b>CHF {chf(cost2)}</b>.
         {diff5 >= 0 ? <> Bis Ende Jahr 5 ist das wieder eingespielt, mit CHF {chf(diff5)} Vorsprung.</> : <> Bis Ende Jahr 5 bleibt ein Rückstand von CHF {chf(-diff5)}; der Vorteil liegt danach in der Bindung.</>}
-        {' '}Diesen Betrag muss das Kapital zusätzlich tragen.
+        {' '}Diesen Betrag muss der Kapitalrahmen zusätzlich abdecken.
       </p>
     </div>
   )
@@ -868,7 +868,7 @@ function Tool() {
           </Group>
 
           <Group title="Investition und Honorar">
-            <Knob p={p} set={set} k="capital" label="Verfügbares Kapital" min={0} max={2000000} step={10000} unit="CHF" />
+            <Knob p={p} set={set} k="capital" label="Kapitalrahmen (Verhandlungsbasis)" min={0} max={2000000} step={10000} unit="CHF" />
             <p className="text-xs text-muted mb-1">Ausbau Trainingsraum 1 (120 m²) und Geräte zusammen rund CHF 100’000 (Schätzung). Garderoben bleiben.</p>
             <Knob p={p} set={set} k="invFloor" label="Raum 1: Unterboden, 4 versenkte Plattformen, Fitnessboden" min={0} max={300000} step={1000} unit="CHF" note={<Assume />} />
             <Knob p={p} set={set} k="invEquipment" label="Geräte: Beinpresse, Latzug/Low Row, Chest/Shoulder Press, Leg Ext./Curl" min={0} max={400000} step={1000} unit="CHF" note={<Assume />} />
@@ -931,7 +931,7 @@ function Tool() {
                   <div className="text-2xl font-semibold mt-2 tabular-nums">CHF {chf(r.capitalNeed)}</div>
                   <div className="text-xs text-muted">Kapitalbedarf (Investition, Umbauzeit, Anlaufverlust{r.deposit ? `, Depot ${chf(r.deposit)}` : ''})</div>
                   <div className={`text-xs mt-1 font-medium ${p.capital - r.capitalNeed < 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
-                    {p.capital - r.capitalNeed < 0 ? `Fehlen CHF ${chf(r.capitalNeed - p.capital)}` : `Reserve CHF ${chf(p.capital - r.capitalNeed)}`} bei CHF {chf(p.capital)} Kapital
+                    {p.capital - r.capitalNeed < 0 ? `CHF ${chf(r.capitalNeed - p.capital)} über` : `Reserve CHF ${chf(p.capital - r.capitalNeed)}`} bei CHF {chf(p.capital)} Kapitalrahmen
                   </div>
                   <dl className="grid grid-cols-2 gap-y-1 text-sm mt-3">
                     <dt className="text-muted">EBITDA Jahr 1</dt><dd className="text-right tabular-nums">{chf(r.rows[0].ebitda)}</dd>
