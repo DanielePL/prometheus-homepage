@@ -15,7 +15,7 @@ const OFFER = [
   },
   {
     t: 'Gruppentraining',
-    d: 'Kleine, geführte Gruppen für Athletik, Kraft und Kondition. Klimmzugstangen und Ringe hängen an der Decke, der Boden bleibt frei.',
+    d: 'Kleine, geführte Gruppen für Athletik, Kraft und Kondition.',
   },
   {
     t: 'Personal Training',
