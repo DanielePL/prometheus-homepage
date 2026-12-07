@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Head } from 'vite-react-ssg'
-import { Lock, RotateCcw, Link2, Check, AlertTriangle } from 'lucide-react'
+import { RotateCcw, Link2, Check, AlertTriangle, ArrowRight } from 'lucide-react'
+import GateBackdrop from '../components/GateBackdrop'
 import Konkurrenz from '../components/prognose/Konkurrenz'
 
 /* /prognose/ — five-year forecast for taking over a strength & group-class
@@ -634,25 +635,47 @@ async function sha256(text) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
 }
 
+// Same sign-in as the code-protected decks (/sportort): gym photo backdrop,
+// dark card, password field so the browser offers to save the code
+// (owner, 2026-12-07: "das selbe login hintergrund ablauf wie bei sportort").
 function Gate({ onOpen }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState(false)
+  const [busy, setBusy] = useState(false)
   const submit = async e => {
     e.preventDefault()
-    if (await sha256(code.trim().toLowerCase()) !== CODE_HASH) { setError(true); return }
-    try { localStorage.setItem(GATE_KEY, '1') } catch { /* private mode */ }
+    setBusy(true)
+    const ok = (await sha256(code.trim().toLowerCase())) === CODE_HASH
+    setBusy(false)
+    if (!ok) { setError(true); return }
+    try { sessionStorage.setItem(GATE_KEY, '1') } catch { /* private mode: ask again after a reload */ }
     onOpen()
   }
   return (
-    <main className="min-h-svh bg-tint flex items-center justify-center px-5">
-      <form onSubmit={submit} className="max-w-sm w-full rounded-lg border border-line bg-white p-8 text-center">
-        <span className="inline-flex w-12 h-12 items-center justify-center rounded-md bg-accent/10 text-accent-dark"><Lock size={22} /></span>
-        <h1 className="text-2xl font-semibold mt-5">Standort-Prognose</h1>
-        <p className="text-sm text-muted mt-2">Vertraulich. Bitte Zugangscode eingeben.</p>
-        <input value={code} onChange={e => { setCode(e.target.value); setError(false) }}
-          autoFocus className="mt-5 w-full border border-line rounded px-3 py-2" placeholder="Zugangscode" />
-        {error && <p className="text-sm text-rose-700 mt-2">Code stimmt nicht.</p>}
-        <button className="mt-4 w-full rounded bg-ink text-white py-2 font-medium">Öffnen</button>
+    <main className="fixed inset-0 isolate flex items-center justify-center bg-[#17181C] px-5 text-white">
+      <GateBackdrop />
+      <form onSubmit={submit} className="relative w-full max-w-md rounded-3xl border border-white/15 bg-black/45 p-8 backdrop-blur-xl">
+        <img src="/images/flame.png" alt="" aria-hidden="true" width="500" height="500" className="h-10 w-10" />
+        <h1 className="mt-5 text-2xl font-semibold tracking-tight">Standort-Prognose</h1>
+        <p className="mt-2 text-white/60">Vertraulich. Sie haben den Code von Ihrem Ansprechpartner erhalten.</p>
+        <input type="text" name="username" autoComplete="username" value="prognose-annagasse" readOnly hidden />
+        <label htmlFor="prognose-code" className="mt-6 block text-sm font-medium text-white/80">Zugangscode</label>
+        <input
+          id="prognose-code"
+          name="password"
+          type="password"
+          value={code}
+          onChange={e => { setCode(e.target.value); setError(false) }}
+          autoFocus
+          autoComplete="current-password"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="mt-2 h-12 w-full rounded-xl border border-white/15 bg-black/30 px-4 text-base text-white outline-none focus:border-accent"
+        />
+        {error && <p role="alert" className="mt-3 text-sm text-red-300">Dieser Code stimmt nicht.</p>}
+        <button type="submit" disabled={busy || !code.trim()} className="btn btn-primary mt-5 w-full justify-center disabled:opacity-50">
+          Öffnen <ArrowRight size={16} />
+        </button>
       </form>
     </main>
   )
@@ -1070,7 +1093,7 @@ export default function PrognosePage() {
   const [open, setOpen] = useState(null)
   useEffect(() => {
     let ok = false
-    try { ok = localStorage.getItem(GATE_KEY) === '1' } catch { /* blocked storage */ }
+    try { ok = sessionStorage.getItem(GATE_KEY) === '1' } catch { /* blocked storage */ }
     setOpen(ok)
   }, [])
   return (
