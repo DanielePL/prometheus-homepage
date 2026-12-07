@@ -93,6 +93,8 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
      seinen Anteil“ aus → Depot 120’000. „Mietstaffel“ ein → fünf Regler 30/20/10/0/0 %, „Miete Gym“ Jahr 1 in der Erfolgsrechnung sinkt.
   13. **Kapital-Warnung (seit 2026-12-07):** über den drei Karten ein farbiger Kasten „Dringend: mehr Kapital nötig …“ mit
      vorhandenem, empfohlenem Kapital und Reserve in Monaten Fixkosten. Kapital-Regler hochziehen bis über den empfohlenen Betrag → Kasten wird grün.
+  14. **Positionierung (seit 2026-12-07):** unter „Folgerungen“ der Block „Positionierung: wer den Umsatz trägt …“ mit
+     Umsatzträger, Alleinstellung, Was gegen uns spricht, Chance Gewichtheben. BLG in der Tabelle: Coaching 1 Punkt, „Keine Kompetenz im Gewichtheben“.
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
 

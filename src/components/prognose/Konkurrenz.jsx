@@ -74,10 +74,11 @@ export const COMPETITORS = [
   },
   {
     name: 'BLG Sports Club', addr: 'Heinrichstrasse 235', lat: 47.3884843, lon: 8.5231794, grade: 'mittel',
-    kind: 'Kurse, PT, Yoga, Physio (HYROX)', price: 'Jahr CHF 1’690–3’400, PT CHF 120–160',
-    s: { privat: 2, kraft: 1, coach: 2, preis: 3 },
-    paroli: 'Fast dasselbe Modell, gleiche Preise.',
-    nicht: 'Kreis 5, 2 km entfernt, HYROX statt Kraftsport.',
+    kind: 'Kurse, PT, Yoga, Physio, freies Krafttraining (HYROX)', price: 'Jahr CHF 1’690–3’400, PT CHF 120–160',
+    // Owner, 2026-12-07, knows them personally: free weights, but low competence in weightlifting.
+    s: { privat: 2, kraft: 1, coach: 1, preis: 3 },
+    paroli: 'Fast dasselbe Modell, gleiche Preise, freie Krafttrainingsfläche.',
+    nicht: 'Kreis 5, 2 km entfernt. Keine Kompetenz im Gewichtheben, Kraftsport-Coaching auf tiefem Niveau.',
   },
   {
     name: 'F45 Zürich HB', addr: 'Reitergasse 1', lat: 47.3767237, lon: 8.5330589, grade: 'gering',
@@ -200,6 +201,46 @@ function CompetitionMap({ rows }) {
   return <div ref={ref} className="w-full h-[420px] rounded border border-line z-0" role="img" aria-label="Karte der Konkurrenz im Umkreis von 1 km" />
 }
 
+// Positioning (owner, 2026-12-07): powerlifting and weightlifting make us unique
+// but carry little revenue; Zurich buys trends, sees a high price and an empty
+// room. Goal: turn weightlifting into a trend.
+function Positioning() {
+  return (
+    <div className="rounded border border-line p-4 text-sm space-y-3">
+      <h3 className="font-semibold">Positionierung: wer den Umsatz trägt, was uns einzigartig macht</h3>
+      <div className="grid md:grid-cols-2 gap-3">
+        <div className="rounded bg-tint p-3">
+          <div className="font-medium">Umsatzträger</div>
+          <p className="text-muted text-xs mt-1">Group-Klassen, klassisches Krafttraining, Functional, Personal Training. Damit füllt sich der Raum, damit zahlt sich die Miete.</p>
+        </div>
+        <div className="rounded bg-tint p-3">
+          <div className="font-medium">Alleinstellung</div>
+          <p className="text-muted text-xs mt-1">Powerlifting und Gewichtheben mit Coaching auf Wettkampfniveau. Kleiner Anteil am Umsatz, aber kein anderes Studio in der Innenstadt bietet das. Fachlich gleichwertig ist erst der Klub der Sportfreunde in Altstetten.</p>
+        </div>
+      </div>
+      <div>
+        <div className="font-medium">Was gegen uns spricht</div>
+        <ul className="list-disc pl-5 text-muted mt-1 space-y-0.5">
+          <li>Wer zum ersten Mal hereinschaut, sieht einen hohen Abopreis und wenig Geräte. „Viele Maschinen, viel Platz“ gilt in Zürich noch als gutes Angebot.</li>
+          <li>Dass eine Langhantel mit Coaching wirksamer ist als ein Gerätepark, versteht die Mehrheit noch lange nicht.</li>
+          <li>Trend-Klassen schlagen Trainingslogik und Kompetenz. Volle Klassen mit schwachem Inhalt (z. B. Reformer, beworben als „Athletik“) lassen sich nicht frontal bekämpfen.</li>
+        </ul>
+      </div>
+      <div>
+        <div className="font-medium">Chance: Gewichtheben zum Trend machen</div>
+        <ul className="list-disc pl-5 text-muted mt-1 space-y-0.5">
+          <li>Snatch und Clean &amp; Jerk ziehen Blicke an: Wer Daniele heute im Next Level trainieren sieht, will mehr wissen.</li>
+          <li>Erdgeschoss als Schaufenster: Plattformen von der Gasse aus sichtbar. Der Raum wirkt voll, wenn dort trainiert wird.</li>
+          <li>Einstieg in der Gruppe statt Einzelstunde: kurze Kurse („Snatch in 6 Wochen“) mit Abschluss, an vier Plattformen gleichzeitig.</li>
+          <li>Fortschritt sichtbar machen: Hantelgeschwindigkeit und Bestleistung jeder Wiederholung auf dem Bildschirm.</li>
+          <li>Anlässe: Lifting-Abende und kleine interne Wettkämpfe für die Community.</li>
+          <li>Gelingt der Trend, ist das Studio fachlich und als Erlebnis kaum zu schlagen. Gelingt er nicht, tragen Klassen und PT den Betrieb trotzdem.</li>
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 export default function Konkurrenz() {
   const [sortBy, setSortBy] = useState('grade')
   const rows = COMPETITORS.map(c => ({ ...c, d: distM(HOME, c) }))
@@ -320,7 +361,7 @@ export default function Konkurrenz() {
       <div className="rounded bg-tint p-4 text-sm">
         <h3 className="font-semibold mb-2">Folgerungen für Preise und Modell</h3>
         <ul className="list-disc pl-5 space-y-1">
-          <li>Plattformen mit Coaching für Powerlifting und Gewichtheben bietet im Umkreis niemand an. Holmes Place hat Plattformen, aber ohne Coaching.</li>
+          <li>Plattformen mit Coaching für Powerlifting und Gewichtheben bietet im Umkreis niemand an. Holmes Place hat Plattformen, aber ohne Coaching. Fachlich gleichwertig ist erst der Klub der Sportfreunde in Altstetten.</li>
           <li>Full Access zu CHF 2’800 liegt am oberen Rand (Balboa CHF 2’880 mit Klassen, INDIGO CHF 1’848, Baur au Lac CHF 1’600). Tragen muss ihn das Gesamtpaket.</li>
           <li>Morning und Night liegen im Markt: INDIGO verlangt Off-Peak CHF 1’440 und Standard CHF 1’848 und ist voll.</li>
           <li>Das Group-Abo zu CHF 190 unbegrenzt ist günstig. Balboa verlangt CHF 240 für 15 Klassen.</li>
@@ -330,6 +371,8 @@ export default function Konkurrenz() {
           <li>Chance: Die Warteliste von INDIGO und die bisherige Kundschaft am Standort sind sofort ansprechbar.</li>
         </ul>
       </div>
+
+      <Positioning />
 
       <details className="text-xs text-muted">
         <summary className="cursor-pointer">Quellen</summary>
