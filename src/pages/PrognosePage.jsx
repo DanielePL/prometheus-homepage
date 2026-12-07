@@ -72,10 +72,17 @@ const DEFAULTS = {
   invWet: 0,
   invTech: 20000,
   invOpening: 5000,
+  // Daniele full time for 6 months of build-out at CHF 8'000 (owner, 2026-12-07:
+  // "wenn sie mich 6 monate vollzeit haben wollen ... brauche ich auch einen vollen lohn").
+  consultBuildMonths: 6,
+  consultBuildSalary: 8000,
   consultFee: 0,
   // Daniele maintains the equipment himself, as always at this site; the
   // CHF 3'000 a year that would cost go to his fee (owner, 2026-12-07).
-  consultMonthly: 250,
+  // Running fee: CHF 3'500 a month plus a revenue share (owner: "muss umsatzabhängig
+  // sein"); the share percentage is an assumption until agreed.
+  consultMonthly: 3500,
+  consultRevPct: 3,
   deprYears: 5,
   // Personal
   managerSalary: 6000,
@@ -179,7 +186,7 @@ function compute(p, scen) {
   const s = scenParams(p, scen.key)
   const vat = p.vatIncluded ? VAT : 1
   const capex = p.invFloor + p.invEquipment + p.invLight + p.invWet + p.invTech + (p.invCleaning || 0)
-  const oneOff = p.invOpening + p.consultFee
+  const oneOff = p.invOpening + p.consultFee + p.consultBuildMonths * p.consultBuildSalary
   const invest = capex + oneOff
   const depr = invest / Math.max(1, p.deprYears)
   const socialF = 1 + p.social / 100
@@ -256,7 +263,7 @@ function compute(p, scen) {
     const costStaff = (managerYear + p.staffOther * p.salaryMonths * socialF) * costInfl
     const costClasses = p.classesPerWeek * 50 * p.classPay * costInfl
     const costPtInt = revPtInt * p.intTrainerShare / 100
-    const costConsult = p.consultMonthly * 12
+    const costConsult = p.consultMonthly * 12 * costInfl + revenue * p.consultRevPct / 100
     const costSoftware = p.software * 12
     const costCleaning = p.cleaning * 12 * costInfl
     const costAdmin = p.insuranceAdmin * 12 * costInfl
@@ -786,7 +793,7 @@ function Tool() {
         </p>
         <p className="text-sm mt-2 max-w-3xl">
           <b>Zeitplan:</b> Raum frei ab Oktober 2027. Mit {p.buildMonths} Monaten Umbau Eröffnung im {openingLabel(p.buildMonths)}.
-          Jahr 1 ist das erste Betriebsjahr. Noch offen: ob wir den Raum bekommen und ob der Vermieter dort wieder ein Studio will.
+          Jahr 1 ist das erste Betriebsjahr. Livit hat bestätigt, dass Fitness wieder erwünscht ist (Mail vom 7.12.2026). Offen ist, ob wir den Raum bekommen.
         </p>
         <div className="flex flex-wrap gap-2 mt-4">
           <button onClick={share} className="inline-flex items-center gap-1.5 rounded border border-line bg-white px-3 py-1.5 text-sm">
@@ -888,8 +895,11 @@ function Tool() {
             <Knob p={p} set={set} k="invTech" label="Zutritt, IT, Audio" min={0} max={100000} step={1000} unit="CHF" />
             <Knob p={p} set={set} k="invCleaning" label="Bürstenreiniger mit Heisswassertank" min={0} max={20000} step={500} unit="CHF" note={<>Offerte fehlt <Assume /></>} />
             <Knob p={p} set={set} k="invOpening" label="Eröffnung (Flyer, Druck, Anlass)" min={0} max={150000} step={500} unit="CHF" />
-            <Knob p={p} set={set} k="consultFee" label="Honorar Consultant Aus- und Aufbau (einmalig)" min={0} max={300000} step={1000} unit="CHF" note="Offen: Beteiligung und Sitz in der Geschäftsleitung im Gespräch." />
-            <Knob p={p} set={set} k="consultMonthly" label="Honorar Daniele laufend (inkl. Geräteunterhalt)" min={0} max={10000} step={250} unit="CHF/Mt." />
+            <Knob p={p} set={set} k="consultBuildMonths" label="Daniele Aus- und Aufbau Vollzeit" min={0} max={12} unit="Mt." note="Offen: Beteiligung und Sitz in der Geschäftsleitung im Gespräch." />
+            <Knob p={p} set={set} k="consultBuildSalary" label="Lohn Daniele im Aus- und Aufbau" min={0} max={15000} step={250} unit="CHF/Mt." />
+            <Knob p={p} set={set} k="consultFee" label="Weiteres Honorar einmalig" min={0} max={300000} step={1000} unit="CHF" />
+            <Knob p={p} set={set} k="consultMonthly" label="Honorar Daniele laufend, fix (inkl. Geräteunterhalt)" min={0} max={10000} step={250} unit="CHF/Mt." />
+            <Knob p={p} set={set} k="consultRevPct" label="Honorar Daniele laufend, Umsatzanteil" min={0} max={10} step={0.5} unit="% Umsatz" note={<Assume />} />
             <Knob p={p} set={set} k="deprYears" label="Abschreibung über" min={3} max={10} unit="Jahre" />
           </Group>
 
@@ -998,7 +1008,7 @@ function Tool() {
               </tbody>
             </table>
             <p className="text-xs text-muted mt-2">
-              Investition CHF {chf(R.invest)} (davon Honorar CHF {chf(p.consultFee)}), Umbaumonate CHF {chf(R.preOpening)}. Ohne Gewinnsteuern, ohne Finanzierungskosten.
+              Investition CHF {chf(R.invest)} (davon Honorar Daniele CHF {chf(p.consultFee + p.consultBuildMonths * p.consultBuildSalary)}), Umbaumonate CHF {chf(R.preOpening)}. Ohne Gewinnsteuern, ohne Finanzierungskosten.
             </p>
           </div>
 
@@ -1073,19 +1083,16 @@ function Tool() {
           <div className="rounded-lg border border-line bg-white p-4 text-sm">
             <h2 className="font-semibold mb-2">To-do</h2>
             <ul className="list-disc pl-5 space-y-1 text-muted">
-              <li><b className="text-ink">Herr Maurer:</b> Informell bei Swiss Life / Livit nachfragen: Ist Fitness wieder erwünscht, warum wird nicht verlängert, wie läuft die Vergabe? Das Inserat läuft bereits („per 1. Oktober 2027 oder nach Vereinbarung“).</li>
-              <li><b className="text-ink">Daniele / Patrick:</b> Nebenkosten bei Livit anfragen: im Inserat nicht ausgewiesen. Akonto, Heizung (abklären), Wasser (hoch wegen Duschen), Strom (tiefer dank LED).</li>
-              <li><b className="text-ink">Daniele / Patrick:</b> Parkplätze: Inserat nennt 3 Abstellplätze vor der Liegenschaft. Anzahl und Preis klären (Modell: CHF 2’000 pro Monat).</li>
-              <li><b className="text-ink">Daniele:</b> Mieterausbau übernehmen (laut Inserat nach Absprache möglich): Garderoben und Duschen bleiben.</li>
-              <li><b className="text-ink">Herr Maurer / Daniele:</b> Verhandeln: mietfreie Umbauzeit (Modell 3 Mt.), Mietstaffel, Laufzeit mit Option, Depot oder Bankgarantie, schriftliche Erlaubnis für Gewichtheben.</li>
-              <li><b className="text-ink">Daniele:</b> Physio: Untermiete CHF 10’000 und Anteil am Depot schriftlich.</li>
-              <li><b className="text-ink">Herr Maurer / Daniele:</b> Danieles Vergütung: Beteiligung, Sitz in der Geschäftsleitung, laufendes Honorar (Modell CHF 250 pro Monat für den Geräteunterhalt).</li>
-              <li><b className="text-ink">Daniele:</b> Offerten: Ausbau Raum 1, Plattformen und Geräte aus China (Schätzung CHF 100’000), LED Pro (CHF 25’000), Bürstenreiniger mit Heisswassertank.</li>
-              <li><b className="text-ink">Patrick:</b> Trainer/in suchen: Vollzeit, CHF 3’500 brutto plus 40 % pro PT-Session zu CHF 165. Wer gibt die 20 Group-Klassen pro Woche? Modell: Patrick und Trainer/in, ohne Zusatzkosten.</li>
-              <li><b className="text-ink">Patrick:</b> Interne PT-Stunden prüfen: Modell 160 pro Monat bei Vollbetrieb. Realistisch mit einer Trainerin, einem Trainer und Patrick?</li>
-              <li><b className="text-ink">Daniele / Patrick:</b> Externe Trainer: Zusagen für Day/Full sammeln (nötig rund 9 für die Raumkosten).</li>
-              <li><b className="text-ink">Patrick:</b> Vorverkauf Jahresabos vorbereiten (Ziel 60–80 vor der Unterschrift).</li>
-              <li><b className="text-ink">Daniele:</b> Raumvisualisierung fertigstellen: Maschinen und Squat-Ständer fehlen.</li>
+              <li><b className="text-ink">Fritz Maurer:</b> Gespräch mit Livit / Swiss Life führen: Vergabe, Zeitplan, Konditionen. Fitness ist laut Livit wieder erwünscht.</li>
+              <li><b className="text-ink">Fritz Maurer:</b> Nebenkosten bei Livit anfragen (im Inserat nicht ausgewiesen): Akonto, Heizung, Wasser (hoch wegen Duschen), Strom (tiefer dank LED).</li>
+              <li><b className="text-ink">Fritz Maurer:</b> Parkplätze klären: Inserat nennt 3 Abstellplätze vor der Liegenschaft (Modell: CHF 2’000 pro Monat).</li>
+              <li><b className="text-ink">Fritz Maurer:</b> Mietvertrag verhandeln: Übernahme Mieterausbau (Garderoben, Duschen), mietfreie Umbauzeit, Mietstaffel, Laufzeit mit Option, Depot oder Bankgarantie, schriftliche Erlaubnis für Gewichtheben.</li>
+              <li><b className="text-ink">Fritz Maurer / Patrick:</b> Physio: Untermiete CHF 10’000 und Anteil am Depot schriftlich.</li>
+              <li><b className="text-ink">Fritz Maurer:</b> Vergütung Daniele klären: Lohn im Aus- und Aufbau, laufendes Honorar mit Umsatzanteil, Firmenanteil, Sitz in der Geschäftsleitung. Voraussetzung für Danieles Arbeit an Konzept und Ausbau.</li>
+              <li><b className="text-ink">Daniele (nach Klärung Honorar):</b> Konzipierung, Ausbau und Umbau Raum 1: Offerten Plattformen und Geräte aus China (Schätzung CHF 100’000), LED Pro (CHF 25’000), Bürstenreiniger; Raumvisualisierung fertigstellen.</li>
+              <li><b className="text-ink">Daniele (nach Klärung Honorar):</b> Interne Trainer/in: Profil, Auswahl, Vertrag (CHF 3’500 brutto plus 40 % pro PT-Session zu CHF 165); Klassenplan und realistische interne PT-Stunden (Modell 160 pro Monat).</li>
+              <li><b className="text-ink">Daniele (nach Zusage Livit):</b> Externe Trainer: Angebot Day/Full und Zusagen (nötig rund 9 für die Raumkosten).</li>
+              <li><b className="text-ink">Patrick:</b> Betrieb vorbereiten: Vorverkauf Jahresabos (Ziel 60–80 vor der Unterschrift), Reinigungsablauf, Öffnungszeiten.</li>
             </ul>
           </div>
 
