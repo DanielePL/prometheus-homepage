@@ -753,6 +753,16 @@ function Tool() {
           <b>Zeitplan:</b> Raum frei ab Oktober 2027. Mit {p.buildMonths} Monaten Umbau Eröffnung im {openingLabel(p.buildMonths)}.
           Jahr 1 ist das erste Betriebsjahr. Noch offen: ob wir den Raum bekommen und ob der Vermieter dort wieder ein Studio will.
         </p>
+        {/* Room concept (owner, 2026-12-07): AI visual from the listing photo, Higgsfield edit. */}
+        <figure className="mt-5 max-w-4xl">
+          <img src="/prognose/raumkonzept.jpg" alt="Raumkonzept Trainingsraum 1" width={1248} height={832} className="w-full rounded-lg border border-line" loading="lazy" />
+          <figcaption className="text-xs text-muted mt-2">
+            Raumkonzept Trainingsraum 1 (KI-Visualisierung, keine Planung). Links vier Gewichtheber-Plattformen bündig im Boden,
+            mobile Squat-Ständer, Squat-Racks an der Wand hochgeklappt. Rechts freie Fläche für Group-Klassen, Material an der Wand.
+            Rig mit Klimmzugstangen und Ringen hängt an der Decke entlang der Stromtrassen, Pfosten nur in den Ecken.
+            LED-Pro-Lichtleisten rahmen die Kühldecken-Panels.
+          </figcaption>
+        </figure>
         <div className="flex flex-wrap gap-2 mt-4">
           <button onClick={share} className="inline-flex items-center gap-1.5 rounded border border-line bg-white px-3 py-1.5 text-sm">
             {copied ? <Check size={14} /> : <Link2 size={14} />} {copied ? 'Link kopiert' : 'Link mit diesen Werten kopieren'}
