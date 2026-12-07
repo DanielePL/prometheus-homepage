@@ -19,9 +19,14 @@ const OFFER = [
   },
   {
     t: 'Personal Training',
-    d: 'Persönliche Betreuung durch unser festes Trainerteam und ausgewählte selbständige Trainerinnen und Trainer: Leistungsaufbau, Rückkehr nach Verletzungen, Vorbereitung auf Wettkampf und Saison.',
+    d: 'Persönliche Betreuung durch unser festes Trainerteam: Leistungsaufbau, Rückkehr nach Verletzungen, Vorbereitung auf Wettkampf und Saison.',
   },
   {
+    t: 'Plattform für Coaches',
+    d: 'Ausgewählte selbständige Personal Trainer und Coaches arbeiten mit ihren Kundinnen und Kunden bei uns: in einem professionellen Umfeld an bester Lage, mit Ausstattung, die sie sonst nirgends finden. Aufgenommen wird, wer unseren Anspruch an Qualität teilt.',
+  },
+  {
+    wide: true,
     t: 'Physiotherapie im Haus',
     d: 'Eine Physiotherapie-Praxis als Partner auf derselben Fläche. Von der Behandlung direkt ins begleitete Training, abgestimmt zwischen Therapie und Trainer.',
   },
@@ -37,7 +42,7 @@ const HOUSE = [
 const SOLID = [
   ['Eigene Mietergesellschaft', 'Mieterin wird eine neu gegründete GmbH, die nur dieses Studio betreibt.'],
   ['Finanzierung durch Eigenkapital', 'Ausbau und Anlaufphase sind durch Eigenkapital der Familie Maurer finanziert, nicht durch künftige Einnahmen.'],
-  ['Mehrere Standbeine', 'Mitgliedschaften, Personal Training, Gruppentraining und die Physiotherapie als Untermieterin. Das Studio hängt nicht an einer einzigen Einnahme.'],
+  ['Mehrere Standbeine', 'Mitgliedschaften, Personal Training, Gruppentraining, externe Coaches und die Physiotherapie als Untermieterin. Das Studio hängt nicht an einer einzigen Einnahme.'],
   ['Effizienter Betrieb', 'Studioleitung vor Ort, eingespieltes Team, tragbare Fixkosten.'],
 ]
 
@@ -87,7 +92,7 @@ export default function AnnagassePage() {
           </p>
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {OFFER.map(o => (
-              <div key={o.t} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+              <div key={o.t} className={`rounded-2xl border border-white/10 bg-white/[0.03] p-6 ${o.wide ? 'sm:col-span-2' : ''}`}>
                 <h3 className="font-semibold">{o.t}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/70">{o.d}</p>
               </div>
