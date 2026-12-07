@@ -41,8 +41,8 @@ const TEAM = [
     d: '32 Jahre im Kraftsport und im Coaching. IPF Masters Weltmeister im Powerlifting, Masters Vizeweltmeister und zweifacher Masters Europameister im Gewichtheben, zehnfacher Schweizer Meister. Coach vieler Profisportlerinnen und Profisportler in der Schweiz.',
     img: '/images/team/daniele-pauli.png',
   },
-  { n: 'Patrick Maurer', r: 'Studioleitung', d: 'Führt das Studio und ist im Betrieb vor Ort. Ansprechpartner für Mitglieder, Trainer und Vermieterin.' },
-  { n: 'Fritz Maurer', r: 'Finanzierung und Ausbau', d: 'Verantwortet Finanzierung, Ausbau und die Zusammenarbeit mit der Vermieterin.' },
+  { n: 'Patrick Maurer', r: 'Studioleitung', d: 'Seit 30 Jahren in der Fitnessbranche. Führt das Studio und ist im Betrieb vor Ort, Ansprechpartner für Mitglieder, Trainer und Vermieterin.' },
+  { n: 'Fritz Maurer', r: 'Finanzierung und Ausbau', d: 'War in der Direktion von Swiss Life tätig. Verantwortet Finanzierung, Ausbau und die Zusammenarbeit mit der Vermieterin.' },
 ]
 
 const TIMELINE = [
