@@ -89,6 +89,8 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
      Regler „Umbau bis Eröffnung“ auf 5 → „März 2028“.
   11. **Mietfrei (seit 2026-12-07):** Regler „Mietfreie Monate“ steht auf 3. Auf 0 ziehen → Kapitalbedarf steigt um rund
      CHF 30'000 (3 × 10'000 Miete netto). Auf 6 → Zeile „Miete Gym“ im Jahr 1 sinkt um rund CHF 30'000.
+  12. **Depot und Mietstaffel (seit 2026-12-07):** Karten zeigen „Depot 60’000“ im Kapitalbedarf. Schalter „Physio hinterlegt
+     seinen Anteil“ aus → Depot 120’000. „Mietstaffel“ ein → fünf Regler 30/20/10/0/0 %, „Miete Gym“ Jahr 1 in der Erfolgsrechnung sinkt.
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
 

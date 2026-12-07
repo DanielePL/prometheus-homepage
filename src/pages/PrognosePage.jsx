@@ -46,6 +46,15 @@ const DEFAULTS = {
   parkingPrice: 120,
   buildMonths: 3,
   rentFreeMonths: 3,
+  depositMonths: 6,
+  depositPhysio: true,
+  rentStepOn: false,
+  rentStep1: 30,
+  rentStep2: 20,
+  rentStep3: 10,
+  rentStep4: 0,
+  rentStep5: 0,
+  rentStepPhysio: true,
   // Investition
   capital: 400000,
   invFloor: 40000,
@@ -213,7 +222,12 @@ function compute(p, scen) {
     const newMembers = Math.max(0, members - prevMembers) + (y === 0 ? 0 : s.churn * prevMembers)
     prevMembers = members
 
-    const costRent = Math.max(0, p.rent * 12 * Math.pow(1 + p.rentIndex / 100, y) - revSublet) * (y === 0 ? (12 - freeYear1) / 12 : 1)
+    // Graduated rent (owner, 2026-12-07: "erstes jahr 30% rabatt, zweites jahr 20%
+    // usw"): discount on the full rent; with rentStepPhysio the physio gets the
+    // same discount on his share, otherwise he keeps paying the full sublet.
+    const disc = p.rentStepOn ? (p[`rentStep${y + 1}`] || 0) / 100 : 0
+    const subletPaid = revSublet * (p.rentStepPhysio ? 1 - disc : 1)
+    const costRent = Math.max(0, p.rent * 12 * Math.pow(1 + p.rentIndex / 100, y) * (1 - disc) - subletPaid) * (y === 0 ? (12 - freeYear1) / 12 : 1)
     const costParking = p.parkingOn ? p.parkingCost * 12 : 0
     const costUtilities = p.utilities * 12 * costInfl
     const costStaff = (managerYear + p.staffOther * 12 * socialF) * costInfl
@@ -265,8 +279,13 @@ function compute(p, scen) {
     }
   })
 
-  // Capital need = investment + pre-opening + deepest operating dip.
-  let run = -(invest + preOpening)
+  // Rent deposit (owner, 2026-12-07: "bis 6 monate mietzinsdepot"): tied up for
+  // the whole lease, returned at the end. It raises the capital need but not the
+  // payback of the investment. With depositPhysio the physio deposits his share.
+  const deposit = p.depositMonths * Math.max(0, p.rent - (p.subletOn && p.depositPhysio ? p.sublet : 0))
+
+  // Capital need = deposit + investment + pre-opening + deepest operating dip.
+  let run = -(invest + preOpening + deposit)
   let low = run
   rows.forEach(r => { run += r.ebitda; low = Math.min(low, run) })
 
@@ -281,7 +300,7 @@ function compute(p, scen) {
     prev = r.cum
   }
 
-  return { rows, invest, capex, preOpening, capitalNeed: -low, payback, depr }
+  return { rows, invest, capex, preOpening, deposit, capitalNeed: -low, payback, depr }
 }
 
 /* ------------------------------------------------------------- formatting */
@@ -698,6 +717,13 @@ function Tool() {
             </>}
             <Knob p={p} set={set} k="buildMonths" label="Umbau bis Eröffnung" min={0} max={9} unit="Mt." note="Leitung und Nebenkosten laufen, kein Ertrag." />
             <Knob p={p} set={set} k="rentFreeMonths" label="Mietfreie Monate" min={0} max={12} unit="Mt." note={<>zuerst für den Umbau, der Rest senkt die Miete im Jahr 1 <Assume /></>} />
+            <Knob p={p} set={set} k="depositMonths" label="Mietzinsdepot" min={0} max={6} unit="Mt." note="gebunden, Rückzahlung bei Mietende" />
+            {p.subletOn && <Toggle p={p} set={set} k="depositPhysio" label="Physio hinterlegt seinen Anteil" note={<Assume />} />}
+            <Toggle p={p} set={set} k="rentStepOn" label="Mietstaffel (Rabatt in den ersten Jahren)" note="Verhandlungsziel, nicht zugesagt." />
+            {p.rentStepOn && <div className="border-l-2 border-line pl-2 my-1">
+              {[1, 2, 3, 4, 5].map(n => <Knob key={n} p={p} set={set} k={`rentStep${n}`} label={`Rabatt Jahr ${n}`} min={0} max={50} step={5} unit="%" />)}
+              {p.subletOn && <Toggle p={p} set={set} k="rentStepPhysio" label="Physio erhält denselben Rabatt" note="aus: er zahlt weiter seinen vollen Anteil" />}
+            </div>}
           </Group>
 
           <Group title="Investition und Honorar">
@@ -761,7 +787,7 @@ function Tool() {
                     <span className="w-2.5 h-2.5 rounded-full" style={{ background: SCENARIOS[i].color }} />{SCENARIOS[i].name}
                   </div>
                   <div className="text-2xl font-semibold mt-2 tabular-nums">CHF {chf(r.capitalNeed)}</div>
-                  <div className="text-xs text-muted">Kapitalbedarf (Investition, Umbauzeit, Anlaufverlust)</div>
+                  <div className="text-xs text-muted">Kapitalbedarf (Investition, Umbauzeit, Anlaufverlust{r.deposit ? `, Depot ${chf(r.deposit)}` : ''})</div>
                   <div className={`text-xs mt-1 font-medium ${p.capital - r.capitalNeed < 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
                     {p.capital - r.capitalNeed < 0 ? `Fehlen CHF ${chf(r.capitalNeed - p.capital)}` : `Reserve CHF ${chf(p.capital - r.capitalNeed)}`} bei CHF {chf(p.capital)} Kapital
                   </div>
