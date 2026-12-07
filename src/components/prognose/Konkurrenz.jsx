@@ -204,6 +204,48 @@ function CompetitionMap({ rows }) {
 // Positioning (owner, 2026-12-07): powerlifting and weightlifting make us unique
 // but carry little revenue; Zurich buys trends, sees a high price and an empty
 // room. Goal: turn weightlifting into a trend.
+// Demand research (2026-12-07): Google Keyword Planner via the Forge's Google
+// Ads connection (Switzerland, monthly searches) and Swiss Olympic's 2024
+// federation survey. Result: nobody searches for powerlifting or weightlifting
+// as a service; personal training is what people search for.
+const SEARCHES = [
+  ['„powerlifting zürich“', '10', 'Dienstleistung'],
+  ['„gewichtheben zürich“', '10', 'Dienstleistung'],
+  ['„gewichtheben kurs“', '10', 'Dienstleistung'],
+  ['„krafttraining zürich“', '40', 'Dienstleistung'],
+  ['„powerlifting gym“ (EN)', '70', 'teils Dienstleistung'],
+  ['„powerlifting“', '880', 'Information, Ausrüstung, Wettkampf'],
+  ['„gewichtheben“', '260', 'Information'],
+  ['„olympisches gewichtheben“', '~50', 'Information'],
+  ['„personal trainer zürich“ und Varianten', '~1’500–2’000', 'Dienstleistung'],
+]
+
+function Demand() {
+  return (
+    <div className="rounded border border-line p-4 text-sm space-y-3">
+      <h3 className="font-semibold">Nachfrage: wer sucht Powerlifting und Gewichtheben als Dienstleistung?</h3>
+      <p className="text-muted">
+        Praktisch niemand. In Zürich bleiben rund 20 bis 60 Google-Suchen pro Monat mit Kaufabsicht.
+        Gesucht wird Personal Training. Die Nachfrage nach Kraftsport muss das Studio selbst erzeugen.
+      </p>
+      <table className="w-full text-xs">
+        <thead><tr className="text-left text-muted"><th className="py-1 font-medium">Suchbegriff</th><th className="py-1 font-medium text-right">Suchen pro Monat (CH)</th><th className="py-1 pl-3 font-medium">Absicht</th></tr></thead>
+        <tbody>
+          {SEARCHES.map(([k, n, a]) => (
+            <tr key={k} className="border-t border-line"><td className="py-1">{k}</td><td className="py-1 text-right tabular-nums">{n}</td><td className="py-1 pl-3 text-muted">{a}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <ul className="list-disc pl-5 text-muted space-y-0.5">
+        <li>Gewichtheben: Schweizerischer Gewichtheberverband 24 Vereine, 360 Aktive, 679 Mitglieder in der ganzen Schweiz (Swiss Olympic 2024). In Zürich vor allem VZG Zürich und GKS Zürich.</li>
+        <li>Powerlifting: Swiss Powerlifting (Sitz Sierre) ist nicht bei Swiss Olympic, keine offizielle Mitgliederzahl. OpenPowerlifting führt rund 2’000 Schweizer Wettkämpfer über alle Jahre.</li>
+        <li>Folgerung: Kraftsport ist das Aushängeschild, Neukunden kommen über Personal Training. Die kleine Szene lässt sich vollständig abholen, weil in der Innenstadt niemand Coaching dafür anbietet.</li>
+      </ul>
+      <p className="text-xs text-muted">Quellen: Google Keyword Planner (Schweiz, gerundet, ähnliche Begriffe zusammengefasst), Stand Dezember 2026; Swiss Olympic, Vereine und Mitglieder pro Verband 2024; OpenPowerlifting.</p>
+    </div>
+  )
+}
+
 function Positioning() {
   return (
     <div className="rounded border border-line p-4 text-sm space-y-3">
@@ -374,6 +416,7 @@ export default function Konkurrenz() {
       </div>
 
       <Positioning />
+      <Demand />
 
       <details className="text-xs text-muted">
         <summary className="cursor-pointer">Quellen</summary>

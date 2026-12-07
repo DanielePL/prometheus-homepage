@@ -112,6 +112,7 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
   19. **Kosten nach Daniele (seit 2026-12-07):** Erfolgsrechnung Basis Jahr 1: Reinigung 2’400, Unterhalt Geräte 0, Honorar Daniele 3’000, Group-Instruktoren 0, Personal (Leitung, Trainer/in) rund 142’000. Investition: Regler „Bürstenreiniger mit Heisswassertank“. Unten „To-do“ mit Verantwortlichen.
   20. **Honorar Daniele (seit 2026-12-07):** Investition → „Daniele Aus- und Aufbau Vollzeit“ 6 Mt. × CHF 8’000, laufend fix CHF 3’500 plus 3 % Umsatz; Erfolgsrechnung Zeile „Honorar Daniele“ Basis Jahr 1 rund 58’000. Zeitplan nennt Livit-Bestätigung. To-do: Fritz Maurer, Daniele (mit Bedingung), Patrick.
   21. **Livit-Zahlen (seit 2026-12-07):** Miete und Objekt → Nettomiete CHF 15’965, Nebenkosten CHF 2’100 (Hinweis Akonto 1’416). Zeitplan nennt Livit-Mail; To-do beginnt mit „Livit antworten“.
+  22. **Nachfrage (seit 2026-12-07):** Abschnitt Konkurrenz: unter der Positionierung Kasten „Nachfrage“ mit Suchtabelle (powerlifting zürich 10 … personal trainer zürich ~1’500–2’000) und Vereinszahlen.
   16. **Raumbild entfernt (2026-12-07):** kein Bild unter dem Zeitplan; „Offene Punkte“ nennt die unfertige Raumvisualisierung (Maschinen und Squat-Ständer fehlen).
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
