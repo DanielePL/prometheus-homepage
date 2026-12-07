@@ -34,6 +34,13 @@ const HOUSE = [
   ['Gepflegt und betreut', 'Studioleitung vor Ort, tägliche Reinigung, ein Studio, das man gerne betritt und dem man den Wert der Liegenschaft ansieht.'],
 ]
 
+const SOLID = [
+  ['Eigene Mietergesellschaft', 'Mieterin wird eine neu gegründete GmbH, die nur dieses Studio betreibt.'],
+  ['Finanzierung durch Eigenkapital', 'Ausbau und Anlaufphase sind durch Eigenkapital der Familie Maurer finanziert, nicht durch künftige Einnahmen.'],
+  ['Mehrere Standbeine', 'Mitgliedschaften, Personal Training, Gruppentraining und die Physiotherapie als Untermieterin. Das Studio hängt nicht an einer einzigen Einnahme.'],
+  ['Schlanker Betrieb', 'Studioleitung vor Ort, kleines Team, tiefe Fixkosten.'],
+]
+
 const TEAM = [
   {
     n: 'Daniele Pauli',
@@ -111,6 +118,23 @@ export default function AnnagassePage() {
               </div>
             ))}
           </dl>
+        </div>
+      </section>
+
+      <section className="border-t border-white/10">
+        <div className="mx-auto max-w-5xl px-6 py-14">
+          <h2 className="text-2xl font-semibold">Warum es trägt</h2>
+          <dl className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {SOLID.map(([t, d]) => (
+              <div key={t}>
+                <dt className="font-semibold"><span className="mr-2 text-red-500">—</span>{t}</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-white/70">{d}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-8 text-sm text-white/60">
+            Betreibungsauszug, Finanzierungsnachweis und Mietdepot oder Bankgarantie stellen wir gerne zur Verfügung.
+          </p>
         </div>
       </section>
 
