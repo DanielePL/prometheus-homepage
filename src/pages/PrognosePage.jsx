@@ -73,14 +73,18 @@ const DEFAULTS = {
   invTech: 20000,
   invOpening: 5000,
   consultFee: 0,
-  consultMonthly: 0,
+  // Daniele maintains the equipment himself, as always at this site; the
+  // CHF 3'000 a year that would cost go to his fee (owner, 2026-12-07).
+  consultMonthly: 250,
   deprYears: 5,
   // Personal
   managerSalary: 6000,
   salaryMonths: 13,
   social: 15,
-  staffOther: 8000,
-  classPay: 70,
+  // One employed trainer at the start, CHF 3'500 gross plus 40 % of each PT
+  // session (owner, 2026-12-07). Classes are taught by Patrick and the trainer.
+  staffOther: 3500,
+  classPay: 0,
   // Abos (Jahrespreise in CHF inkl. MWST)
   priceFull: 2800,
   priceMorning: 1500,
@@ -108,13 +112,16 @@ const DEFAULTS = {
   shareFull: 55,
   mixFlatShare: 50,
   intSessions: 160,
-  intRate: 170,
-  intTrainerShare: 55,
+  intRate: 165,
+  intTrainerShare: 40,
   // Betrieb
   software: 249,
-  cleaning: 3500,
+  // Patrick cleans himself in the afternoon (2 h a day) with a hot-water brush
+  // cleaner; only supplies remain (owner, 2026-12-07).
+  cleaning: 200,
+  invCleaning: 6000,
   insuranceAdmin: 2500,
-  maintenancePct: 5,
+  maintenancePct: 0,
   // Marketing is done in-house (owner, 2026-12-07): own design, printed flyers
   // handed out by hand, talking to neighbours, corporate rates. No agencies, no ads.
   marketing: 500,
@@ -171,7 +178,7 @@ function flatAvg(p) {
 function compute(p, scen) {
   const s = scenParams(p, scen.key)
   const vat = p.vatIncluded ? VAT : 1
-  const capex = p.invFloor + p.invEquipment + p.invLight + p.invWet + p.invTech
+  const capex = p.invFloor + p.invEquipment + p.invLight + p.invWet + p.invTech + (p.invCleaning || 0)
   const oneOff = p.invOpening + p.consultFee
   const invest = capex + oneOff
   const depr = invest / Math.max(1, p.deprYears)
@@ -246,7 +253,7 @@ function compute(p, scen) {
     const costRent = Math.max(0, p.rent * 12 * Math.pow(1 + p.rentIndex / 100, y) * (1 - disc) - subletPaid) * (y === 0 ? (12 - freeYear1) / 12 : 1)
     const costParking = p.parkingOn ? p.parkingCost * 12 : 0
     const costUtilities = p.utilities * 12 * costInfl
-    const costStaff = (managerYear + p.staffOther * 12 * socialF) * costInfl
+    const costStaff = (managerYear + p.staffOther * p.salaryMonths * socialF) * costInfl
     const costClasses = p.classesPerWeek * 50 * p.classPay * costInfl
     const costPtInt = revPtInt * p.intTrainerShare / 100
     const costConsult = p.consultMonthly * 12
@@ -261,10 +268,10 @@ function compute(p, scen) {
       'Miete Gym (nach Anteil Physio)': costRent,
       'Parkplätze': costParking,
       'Nebenkosten, Energie': costUtilities,
-      'Personal (Leitung, Empfang)': costStaff,
+      'Personal (Leitung, Trainer/in)': costStaff,
       'Group-Instruktoren': costClasses,
       'Interne PT-Trainer': costPtInt,
-      'Consultant laufend': costConsult,
+      'Honorar Daniele': costConsult,
       'Software Prometheus': costSoftware,
       'Reinigung': costCleaning,
       'Versicherung, Verwaltung': costAdmin,
@@ -362,7 +369,7 @@ function Knob({ p, set, k, label, min, max, step = 1, unit = '', note }) {
 // Capital urgency (owner, 2026-12-07: "hast du die dringlichkeit mehr kapital zu
 // haben gekennzeichnet?"). Recommended = base-case need plus three months of
 // fixed costs (year 1) as a buffer; variable costs fall with revenue.
-const FIXED_COSTS = ['Miete Gym (nach Anteil Physio)', 'Parkplätze', 'Nebenkosten, Energie', 'Personal (Leitung, Empfang)',
+const FIXED_COSTS = ['Miete Gym (nach Anteil Physio)', 'Parkplätze', 'Nebenkosten, Energie', 'Personal (Leitung, Trainer/in)',
   'Software Prometheus', 'Reinigung', 'Versicherung, Verwaltung', 'Unterhalt Geräte']
 function CapitalAlert({ p, results }) {
   const [low, base] = results
@@ -879,9 +886,10 @@ function Tool() {
             <Knob p={p} set={set} k="invLight" label="Licht" min={0} max={100000} step={1000} unit="CHF" />
             <Knob p={p} set={set} k="invWet" label="Garderoben, Duschen" min={0} max={300000} step={5000} unit="CHF" note="Bestehen, bleiben." />
             <Knob p={p} set={set} k="invTech" label="Zutritt, IT, Audio" min={0} max={100000} step={1000} unit="CHF" />
+            <Knob p={p} set={set} k="invCleaning" label="Bürstenreiniger mit Heisswassertank" min={0} max={20000} step={500} unit="CHF" note={<>Offerte fehlt <Assume /></>} />
             <Knob p={p} set={set} k="invOpening" label="Eröffnung (Flyer, Druck, Anlass)" min={0} max={150000} step={500} unit="CHF" />
             <Knob p={p} set={set} k="consultFee" label="Honorar Consultant Aus- und Aufbau (einmalig)" min={0} max={300000} step={1000} unit="CHF" note="Offen: Beteiligung und Sitz in der Geschäftsleitung im Gespräch." />
-            <Knob p={p} set={set} k="consultMonthly" label="Honorar Consultant laufend" min={0} max={10000} step={250} unit="CHF/Mt." />
+            <Knob p={p} set={set} k="consultMonthly" label="Honorar Daniele laufend (inkl. Geräteunterhalt)" min={0} max={10000} step={250} unit="CHF/Mt." />
             <Knob p={p} set={set} k="deprYears" label="Abschreibung über" min={3} max={10} unit="Jahre" />
           </Group>
 
@@ -889,12 +897,12 @@ function Tool() {
             <Knob p={p} set={set} k="managerSalary" label="Lohn Geschäftsleitung" min={0} max={15000} step={250} unit="CHF/Mt." />
             <Knob p={p} set={set} k="salaryMonths" label="Monatslöhne pro Jahr" min={12} max={13} />
             <Knob p={p} set={set} k="social" label="Sozialabgaben Arbeitgeber" min={0} max={25} unit="%" note={<Assume />} />
-            <Knob p={p} set={set} k="staffOther" label="Weiteres Personal (Empfang, Aushilfen)" min={0} max={30000} step={250} unit="CHF/Mt." note={<Assume />} />
-            <Knob p={p} set={set} k="classPay" label="Instruktor pro Kurs" min={0} max={150} step={5} unit="CHF" />
+            <Knob p={p} set={set} k="staffOther" label="Trainer/in angestellt (Grundlohn brutto)" min={0} max={30000} step={250} unit="CHF/Mt." note="dazu 40 % pro PT-Session; × Monatslöhne" />
+            <Knob p={p} set={set} k="classPay" label="Externer Instruktor pro Kurs" min={0} max={150} step={5} unit="CHF" note="0: Klassen geben Patrick und Trainer/in" />
             <Knob p={p} set={set} k="software" label="Software Prometheus" min={0} max={1000} unit="CHF/Mt." note="Enterprise Studio, bis 1000 Mitglieder" />
-            <Knob p={p} set={set} k="cleaning" label="Reinigung" min={0} max={10000} step={100} unit="CHF/Mt." note={<Assume />} />
+            <Knob p={p} set={set} k="cleaning" label="Reinigung (Material)" min={0} max={10000} step={50} unit="CHF/Mt." note="Patrick reinigt selbst, 2 Std. pro Tag" />
             <Knob p={p} set={set} k="insuranceAdmin" label="Versicherung, Treuhand, Verwaltung" min={0} max={10000} step={100} unit="CHF/Mt." note={<Assume />} />
-            <Knob p={p} set={set} k="maintenancePct" label="Unterhalt Geräte pro Jahr" min={0} max={15} unit="% Equip." />
+            <Knob p={p} set={set} k="maintenancePct" label="Unterhalt Geräte pro Jahr" min={0} max={15} unit="% Equip." note="0: macht Daniele, im Honorar" />
             <Knob p={p} set={set} k="marketing" label="Marketing laufend (Druck, Flyer)" min={0} max={15000} step={100} unit="CHF/Mt." note="selbst gestaltet, von Hand verteilt" />
             <Knob p={p} set={set} k="cac" label="Kosten pro Neumitglied" min={0} max={600} step={10} unit="CHF" note={<>Probetraining, Material <Assume /></>} />
             <Knob p={p} set={set} k="payFee" label="Zahlungsgebühren" min={0} max={4} step={0.1} unit="%" />
@@ -1063,16 +1071,21 @@ function Tool() {
           </div>
 
           <div className="rounded-lg border border-line bg-white p-4 text-sm">
-            <h2 className="font-semibold mb-2">Offene Punkte</h2>
+            <h2 className="font-semibold mb-2">To-do</h2>
             <ul className="list-disc pl-5 space-y-1 text-muted">
-              <li>Klären, ob wir den Raum bekommen und ob der Vermieter dort wieder ein Fitnessstudio will.</li>
-              <li>Raumvisualisierung Trainingsraum 1 ist nicht fertig und deshalb nicht hier: Es fehlen die Maschinen (Beinpresse, Latzug mit Low Row, Chest Press mit Shoulder Press, Leg Extension mit Leg Curl) und die Squat-Ständer.</li>
-              <li>Nebenkosten aus dem Mietvertrag übernehmen.</li>
-              <li>Offerten für Ausbau Raum 1 und Geräte einholen (Schätzung CHF 100’000).</li>
-              <li>Vergütung Consultant klären: Honorar, Beteiligung oder Sitz in der Geschäftsleitung.</li>
-              <li>Untermiete Physio schriftlich bestätigen.</li>
-              <li>Parkplätze: Zusage des Vermieters einholen.</li>
-              <li>Mietbeginn, mietfreie Umbauzeit und Laufzeit verhandeln.</li>
+              <li><b className="text-ink">Herr Maurer:</b> Informell bei Swiss Life / Livit nachfragen: Ist Fitness wieder erwünscht, warum wird nicht verlängert, wie läuft die Vergabe? Das Inserat läuft bereits („per 1. Oktober 2027 oder nach Vereinbarung“).</li>
+              <li><b className="text-ink">Daniele / Patrick:</b> Nebenkosten bei Livit anfragen: im Inserat nicht ausgewiesen. Akonto, Heizung (abklären), Wasser (hoch wegen Duschen), Strom (tiefer dank LED).</li>
+              <li><b className="text-ink">Daniele / Patrick:</b> Parkplätze: Inserat nennt 3 Abstellplätze vor der Liegenschaft. Anzahl und Preis klären (Modell: CHF 2’000 pro Monat).</li>
+              <li><b className="text-ink">Daniele:</b> Mieterausbau übernehmen (laut Inserat nach Absprache möglich): Garderoben und Duschen bleiben.</li>
+              <li><b className="text-ink">Herr Maurer / Daniele:</b> Verhandeln: mietfreie Umbauzeit (Modell 3 Mt.), Mietstaffel, Laufzeit mit Option, Depot oder Bankgarantie, schriftliche Erlaubnis für Gewichtheben.</li>
+              <li><b className="text-ink">Daniele:</b> Physio: Untermiete CHF 10’000 und Anteil am Depot schriftlich.</li>
+              <li><b className="text-ink">Herr Maurer / Daniele:</b> Danieles Vergütung: Beteiligung, Sitz in der Geschäftsleitung, laufendes Honorar (Modell CHF 250 pro Monat für den Geräteunterhalt).</li>
+              <li><b className="text-ink">Daniele:</b> Offerten: Ausbau Raum 1, Plattformen und Geräte aus China (Schätzung CHF 100’000), LED Pro (CHF 25’000), Bürstenreiniger mit Heisswassertank.</li>
+              <li><b className="text-ink">Patrick:</b> Trainer/in suchen: Vollzeit, CHF 3’500 brutto plus 40 % pro PT-Session zu CHF 165. Wer gibt die 20 Group-Klassen pro Woche? Modell: Patrick und Trainer/in, ohne Zusatzkosten.</li>
+              <li><b className="text-ink">Patrick:</b> Interne PT-Stunden prüfen: Modell 160 pro Monat bei Vollbetrieb. Realistisch mit einer Trainerin, einem Trainer und Patrick?</li>
+              <li><b className="text-ink">Daniele / Patrick:</b> Externe Trainer: Zusagen für Day/Full sammeln (nötig rund 9 für die Raumkosten).</li>
+              <li><b className="text-ink">Patrick:</b> Vorverkauf Jahresabos vorbereiten (Ziel 60–80 vor der Unterschrift).</li>
+              <li><b className="text-ink">Daniele:</b> Raumvisualisierung fertigstellen: Maschinen und Squat-Ständer fehlen.</li>
             </ul>
           </div>
 
