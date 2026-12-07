@@ -10,6 +10,12 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-07] Zone-4-Performance-Deck unter prometheus.coach/z4p, mit Code
+Why: Präsentation bei Zone 4 Performance (Winterthur) am 8.12.2026, gleiches Gerüst wie SPORTORT, dazu Folien Reha/Return-to-Sport und Teams. Unverlinkt, noindex, Disallow, kein Cookie-Banner. Code bei Daniele.
+Rückweg: `public/decks/z4p.json` entfernen, dann zeigt `/z4p` „Diese Präsentation gibt es nicht“; die Route-Einträge in routes.jsx, vite.config.js, render.yaml, robots.txt, main.jsx zurücknehmen.
+- [ ] Live: prometheus.coach/z4p, Code eingeben, 11 Folien durchblättern, Bild auf Folie «Reha» öffnet im Vollbild.
+- [ ] `/sportort` öffnet weiter mit seinem Code.
+
 ### [2026-12-04] Chrome speichert den Präsentations-Code
 Why: Owner will den Code schnell zur Hand; das Feld war autocomplete="off" ohne Benutzername, Chrome bot nichts an. Jetzt Benutzername deck-<slug> (versteckt) + Passwortfeld.
 Rückweg: Felder in Gate (DeckPresentation.jsx) zurück auf autocomplete="off".

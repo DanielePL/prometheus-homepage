@@ -128,6 +128,9 @@ services:
         source: /sportort
         destination: /sportort/index.html
       - type: rewrite
+        source: /z4p
+        destination: /z4p/index.html
+      - type: rewrite
         source: /business-case
         destination: /business-case/index.html
       - type: rewrite
