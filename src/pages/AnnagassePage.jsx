@@ -43,7 +43,7 @@ const PROFILE = [
   ['Das Aushängeschild', 'Gewichtheben und Powerlifting mit Coaching auf Wettkampfniveau. In der Zürcher Innenstadt bietet das sonst niemand an. Es macht das Studio einzigartig und glaubwürdig.'],
   ['Das Fundament', 'Gruppentraining, klassisches Krafttraining, Functional Training und Personal Training. Hier trainiert die grosse Mehrheit der Mitglieder, jeden Tag.'],
   ['Gewichtheben für alle', 'Einsteigerkurse für Reissen und Stossen in der Gruppe, so einfach zu buchen wie jede andere Klasse. Gewichtheben wird zur Gemeinschaft, nicht zur Nische.'],
-  ['Ein Ort, an dem etwas passiert', 'Offene Trainings zu festen Zeiten, Lifting-Abende und Wettkämpfe im Haus. Im Erdgeschoss an der St. Annagasse sieht man von der Gasse aus, dass hier trainiert wird.'],
+  ['Ein Ort, an dem etwas passiert', 'Offene Trainings zu festen Zeiten, Lifting-Abende und Wettkämpfe im Haus. Wer einmal zuschaut, kommt wieder.'],
 ]
 
 const SOLID = [

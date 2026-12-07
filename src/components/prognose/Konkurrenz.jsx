@@ -230,7 +230,7 @@ function Positioning() {
         <div className="font-medium">Chance: Gewichtheben zum Trend machen</div>
         <ul className="list-disc pl-5 text-muted mt-1 space-y-0.5">
           <li>Snatch und Clean &amp; Jerk ziehen Blicke an: Wer Daniele heute im Next Level trainieren sieht, will mehr wissen.</li>
-          <li>Erdgeschoss als Schaufenster: Plattformen von der Gasse aus sichtbar. Der Raum wirkt voll, wenn dort trainiert wird.</li>
+          <li>Von der Gasse sieht man nicht ins Studio: Sichtbarkeit muss über offene Trainings, Anlässe und Clips entstehen, nicht über das Schaufenster.</li>
           <li>Einstieg in der Gruppe statt Einzelstunde: kurze Kurse („Snatch in 6 Wochen“) mit Abschluss, an vier Plattformen gleichzeitig.</li>
           <li>Fortschritt sichtbar machen: Hantelgeschwindigkeit und Bestleistung jeder Wiederholung auf dem Bildschirm.</li>
           <li>Offene Trainings zu festen Zeiten, dazu kurze Clips davon: Was die Leute sehen, verkauft mehr als ein Abopreis, der erklärt werden muss.</li>
