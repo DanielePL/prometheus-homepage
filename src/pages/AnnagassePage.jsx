@@ -39,6 +39,13 @@ const HOUSE = [
   ['Gepflegt und betreut', 'Studioleitung vor Ort, tägliche Reinigung, ein Studio, das man gerne betritt und dem man den Wert der Liegenschaft ansieht.'],
 ]
 
+const PROFILE = [
+  ['Das Aushängeschild', 'Gewichtheben und Powerlifting mit Coaching auf Wettkampfniveau. In der Zürcher Innenstadt bietet das sonst niemand an. Es macht das Studio einzigartig und glaubwürdig.'],
+  ['Das Fundament', 'Gruppentraining, klassisches Krafttraining, Functional Training und Personal Training. Hier trainiert die grosse Mehrheit der Mitglieder, jeden Tag.'],
+  ['Gewichtheben für alle', 'Einsteigerkurse für Reissen und Stossen in der Gruppe, so einfach zu buchen wie jede andere Klasse. Gewichtheben wird zur Gemeinschaft, nicht zur Nische.'],
+  ['Ein Ort, an dem etwas passiert', 'Offene Trainings zu festen Zeiten, Lifting-Abende und Wettkämpfe im Haus. Im Erdgeschoss an der St. Annagasse sieht man von der Gasse aus, dass hier trainiert wird.'],
+]
+
 const SOLID = [
   ['Eigene Mietergesellschaft', 'Mieterin wird eine neu gegründete GmbH, die nur dieses Studio betreibt.'],
   ['Finanzierung durch Eigenkapital', 'Ausbau und Anlaufphase sind durch Eigenkapital der Familie Maurer finanziert, nicht durch künftige Einnahmen.'],
@@ -98,6 +105,20 @@ export default function AnnagassePage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="border-t border-white/10">
+        <div className="mx-auto max-w-5xl px-6 py-14">
+          <h2 className="text-2xl font-semibold">Was das Studio ausmacht</h2>
+          <dl className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {PROFILE.map(([t, d]) => (
+              <div key={t}>
+                <dt className="font-semibold"><span className="mr-2 text-red-500">—</span>{t}</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-white/70">{d}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

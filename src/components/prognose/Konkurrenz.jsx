@@ -233,6 +233,7 @@ function Positioning() {
           <li>Erdgeschoss als Schaufenster: Plattformen von der Gasse aus sichtbar. Der Raum wirkt voll, wenn dort trainiert wird.</li>
           <li>Einstieg in der Gruppe statt Einzelstunde: kurze Kurse („Snatch in 6 Wochen“) mit Abschluss, an vier Plattformen gleichzeitig.</li>
           <li>Fortschritt sichtbar machen: Hantelgeschwindigkeit und Bestleistung jeder Wiederholung auf dem Bildschirm.</li>
+          <li>Offene Trainings zu festen Zeiten, dazu kurze Clips davon: Was die Leute sehen, verkauft mehr als ein Abopreis, der erklärt werden muss.</li>
           <li>Anlässe: Lifting-Abende und kleine interne Wettkämpfe für die Community.</li>
           <li>Gelingt der Trend, ist das Studio fachlich und als Erlebnis kaum zu schlagen. Gelingt er nicht, tragen Klassen und PT den Betrieb trotzdem.</li>
         </ul>
