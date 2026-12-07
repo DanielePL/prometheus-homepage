@@ -71,7 +71,7 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
 
 - [ ] **Standort-Prognose `/prognose/` für eine Gym-Übernahme (2026-12-06)** (live, Chrome Desktop + iPhone Safari):
   1. `prometheus.coach/prognose/` öffnen → dieselbe Sperre wie `/sportort` (Gym-Bilder wechseln im Hintergrund, dunkle Karte, Passwortfeld; Browser bietet Speichern an). Falscher Code → „Dieser Code stimmt nicht.“
-     Richtiger Code (bei Daniele, seit 2026-12-07 neu; Gross-/Kleinschreibung egal) → Tool öffnet sich; Neuladen im selben Tab ohne Code, neuer Tab fragt wieder. Alter Code geht nicht mehr. `/sportort` sieht unverändert aus.
+     Richtiger Code (bei Daniele, seit 2026-12-07 neu; Gross-/Kleinschreibung egal) → Tool öffnet sich; Neuladen im selben Tab ohne Code, neuer Tab fragt wieder. Alter Code geht nicht mehr. `/sportort` sieht unverändert aus. Im Codefeld rechts ein Auge: antippen → Code sichtbar, nochmals → verborgen (gilt auch für `/sportort` und `/growth`).
   2. Drei Karten Vorsichtig / Basis / Ambitioniert mit Kapitalbedarf, EBITDA Jahr 1 und 5, Kassenstand, Rückzahlung.
      Regler „Night 17–22“ ziehen → alle Zahlen, Grafik und Tabelle folgen sofort.
   3. Personal Training → „Pro Session“ / „Pauschale“ / „Mix“ umschalten → Zeile „PT extern“ in der Erfolgsrechnung ändert sich.

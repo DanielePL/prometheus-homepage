@@ -3,6 +3,7 @@ import { Head } from 'vite-react-ssg'
 import { RotateCcw, Link2, Check, AlertTriangle, ArrowRight } from 'lucide-react'
 import GateBackdrop from '../components/GateBackdrop'
 import Konkurrenz from '../components/prognose/Konkurrenz'
+import PasswordField from '../components/PasswordField'
 
 /* /prognose/ — five-year forecast for taking over a strength & group-class
  * gym (owner, 2026-12-06): "ein berechnungstool auf web basis ... wo wir an
@@ -660,17 +661,17 @@ function Gate({ onOpen }) {
         <p className="mt-2 text-white/60">Vertraulich. Sie haben den Code von Ihrem Ansprechpartner erhalten.</p>
         <input type="text" name="username" autoComplete="username" value="prognose-annagasse" readOnly hidden />
         <label htmlFor="prognose-code" className="mt-6 block text-sm font-medium text-white/80">Zugangscode</label>
-        <input
+        <PasswordField
           id="prognose-code"
           name="password"
-          type="password"
           value={code}
           onChange={e => { setCode(e.target.value); setError(false) }}
           autoFocus
           autoComplete="current-password"
           autoCapitalize="none"
           spellCheck={false}
-          className="mt-2 h-12 w-full rounded-xl border border-white/15 bg-black/30 px-4 text-base text-white outline-none focus:border-accent"
+          wrapperClassName="mt-2"
+          className="h-12 w-full rounded-xl border border-white/15 bg-black/30 px-4 text-base text-white outline-none focus:border-accent"
         />
         {error && <p role="alert" className="mt-3 text-sm text-red-300">Dieser Code stimmt nicht.</p>}
         <button type="submit" disabled={busy || !code.trim()} className="btn btn-primary mt-5 w-full justify-center disabled:opacity-50">

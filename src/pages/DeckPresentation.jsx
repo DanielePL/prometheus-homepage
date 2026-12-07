@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Head } from 'vite-react-ssg'
 import { ArrowRight, Maximize, X } from 'lucide-react'
 import GateBackdrop from '../components/GateBackdrop'
+import PasswordField from '../components/PasswordField'
 
 /* /praesentation/?d=<slug> — a slide deck for one meeting, fullscreen, on our
  * own domain (owner, 2026-11-05: no claude.ai bar, fast, protected).
@@ -77,17 +78,17 @@ function Gate({ slug, copy, busy, error, onSubmit }) {
             and fills it next time (owner, 2026-12-04: needs the code at hand). */}
         <input type="text" name="username" autoComplete="username" value={`deck-${slug}`} readOnly hidden />
         <label htmlFor="deck-code" className="mt-6 block text-sm font-medium text-white/80">{copy.label}</label>
-        <input
+        <PasswordField
           id="deck-code"
           name="password"
-          type="password"
           value={code}
           onChange={(e) => setCode(e.target.value)}
           autoFocus
           autoComplete="current-password"
           autoCapitalize="none"
           spellCheck={false}
-          className="mt-2 h-12 w-full rounded-xl border border-white/15 bg-black/30 px-4 text-base text-white outline-none focus:border-accent"
+          wrapperClassName="mt-2"
+          className="h-12 w-full rounded-xl border border-white/15 bg-black/30 px-4 text-base text-white outline-none focus:border-accent"
         />
         {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
         <button type="submit" disabled={busy || !code.trim()} className="btn btn-primary mt-5 w-full justify-center disabled:opacity-50">

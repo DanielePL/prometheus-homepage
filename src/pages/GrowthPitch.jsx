@@ -46,6 +46,7 @@ import {
   UserPlus,
   CircleDollarSign,
 } from 'lucide-react'
+import PasswordField from '../components/PasswordField'
 
 const ACCESS_CODE = 'PROMETHEUS2026'
 const SESSION_KEY = 'growth_access'
@@ -93,13 +94,13 @@ function AccessGate({ onAccess }) {
             }`}
           >
             <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#666]" />
-            <input
-              type="password"
+            <PasswordField
+              wrapperClassName="!static"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Access Code"
               autoFocus
-              className={`w-full pl-11 pr-4 py-3.5 bg-white/[0.05] backdrop-blur-xl border rounded-xl text-white text-sm placeholder:text-[#666] focus:outline-none focus:border-accent transition-colors ${
+              className={`w-full pl-11 py-3.5 bg-white/[0.05] backdrop-blur-xl border rounded-xl text-white text-sm placeholder:text-[#666] focus:outline-none focus:border-accent transition-colors ${
                 error ? 'border-red-500' : 'border-white/[0.10]'
               }`}
             />
