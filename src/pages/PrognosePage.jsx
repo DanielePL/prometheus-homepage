@@ -20,8 +20,8 @@ import Konkurrenz from '../components/prognose/Konkurrenz'
  * cash.ch): 1.45 Mio members, CHF 83 per month on average, 1.4 visits a week.
  * Everything else is an assumption and is labelled as such on the page. */
 
-const CODE_HASH = '58a98216bebb19892ebfef7d005d5837665cccc405403c1c04d1ba1832585b72'
-const GATE_KEY = 'prognose-open'
+const CODE_HASH = 'f6586e06f6dcaffdee4c35e04b0ff24e2078b60b78c1feaa6b4a1eeb5da20600'
+const GATE_KEY = 'prognose-open-v2'
 // v2: stores only the values that differ from DEFAULTS, so new defaults reach
 // every browser (v1 stored everything and froze the old defaults).
 const STORE_KEY = 'prognose-v2'
