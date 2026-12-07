@@ -15,7 +15,8 @@ Why: Präsentation bei Zone 4 Performance (Winterthur) am 8.12.2026, gleiches Ge
 Rückweg: `public/decks/z4p.json` entfernen, dann zeigt `/z4p` „Diese Präsentation gibt es nicht“; die Route-Einträge in routes.jsx, vite.config.js, render.yaml, robots.txt, main.jsx zurücknehmen.
 - [x] Lokal (vite preview): Code öffnet, Folien 1, 2, 5, 6 und 11 sauber, Reha- und Team-Bild lesbar. — ✅ 2026-12-07, Daniele (Claude, Chrome, localhost)
 - [x] Live (da056ae): prometheus.coach/z4p zeigt die Code-Maske mit Bildfolge und Auge im Feld. — ✅ 2026-12-07, Daniele (Claude, Chrome, live)
-- [ ] Live mit Code: 11 Folien durchblättern, Bild auf Folie «Reha» öffnet im Vollbild.
+- [x] Lokal (vite preview): neue Folie 7 «Pfadi Winterthur» sauber, drei Spalten, nichts abgeschnitten. — ✅ 2026-12-07, Daniele (Claude, Chrome, localhost)
+- [ ] Live mit Code: 12 Folien durchblättern, Bild auf Folie «Reha» öffnet im Vollbild.
 - [ ] `/sportort` öffnet weiter mit seinem Code.
 
 ### [2026-12-04] Chrome speichert den Präsentations-Code
