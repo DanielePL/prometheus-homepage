@@ -95,6 +95,9 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
      vorhandenem, empfohlenem Kapital und Reserve in Monaten Fixkosten. Kapital-Regler hochziehen bis über den empfohlenen Betrag → Kasten wird grün.
   14. **Positionierung (seit 2026-12-07):** unter „Folgerungen“ der Block „Positionierung: wer den Umsatz trägt …“ mit
      Umsatzträger, Alleinstellung, Was gegen uns spricht, Chance Gewichtheben. BLG in der Tabelle: Coaching 1 Punkt, „Keine Kompetenz im Gewichtheben“.
+  15. **Trend versus Kompetenz (seit 2026-12-07):** unter den drei Karten der Abschnitt „Trend versus Kompetenz“ mit zwei Spalten,
+     Reglern und Tabelle „ohne Aufbaukosten / mit Kompetenz-Aufbau / Differenz“. Schalter „Im Modell einrechnen“ aus → Karten oben
+     zeigen weniger Kapitalbedarf, Tabelle zeigt Differenz 0.
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.
 

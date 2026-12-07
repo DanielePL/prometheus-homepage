@@ -46,6 +46,11 @@ const DEFAULTS = {
   parkingPrice: 120,
   buildMonths: 3,
   rentFreeMonths: 3,
+  compOn: true,
+  compSlow1: 15,
+  compSlow2: 10,
+  compEdu: 2000,
+  compChurn: 5,
   depositMonths: 6,
   depositPhysio: true,
   rentStepOn: false,
@@ -190,7 +195,12 @@ function compute(p, scen) {
   let prevMembers = 0
   let cum = -(invest + preOpening)
   const rows = YEARS.map((year, y) => {
-    const ramp = scen.ramp[y]
+    // Competence over trend (owner, 2026-12-07: "das wird uns am anfang geld
+    // kosten"): slower ramp in years 1–2, education costs (intro courses, open
+    // lifting evenings), lower churn from year 3 once people stay for results.
+    const slow = p.compOn ? (y === 0 ? p.compSlow1 : y === 1 ? p.compSlow2 : 0) / 100 : 0
+    const ramp = scen.ramp[y] * (1 - slow)
+    const churn = Math.max(0, s.churn - (p.compOn && y >= 2 ? p.compChurn / 100 : 0))
     const infl = Math.pow(1 + p.priceIncrease / 100, y)
     const costInfl = Math.pow(1 + p.priceIncrease / 100, y)
 
@@ -219,7 +229,7 @@ function compute(p, scen) {
     // the gym carries rent minus sublet (owner, 2026-12-06: "die miete ist 10k").
     const revenue = revAbos + revGroup + revDropIn + revPtExt + revPtInt + revParking + revShop
 
-    const newMembers = Math.max(0, members - prevMembers) + (y === 0 ? 0 : s.churn * prevMembers)
+    const newMembers = Math.max(0, members - prevMembers) + (y === 0 ? 0 : churn * prevMembers)
     prevMembers = members
 
     // Graduated rent (owner, 2026-12-07: "erstes jahr 30% rabatt, zweites jahr 20%
@@ -238,7 +248,7 @@ function compute(p, scen) {
     const costCleaning = p.cleaning * 12 * costInfl
     const costAdmin = p.insuranceAdmin * 12 * costInfl
     const costMaintenance = p.invEquipment * p.maintenancePct / 100
-    const costMarketing = p.marketing * 12 + newMembers * p.cac
+    const costMarketing = p.marketing * 12 + newMembers * p.cac + (p.compOn && y < 2 ? p.compEdu * 12 : 0)
     const costFees = (revenue - revParking) * p.payFee / 100
 
     const costs = {
@@ -370,6 +380,82 @@ function CapitalAlert({ p, results }) {
         <li>Reserve im Basisszenario: {reserveBase < 0 ? <b>es fehlen CHF {chf(-reserveBase)}</b> : <>CHF {chf(reserveBase)}, das sind rund {(reserveBase / fixedMonth).toFixed(1)} Monate Fixkosten (CHF {chf(fixedMonth)} pro Monat)</>}.</li>
         <li>Vorsichtig braucht CHF {chf(low.capitalNeed)}{low.capitalNeed > p.capital ? <>, es fehlen <b>CHF {chf(low.capitalNeed - p.capital)}</b>. Dieses Szenario lässt sich nicht mit Kapital retten, nur mit Trainer-Zusagen und Vorverkauf vor der Unterschrift.</> : '.'}</li>
       </ul>
+    </div>
+  )
+}
+
+// Trend versus competence (owner, 2026-12-07): "wir wollen kein zweites barry's
+// oder auch kein balboa". Shows what the competence path costs in the base case.
+function TrendVsKompetenz({ p, set }) {
+  const base = SCENARIOS[1]
+  const withC = compute({ ...p, compOn: true }, base)
+  const without = compute({ ...p, compOn: false }, base)
+  const line = (label, f, fmt = v => chf(v)) => {
+    const a = f(without), b = f(withC)
+    const d = typeof a === 'number' && typeof b === 'number' ? b - a : null
+    return (
+      <tr key={label} className="border-t border-line/60">
+        <td className="py-1">{label}</td>
+        <td className="text-right">{fmt(a)}</td>
+        <td className="text-right">{fmt(b)}</td>
+        <td className={`text-right ${d < 0 ? 'text-rose-700' : d > 0 ? 'text-emerald-700' : ''}`}>{d === null ? '–' : fmt(d)}</td>
+      </tr>
+    )
+  }
+  const cost2 = without.rows[1].cum - withC.rows[1].cum
+  const diff5 = withC.rows[4].cum - without.rows[4].cum
+  return (
+    <div className="rounded-lg border border-line bg-white p-4 text-sm">
+      <h2 className="font-semibold">Trend versus Kompetenz</h2>
+      <p className="text-muted mt-1 max-w-3xl">
+        Wir bauen auf Kompetenz, nicht auf einen Trend: kein zweites Barry’s, kein zweites Balboa. Trends schlagen am Anfang
+        jede Trainingslogik. Wer das nicht mitmacht, füllt den Raum langsamer und muss erst erklären, was gutes Krafttraining ist.
+        Das kostet Geld, bevor es sich auszahlt.
+      </p>
+      <div className="grid md:grid-cols-2 gap-3 mt-3">
+        <div className="rounded bg-tint p-3">
+          <div className="font-medium">Trend-Studio (Barry’s, Balboa)</div>
+          <ul className="list-disc pl-5 text-muted text-xs mt-1 space-y-0.5">
+            <li>Schnell voll durch Marketing, Musik und Eventcharakter.</li>
+            <li>Volle Klassen, hoher Durchsatz, Inhalt zweitrangig.</li>
+            <li>Kunden ziehen zum nächsten Trend weiter, das Angebot ist austauschbar.</li>
+          </ul>
+        </div>
+        <div className="rounded bg-tint p-3">
+          <div className="font-medium">Unser Weg</div>
+          <ul className="list-disc pl-5 text-muted text-xs mt-1 space-y-0.5">
+            <li>Langsamerer Start, Kunden müssen Krafttraining erst kennenlernen.</li>
+            <li>Mehr Aufwand für Einsteigerkurse, offene Lifting-Abende, Probetrainings.</li>
+            <li>Dafür Ergebnisse, Bindung und Weiterempfehlung. Nicht kopierbar ohne die Leute.</li>
+          </ul>
+        </div>
+      </div>
+      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-x-4 mt-3">
+        <Toggle p={p} set={set} k="compOn" label="Im Modell einrechnen" note="gilt für alle Szenarien" />
+        <Knob p={p} set={set} k="compSlow1" label="Langsamerer Anlauf Jahr 1" min={0} max={40} step={5} unit="%" note={<Assume />} />
+        <Knob p={p} set={set} k="compSlow2" label="Langsamerer Anlauf Jahr 2" min={0} max={40} step={5} unit="%" note={<Assume />} />
+        <Knob p={p} set={set} k="compEdu" label="Aufklärung Jahr 1–2" min={0} max={8000} step={250} unit="CHF/Mt." note="Kurse, Anlässe, Probetrainings" />
+        <Knob p={p} set={set} k="compChurn" label="Tiefere Kündigungsquote ab Jahr 3" min={0} max={15} unit="Pp." note={<Assume />} />
+      </div>
+      <div className="overflow-x-auto mt-3">
+        <table className="w-full tabular-nums min-w-[520px]">
+          <thead><tr className="text-xs text-muted"><th className="text-left font-normal">Basis</th><th className="text-right font-normal">ohne Aufbaukosten</th><th className="text-right font-normal">mit Kompetenz-Aufbau</th><th className="text-right font-normal">Differenz</th></tr></thead>
+          <tbody>
+            {line('Mitglieder Jahr 1', r => r.rows[0].members, v => String(v))}
+            {line('EBITDA Jahr 1', r => r.rows[0].ebitda)}
+            {line('EBITDA Jahr 2', r => r.rows[1].ebitda)}
+            {line('EBITDA Jahr 5', r => r.rows[4].ebitda)}
+            {line('Kapitalbedarf', r => -r.capitalNeed)}
+            {line('Kassenstand Jahr 5', r => r.rows[4].cum)}
+            {line('Investition zurück (Monate)', r => r.payback ?? null, v => v === null ? 'nicht in 5 J.' : String(v))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3">
+        Der Kompetenz-Weg kostet im Basisszenario bis Ende Jahr 2 rund <b>CHF {chf(cost2)}</b>.
+        {diff5 >= 0 ? <> Bis Ende Jahr 5 ist das wieder eingespielt, mit CHF {chf(diff5)} Vorsprung.</> : <> Bis Ende Jahr 5 bleibt ein Rückstand von CHF {chf(-diff5)}; der Vorteil liegt danach in der Bindung.</>}
+        {' '}Diesen Betrag muss das Kapital zusätzlich tragen.
+      </p>
     </div>
   )
 }
@@ -833,6 +919,8 @@ function Tool() {
               )
             })}
           </div>
+
+          <TrendVsKompetenz p={p} set={set} />
 
           <div className="rounded-lg border border-line bg-white p-4">
             <h2 className="font-semibold">Kumulierter Cashflow vor Steuern</h2>
