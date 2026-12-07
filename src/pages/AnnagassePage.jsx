@@ -11,25 +11,25 @@ import { Head } from 'vite-react-ssg'
 const OFFER = [
   {
     t: 'Kraft und Gewichtheben',
-    d: 'Vier Gewichtheber-Plattformen, bündig im Boden eingelassen und gedämpft. Dazu Langhanteln, Kurzhanteln und ausgewählte Kraftgeräte. Training unter Anleitung, sauber und sicher.',
+    d: 'Ein Kraftbereich, wie es ihn in der Innenstadt nicht gibt: vier Gewichtheber-Plattformen in Wettkampfmass, bündig im Boden und gedämpft, dazu Langhanteln, Kurzhanteln und ausgewählte Kraftgeräte. Training nach System, angeleitet von Trainern mit Wettkampferfahrung bis auf Weltmeisterniveau.',
   },
   {
     t: 'Gruppentraining',
-    d: 'Kleine, geführte Gruppen für Athletik, Kraft und Kondition.',
+    d: 'Ein durchgehender Stundenplan vom frühen Morgen bis in den Abend: Athletik, Kraft, Kondition und Mobilität. Programme, die aufeinander aufbauen, geleitet von ausgebildeten Trainerinnen und Trainern, für Einsteiger wie für Leistungssportler.',
   },
   {
     t: 'Personal Training',
-    d: 'Persönliche Betreuung durch unser Trainerteam und ausgewählte selbständige Trainerinnen und Trainer.',
+    d: 'Persönliche Betreuung durch unser festes Trainerteam und ausgewählte selbständige Trainerinnen und Trainer: Leistungsaufbau, Rückkehr nach Verletzungen, Vorbereitung auf Wettkampf und Saison.',
   },
   {
     t: 'Physiotherapie im Haus',
-    d: 'Eine Physiotherapie-Praxis als Partner auf derselben Fläche: von der Behandlung direkt ins begleitete Training.',
+    d: 'Eine Physiotherapie-Praxis als Partner auf derselben Fläche. Von der Behandlung direkt ins begleitete Training, abgestimmt zwischen Therapie und Trainer.',
   },
 ]
 
 const HOUSE = [
   ['Weiterführung der Nutzung', 'Die Fläche wird wieder als Trainingsstudio genutzt. Der bestehende Ausbau mit Garderoben, Duschen, Kühlung und Lüftung wird übernommen.'],
-  ['Ruhiger Betrieb', 'Begrenzte Mitgliederzahl und Training nach Termin. Kein Massenbetrieb, kein Kommen und Gehen rund um die Uhr.'],
+  ['Geordneter Betrieb', 'Feste Trainingszeiten und betreute Abläufe statt anonymem Kommen und Gehen rund um die Uhr. Voll ausgelastet, nie überfüllt.'],
   ['Rücksicht auf das Haus', 'Gedämpfte Plattformen für die Hantelarbeit, damit Schall und Erschütterungen im Haus bleiben, wo sie hingehören: im Boden.'],
   ['Gepflegt und betreut', 'Studioleitung vor Ort, tägliche Reinigung, ein Studio, das man gerne betritt und dem man den Wert der Liegenschaft ansieht.'],
 ]
@@ -38,7 +38,7 @@ const SOLID = [
   ['Eigene Mietergesellschaft', 'Mieterin wird eine neu gegründete GmbH, die nur dieses Studio betreibt.'],
   ['Finanzierung durch Eigenkapital', 'Ausbau und Anlaufphase sind durch Eigenkapital der Familie Maurer finanziert, nicht durch künftige Einnahmen.'],
   ['Mehrere Standbeine', 'Mitgliedschaften, Personal Training, Gruppentraining und die Physiotherapie als Untermieterin. Das Studio hängt nicht an einer einzigen Einnahme.'],
-  ['Schlanker Betrieb', 'Studioleitung vor Ort, kleines Team, tiefe Fixkosten.'],
+  ['Effizienter Betrieb', 'Studioleitung vor Ort, eingespieltes Team, tragbare Fixkosten.'],
 ]
 
 const TEAM = [
@@ -101,8 +101,8 @@ export default function AnnagassePage() {
           <h2 className="text-2xl font-semibold">Für wen</h2>
           <p className="mt-4 max-w-3xl leading-relaxed text-white/75">
             Berufstätige aus der Innenstadt, Sportlerinnen und Sportler, die gezielt stärker werden wollen,
-            und Menschen, die nach einer Verletzung begleitet zurück ins Training finden. Qualität vor Masse:
-            Wer bei uns trainiert, wird betreut.
+            und Menschen, die nach einer Verletzung begleitet zurück ins Training finden. Jedes Mitglied
+            trainiert nach Plan und wird betreut, vom ersten Probetraining bis zum Wettkampf.
           </p>
         </div>
       </section>
