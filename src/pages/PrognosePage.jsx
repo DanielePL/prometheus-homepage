@@ -1082,16 +1082,17 @@ function Tool() {
 
           <div className="rounded-lg border border-line bg-white p-4 text-sm">
             <h2 className="font-semibold mb-2">To-do</h2>
+            <p className="mb-2 text-muted">Patrick ist bei jeder Aufgabe dabei: Es ist sein Studio.</p>
             <ul className="list-disc pl-5 space-y-1 text-muted">
-              <li><b className="text-ink">Fritz Maurer:</b> Gespräch mit Livit / Swiss Life führen: Vergabe, Zeitplan, Konditionen. Fitness ist laut Livit wieder erwünscht.</li>
-              <li><b className="text-ink">Fritz Maurer:</b> Nebenkosten bei Livit anfragen (im Inserat nicht ausgewiesen): Akonto, Heizung, Wasser (hoch wegen Duschen), Strom (tiefer dank LED).</li>
-              <li><b className="text-ink">Fritz Maurer:</b> Parkplätze klären: Inserat nennt 3 Abstellplätze vor der Liegenschaft (Modell: CHF 2’000 pro Monat).</li>
-              <li><b className="text-ink">Fritz Maurer:</b> Mietvertrag verhandeln: Übernahme Mieterausbau (Garderoben, Duschen), mietfreie Umbauzeit, Mietstaffel, Laufzeit mit Option, Depot oder Bankgarantie, schriftliche Erlaubnis für Gewichtheben.</li>
-              <li><b className="text-ink">Fritz Maurer / Patrick:</b> Physio: Untermiete CHF 10’000 und Anteil am Depot schriftlich.</li>
-              <li><b className="text-ink">Fritz Maurer:</b> Vergütung Daniele klären: Lohn im Aus- und Aufbau, laufendes Honorar mit Umsatzanteil, Firmenanteil, Sitz in der Geschäftsleitung. Voraussetzung für Danieles Arbeit an Konzept und Ausbau.</li>
-              <li><b className="text-ink">Daniele (nach Klärung Honorar):</b> Konzipierung, Ausbau und Umbau Raum 1: Offerten Plattformen und Geräte aus China (Schätzung CHF 100’000), LED Pro (CHF 25’000), Bürstenreiniger; Raumvisualisierung fertigstellen.</li>
-              <li><b className="text-ink">Daniele (nach Klärung Honorar):</b> Interne Trainer/in: Profil, Auswahl, Vertrag (CHF 3’500 brutto plus 40 % pro PT-Session zu CHF 165); Klassenplan und realistische interne PT-Stunden (Modell 160 pro Monat).</li>
-              <li><b className="text-ink">Daniele (nach Zusage Livit):</b> Externe Trainer: Angebot Day/Full und Zusagen (nötig rund 9 für die Raumkosten).</li>
+              <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Gespräch mit Livit / Swiss Life führen: Vergabe, Zeitplan, Konditionen. Fitness ist laut Livit wieder erwünscht.</li>
+              <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Nebenkosten bei Livit anfragen (im Inserat nicht ausgewiesen): Akonto, Heizung, Wasser (hoch wegen Duschen), Strom (tiefer dank LED).</li>
+              <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Parkplätze klären: Inserat nennt 3 Abstellplätze vor der Liegenschaft (Modell: CHF 2’000 pro Monat).</li>
+              <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Mietvertrag verhandeln: Übernahme Mieterausbau (Garderoben, Duschen), mietfreie Umbauzeit, Mietstaffel, Laufzeit mit Option, Depot oder Bankgarantie, schriftliche Erlaubnis für Gewichtheben.</li>
+              <li><b className="text-ink">Fritz Maurer und Daniele mit Patrick:</b> Physio: Untermiete CHF 10’000 und Anteil am Depot schriftlich.</li>
+              <li><b className="text-ink">Fritz Maurer mit Patrick:</b> Vergütung Daniele klären: Lohn im Aus- und Aufbau, laufendes Honorar mit Umsatzanteil, Firmenanteil, Sitz in der Geschäftsleitung. Voraussetzung für Danieles Arbeit an Konzept und Ausbau.</li>
+              <li><b className="text-ink">Daniele mit Patrick (nach Klärung Honorar):</b> Konzipierung, Ausbau und Umbau Raum 1: Offerten Plattformen und Geräte aus China (Schätzung CHF 100’000), LED Pro (CHF 25’000), Bürstenreiniger; Raumvisualisierung fertigstellen.</li>
+              <li><b className="text-ink">Daniele mit Patrick (nach Klärung Honorar):</b> Interne Trainer/in: Profil, Auswahl, Vertrag (CHF 3’500 brutto plus 40 % pro PT-Session zu CHF 165); Klassenplan und realistische interne PT-Stunden (Modell 160 pro Monat).</li>
+              <li><b className="text-ink">Daniele mit Patrick (nach Zusage Livit):</b> Externe Trainer: Angebot Day/Full und Zusagen (nötig rund 9 für die Raumkosten).</li>
               <li><b className="text-ink">Patrick:</b> Betrieb vorbereiten: Vorverkauf Jahresabos (Ziel 60–80 vor der Unterschrift), Reinigungsablauf, Öffnungszeiten.</li>
             </ul>
           </div>
