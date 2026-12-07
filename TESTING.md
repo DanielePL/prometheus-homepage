@@ -99,6 +99,7 @@ Gegenstück zu Forge → Enterprise → NDAs (prometheus-admin, fn website-nda-s
      Reglern und Tabelle „ohne Aufbaukosten / mit Kompetenz-Aufbau / Differenz“. Schalter „Im Modell einrechnen“ aus → Karten oben
      zeigen weniger Kapitalbedarf, Tabelle zeigt Differenz 0.
   17. **Parkplätze für Kunden (seit 2026-12-07):** Miete und Objekt → „Parkplätze dazu mieten (für Kunden)“, „Plätze am Wochenende vermietet“ steht auf 0. Auf 10 ziehen → Erfolgsrechnung zeigt „Parkplätze (Wochenendvermietung)“.
+  18. **Marketing selbst gemacht (seit 2026-12-07):** Personal und Betrieb → Marketing laufend CHF 500, Kosten pro Neumitglied CHF 50; Investition → Eröffnung CHF 5'000. Erfolgsrechnung Basis Jahr 1 „Marketing, Akquise“ rund 17'000.
   16. **Raumbild entfernt (2026-12-07):** kein Bild unter dem Zeitplan; „Offene Punkte“ nennt die unfertige Raumvisualisierung (Maschinen und Squat-Ständer fehlen).
   - ✅ lokal 2026-12-06, Claude (Chrome, `vite preview`): Code-Sperre falsch/richtig, drei Szenarien, Erfolgsrechnung,
     Kennzahlen, Belegung, PT-Vergleich, SWOT geprüft. Live und Handy offen.

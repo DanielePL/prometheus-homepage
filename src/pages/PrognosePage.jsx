@@ -53,7 +53,7 @@ const DEFAULTS = {
   compOn: true,
   compSlow1: 15,
   compSlow2: 10,
-  compEdu: 2000,
+  compEdu: 500,
   compChurn: 5,
   depositMonths: 6,
   depositPhysio: true,
@@ -71,7 +71,7 @@ const DEFAULTS = {
   invLight: 25000,
   invWet: 0,
   invTech: 20000,
-  invOpening: 30000,
+  invOpening: 5000,
   consultFee: 0,
   consultMonthly: 0,
   deprYears: 5,
@@ -115,8 +115,10 @@ const DEFAULTS = {
   cleaning: 3500,
   insuranceAdmin: 2500,
   maintenancePct: 5,
-  marketing: 3000,
-  cac: 300,
+  // Marketing is done in-house (owner, 2026-12-07): own design, printed flyers
+  // handed out by hand, talking to neighbours, corporate rates. No agencies, no ads.
+  marketing: 500,
+  cac: 50,
   payFee: 1.5,
   shopMargin: 1500,
   priceIncrease: 2,
@@ -877,7 +879,7 @@ function Tool() {
             <Knob p={p} set={set} k="invLight" label="Licht" min={0} max={100000} step={1000} unit="CHF" />
             <Knob p={p} set={set} k="invWet" label="Garderoben, Duschen" min={0} max={300000} step={5000} unit="CHF" note="Bestehen, bleiben." />
             <Knob p={p} set={set} k="invTech" label="Zutritt, IT, Audio" min={0} max={100000} step={1000} unit="CHF" />
-            <Knob p={p} set={set} k="invOpening" label="Eröffnungsmarketing" min={0} max={150000} step={1000} unit="CHF" />
+            <Knob p={p} set={set} k="invOpening" label="Eröffnung (Flyer, Druck, Anlass)" min={0} max={150000} step={500} unit="CHF" />
             <Knob p={p} set={set} k="consultFee" label="Honorar Consultant Aus- und Aufbau (einmalig)" min={0} max={300000} step={1000} unit="CHF" note="Offen: Beteiligung und Sitz in der Geschäftsleitung im Gespräch." />
             <Knob p={p} set={set} k="consultMonthly" label="Honorar Consultant laufend" min={0} max={10000} step={250} unit="CHF/Mt." />
             <Knob p={p} set={set} k="deprYears" label="Abschreibung über" min={3} max={10} unit="Jahre" />
@@ -893,8 +895,8 @@ function Tool() {
             <Knob p={p} set={set} k="cleaning" label="Reinigung" min={0} max={10000} step={100} unit="CHF/Mt." note={<Assume />} />
             <Knob p={p} set={set} k="insuranceAdmin" label="Versicherung, Treuhand, Verwaltung" min={0} max={10000} step={100} unit="CHF/Mt." note={<Assume />} />
             <Knob p={p} set={set} k="maintenancePct" label="Unterhalt Geräte pro Jahr" min={0} max={15} unit="% Equip." />
-            <Knob p={p} set={set} k="marketing" label="Marketing laufend" min={0} max={15000} step={250} unit="CHF/Mt." />
-            <Knob p={p} set={set} k="cac" label="Akquisekosten pro Neumitglied" min={0} max={600} step={10} unit="CHF" note={<Assume />} />
+            <Knob p={p} set={set} k="marketing" label="Marketing laufend (Druck, Flyer)" min={0} max={15000} step={100} unit="CHF/Mt." note="selbst gestaltet, von Hand verteilt" />
+            <Knob p={p} set={set} k="cac" label="Kosten pro Neumitglied" min={0} max={600} step={10} unit="CHF" note={<>Probetraining, Material <Assume /></>} />
             <Knob p={p} set={set} k="payFee" label="Zahlungsgebühren" min={0} max={4} step={0.1} unit="%" />
             <Knob p={p} set={set} k="shopMargin" label="Shop, Getränke (Marge)" min={0} max={10000} step={100} unit="CHF/Mt." />
           </Group>
