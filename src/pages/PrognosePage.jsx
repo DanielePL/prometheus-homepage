@@ -777,16 +777,6 @@ function Tool() {
           <b>Zeitplan:</b> Raum frei ab Oktober 2027. Mit {p.buildMonths} Monaten Umbau Eröffnung im {openingLabel(p.buildMonths)}.
           Jahr 1 ist das erste Betriebsjahr. Noch offen: ob wir den Raum bekommen und ob der Vermieter dort wieder ein Studio will.
         </p>
-        {/* Room concept (owner, 2026-12-07): AI visual from the listing photo, Higgsfield edit. */}
-        <figure className="mt-5 max-w-4xl">
-          <img src="/prognose/raumkonzept.jpg" alt="Raumkonzept Trainingsraum 1" width={1248} height={832} className="w-full rounded-lg border border-line" loading="lazy" />
-          <figcaption className="text-xs text-muted mt-2">
-            Raumkonzept Trainingsraum 1 (KI-Visualisierung, keine Planung). Links vier Gewichtheber-Plattformen bündig im Boden,
-            mobile Squat-Ständer (Eigenbau, nicht im Bild), Squat-Racks an der Wand hochgeklappt. Rechts freie Fläche für Group-Klassen, Material an der Wand.
-            Rig mit Klimmzugstangen und Ringen hängt an der Decke entlang der Stromtrassen, Pfosten nur in den Ecken.
-            LED-Pro-Lichtleisten rahmen die Kühldecken-Panels, zwei rote Leisten laufen entlang dem Ring-Rig über die Decke und die Rückwand hinunter bis zum Boden, Bodenspots leuchten die Säulen an.
-          </figcaption>
-        </figure>
         <div className="flex flex-wrap gap-2 mt-4">
           <button onClick={share} className="inline-flex items-center gap-1.5 rounded border border-line bg-white px-3 py-1.5 text-sm">
             {copied ? <Check size={14} /> : <Link2 size={14} />} {copied ? 'Link kopiert' : 'Link mit diesen Werten kopieren'}
@@ -1072,6 +1062,7 @@ function Tool() {
             <h2 className="font-semibold mb-2">Offene Punkte</h2>
             <ul className="list-disc pl-5 space-y-1 text-muted">
               <li>Klären, ob wir den Raum bekommen und ob der Vermieter dort wieder ein Fitnessstudio will.</li>
+              <li>Raumvisualisierung Trainingsraum 1 ist nicht fertig und deshalb nicht hier: Es fehlen die Maschinen (Beinpresse, Latzug mit Low Row, Chest Press mit Shoulder Press, Leg Extension mit Leg Curl) und die Squat-Ständer.</li>
               <li>Nebenkosten aus dem Mietvertrag übernehmen.</li>
               <li>Offerten für Ausbau Raum 1 und Geräte einholen (Schätzung CHF 100’000).</li>
               <li>Vergütung Consultant klären: Honorar, Beteiligung oder Sitz in der Geschäftsleitung.</li>
