@@ -131,9 +131,6 @@ services:
         source: /z4p
         destination: /z4p/index.html
       - type: rewrite
-        source: /z4p-anforderungen
-        destination: /z4p-anforderungen/index.html
-      - type: rewrite
         source: /business-case
         destination: /business-case/index.html
       - type: rewrite
