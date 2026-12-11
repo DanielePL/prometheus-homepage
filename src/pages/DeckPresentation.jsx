@@ -62,11 +62,11 @@ async function decrypt(file, code) {
   return JSON.parse(new TextDecoder().decode(plain))
 }
 
-function Gate({ slug, copy, busy, error, onSubmit }) {
+function Gate({ slug, copy, busy, error, onSubmit, backdrop }) {
   const [code, setCode] = useState('')
   return (
     <main className="fixed inset-0 isolate flex items-center justify-center bg-[#17181C] px-5 text-white">
-      <GateBackdrop />
+      <GateBackdrop {...(backdrop ? { images: backdrop } : {})} />
       <form
         onSubmit={(e) => { e.preventDefault(); onSubmit(code) }}
         className="relative w-full max-w-md rounded-3xl border border-white/15 bg-black/45 p-8 backdrop-blur-xl"
@@ -198,14 +198,17 @@ function Slides({ deck, copy }) {
   )
 }
 
-export default function DeckPresentation({ slug: fixedSlug }) {
+/* backdrop: photos behind the code field; hint: the line under the title,
+   e.g. in du-form for a prospect we know personally (Z4P, 2026-12-11). */
+export default function DeckPresentation({ slug: fixedSlug, backdrop, hint }) {
   const [file, setFile] = useState(null)
   const [deck, setDeck] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [missing, setMissing] = useState(false)
   const [slug, setSlug] = useState('')
-  const copy = COPY[file?.lang] || COPY.de
+  const base = COPY[file?.lang] || COPY.de
+  const copy = hint ? { ...base, hint } : base
 
   /* Read in an effect: the prerendered page knows no deck. */
   useEffect(() => {
@@ -252,7 +255,7 @@ export default function DeckPresentation({ slug: fixedSlug }) {
       ) : missing ? (
         <main className="fixed inset-0 flex items-center justify-center bg-[#17181C] text-white/70">{copy.missing}</main>
       ) : file ? (
-        <Gate slug={slug} copy={copy} busy={busy} error={error} onSubmit={unlock} />
+        <Gate slug={slug} copy={copy} busy={busy} error={error} onSubmit={unlock} backdrop={backdrop} />
       ) : (
         <main className="fixed inset-0 bg-[#17181C]" />
       )}

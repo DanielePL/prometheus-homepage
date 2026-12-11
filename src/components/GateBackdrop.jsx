@@ -19,12 +19,14 @@ const GATE_SLIDES = [
 ]
 const GATE_SLIDE_MS = 8000
 
-export default function GateBackdrop() {
+/* images: a deck may bring its own photo, e.g. the prospect's own studio
+   (Z4P, owner 2026-12-11). Default is the sign-in sequence. */
+export default function GateBackdrop({ images = GATE_SLIDES }) {
   const [reduced, setReduced] = useState(false)
   const [active, setActive] = useState(0)
   const [started, setStarted] = useState(false)
   const [mounted, setMounted] = useState(2)
-  const previous = started ? (active - 1 + GATE_SLIDES.length) % GATE_SLIDES.length : -1
+  const previous = started ? (active - 1 + images.length) % images.length : -1
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -38,19 +40,19 @@ export default function GateBackdrop() {
     if (reduced) return
     const id = window.setInterval(() => {
       setStarted(true)
-      setActive((a) => (a + 1) % GATE_SLIDES.length)
+      setActive((a) => (a + 1) % images.length)
     }, GATE_SLIDE_MS)
     return () => window.clearInterval(id)
   }, [reduced])
 
   useEffect(() => {
-    setMounted((m) => Math.max(m, Math.min(GATE_SLIDES.length, active + 2)))
+    setMounted((m) => Math.max(m, Math.min(images.length, active + 2)))
   }, [active])
 
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-black">
       <style>{'@keyframes gateDrift{from{transform:scale(1)}to{transform:scale(1.06)}}'}</style>
-      {GATE_SLIDES.slice(0, mounted).map((src, i) => (
+      {images.slice(0, mounted).map((src, i) => (
         <div
           key={src}
           className="absolute inset-0 transition-opacity ease-in-out"

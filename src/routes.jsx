@@ -135,6 +135,9 @@ export const routes = [
   { path: '/sportort', element: wrap(<DeckPresentation slug="sportort" />) },
   /* Zone 4 Performance's deck behind an access code, same layout (owner, 2026-12-07). */
   { path: '/z4p', element: wrap(<DeckPresentation slug="z4p" />) },
+  /* Z4P's requirements list answered point by point (owner, 2026-12-11), own
+     code, their studio photo (from z4p.ch) behind the code field, du-form. */
+  { path: '/z4p-anforderungen', element: wrap(<DeckPresentation slug="z4p-anforderungen" backdrop={['/login/z4p-gym.jpg']} hint="Du hast den Code von Daniele erhalten." />) },
   /* The business case for advisors, sent as a link. noindex, Disallow. */
   { path: '/business-case', element: wrap(<BusinessCasePage />) },
   /* The order form for gyms (2026-10-25). Same rules: unlinked, noindex,
