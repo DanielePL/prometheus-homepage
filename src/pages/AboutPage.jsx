@@ -192,9 +192,9 @@ export default function AboutPage() {
 
         <FinalCta
           title="See it in your own gym."
-          body="Every feature in every plan. Try it for 30 days, no card."
+          body="Every feature in every plan, set up with you personally."
           href={SIGNUP_GYM}
-          cta="Try it 30 days, no card"
+          cta="Book a call"
         />
         <HomeFooter />
       </div>

@@ -17,7 +17,7 @@ import ComparisonPage from '../../components/site/ComparisonPage'
  */
 
 const facts = [
-  ['Free plan', 'No. Studio Light has a 14-day trial, the gym software 30 days. No card for either.'],
+  ['Free plan', 'No. Studio Light has a 14-day trial, no card. The gym software is set up with you personally.'],
   ['Monthly cost', 'Studio Light: $99 a month for one location. Gym software: from €149 a month, by active members.'],
   ['Classes', 'Class schedule, bookings, a public schedule page and workout-of-the-day programming.'],
   ['Waitlists', 'Members join a waitlist and are emailed automatically when a spot opens.'],
@@ -74,7 +74,7 @@ const faq = [
 const steps = [
   {
     title: 'Start the trial',
-    body: 'Studio Light for one location (14 days), or the gym software for larger gyms and groups (30 days). No card for either.',
+    body: 'Studio Light for one location (14 days), or the gym software for larger gyms and groups (set up with you personally).',
   },
   {
     title: 'Set up your timetable and memberships',

@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-11] Gym-Knöpfe: „Book a call“ statt „30 Tage testen“
+- [ ] https://prometheus.coach: Hero-Knopf, Preiskarten und Schluss-Knopf heissen „Book a call“ und öffnen eine Mail an management@ mit Betreff „Prometheus Enterprise: book a call“; nirgends „30 days“.
+- [ ] https://prometheus.coach/schweiz/: Kopfzeile „Termin vereinbaren“, kein „30 Tage selbst testen“ mehr.
+
 ### [2026-12-07] Zone-4-Performance-Deck unter prometheus.coach/z4p, mit Code
 Why: Präsentation bei Zone 4 Performance (Winterthur) am 8.12.2026, gleiches Gerüst wie SPORTORT, dazu Folien Reha/Return-to-Sport und Teams. Unverlinkt, noindex, Disallow, kein Cookie-Banner. Code bei Daniele.
 Rückweg: `public/decks/z4p.json` entfernen, dann zeigt `/z4p` „Diese Präsentation gibt es nicht“; die Route-Einträge in routes.jsx, vite.config.js, render.yaml, robots.txt, main.jsx zurücknehmen.

@@ -489,7 +489,7 @@ function Prices() {
         eyebrow="Preise"
         title="Drei Preise. Punkt."
         accent="Jeder Tarif hat alle Funktionen."
-        subline="Der Preis hängt nur an der Zahl deiner aktiven Mitglieder. Die App für deine Mitglieder, Coach Web für deine Trainer und der KI-Assistent und die Datenübernahme aus deinem alten System sind dabei. 30 Tage testen, ohne Kreditkarte."
+        subline="Der Preis hängt nur an der Zahl deiner aktiven Mitglieder. Die App für deine Mitglieder, Coach Web für deine Trainer und der KI-Assistent und die Datenübernahme aus deinem alten System sind dabei. Wir richten alles persönlich mit dir ein."
       />
       <div className="grid md:grid-cols-3 gap-4 mt-14 max-w-5xl mx-auto">
         {PLANS.map((p, i) => (
@@ -610,14 +610,12 @@ function Closing({ club, onAsk }) {
         <p className="mt-6 text-lg text-white/70 leading-relaxed max-w-xl mx-auto">
           {club && 'Anas hat dir diesen Link geschickt. '}
           Schreib uns kurz, wie dein Studio läuft. Das Prometheus-Team meldet sich bei dir und
-          zeigt dir, wie dein Studio mit deinen Tarifen in Prometheus aussieht. Oder du
-          probierst es 30 Tage selbst aus.
+          zeigt dir, wie dein Studio mit deinen Tarifen in Prometheus aussieht.
         </p>
         <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
           <button type="button" onClick={() => onAsk()} className="btn btn-primary btn-lg">
             Anfrage senden <ArrowRight size={18} />
           </button>
-          <a href={SIGNUP_GYM} className="btn btn-ghost-light btn-lg">30 Tage selbst testen</a>
         </div>
       </Reveal>
     </Section>
@@ -648,7 +646,7 @@ export default function SchweizPage({ club = false }) {
         <meta name="twitter:card" content="summary_large_image" />
       </Head>
 
-      <HomeNav overDark links={[]} login={GYM_APP} signup={SIGNUP_GYM} loginLabel="Login" signupLabel="30 Tage testen" />
+      <HomeNav overDark links={[]} login={GYM_APP} signup={SIGNUP_GYM} loginLabel="Login" signupLabel="Termin vereinbaren" />
       <main>
         <Hero onAsk={onAsk} />
         <Pain />

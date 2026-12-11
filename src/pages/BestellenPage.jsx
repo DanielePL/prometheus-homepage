@@ -117,7 +117,7 @@ export default function BestellenPage() {
         <title>Prometheus bestellen | Peakforce GmbH</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <HomeNav links={[]} login={GYM_APP} signup={SIGNUP_GYM} loginLabel="Login" signupLabel="30 Tage testen" />
+      <HomeNav links={[]} login={GYM_APP} signup={SIGNUP_GYM} loginLabel="Login" signupLabel="Termin vereinbaren" />
       <main className="bg-tint pt-28 pb-20 px-5 sm:px-8">
         <div className="max-w-3xl mx-auto">
           {!TERMS_READY && (

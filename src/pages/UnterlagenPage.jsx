@@ -293,7 +293,7 @@ export default function UnterlagenPage() {
         <title>Unterlagen | Peakforce</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <HomeNav overDark={state === 'ready'} links={[]} login={GYM_APP} signup={SIGNUP_GYM} loginLabel="Login" signupLabel="30 Tage testen" />
+      <HomeNav overDark={state === 'ready'} links={[]} login={GYM_APP} signup={SIGNUP_GYM} loginLabel="Login" signupLabel="Termin vereinbaren" />
       {state !== 'ready' ? <Gate state={state} /> : (
         <main>
           <Hero m={m} name={data.recipient_name} />

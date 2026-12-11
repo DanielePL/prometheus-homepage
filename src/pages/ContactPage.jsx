@@ -137,7 +137,7 @@ export default function ContactPage() {
             </div>
 
             <Reveal delay={0.1} className="mt-12 flex flex-col sm:flex-row gap-3">
-              <a href={SIGNUP_GYM} className="btn btn-primary btn-lg">Try it in your gym, 30 days <ArrowRight size={18} /></a>
+              <a href={SIGNUP_GYM} className="btn btn-primary btn-lg">Book a call for your gym <ArrowRight size={18} /></a>
               <a href={SIGNUP} className="btn btn-secondary btn-lg">Start as a coach, 14 days</a>
             </Reveal>
           </div>

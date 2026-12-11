@@ -791,7 +791,7 @@ export default function BusinessCasePage() {
       {open === null && <div className="min-h-svh bg-black" />}
       {open === false && <Gate onOpen={() => setOpen(true)} />}
       {open && (<>
-      <HomeNav overDark links={[]} login={GYM_APP} signup={SIGNUP_GYM} loginLabel="Login" signupLabel="30 Tage testen" />
+      <HomeNav overDark links={[]} login={GYM_APP} signup={SIGNUP_GYM} loginLabel="Login" signupLabel="Termin vereinbaren" />
       <main>
         <Hero />
         <Summary />

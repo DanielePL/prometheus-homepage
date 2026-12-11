@@ -137,7 +137,7 @@ function trackSignupClicks() {
     const a = e.target.closest?.('a[href]')
     if (!a) return
     const href = a.getAttribute('href')
-    const product = href.includes('enterprise.prometheus.coach/auth/register') ? 'gym'
+    const product = href.includes('Prometheus%20Enterprise%3A%20book%20a%20call') ? 'gym'
       : href.includes('app.prometheus.coach/onboarding') ? (href.includes('studio_light') ? 'studio' : 'coach')
       : null
     if (!product) return

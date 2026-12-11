@@ -73,7 +73,7 @@ export default function PricingSection() {
         eyebrow="Preise"
         title="Ein Preis pro Größe."
         accent="Jede Funktion in jedem Plan."
-        subline="Wir staffeln nicht nach Funktion, nur nach Größe. Analytics, Marketing, KI und Buchhaltung sind in jedem Plan enthalten. 30 Tage kostenlos testen, voller Funktionsumfang."
+        subline="Wir staffeln nicht nach Funktion, nur nach Größe. Analytics, Marketing, KI und Buchhaltung sind in jedem Plan enthalten. Wir richten alles persönlich mit Ihnen ein."
       />
 
       <p className="mt-10 text-center text-sm font-semibold uppercase tracking-[0.18em] text-accent">

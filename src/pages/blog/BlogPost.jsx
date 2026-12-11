@@ -30,9 +30,9 @@ const PREFERRED_SOURCE_URL = 'https://www.google.com/preferences/source?q=promet
    the gym product, so the blog does too. */
 const DEFAULT_CTA = {
   title: 'One system for the whole gym.',
-  body: 'Check-in, reception desk, classes, memberships, point of sale, shifts and books. Every feature in every plan, 30 days to try it, no card.',
+  body: 'Check-in, reception desk, classes, memberships, point of sale, shifts and books. Every feature in every plan, set up with you personally.',
   href: SIGNUP_GYM,
-  label: 'Try it 30 days, no card',
+  label: 'Book a call',
 }
 
 export default function BlogPost() {

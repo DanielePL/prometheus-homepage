@@ -30,7 +30,7 @@ import { CONTACT, SOCIAL, SIGNUP, SIGNUP_STUDIO, SIGNUP_GYM, GYM_APP } from '../
  * DE/AT, CHF in CH, same number. Every feature in every plan; plans differ
  * only by active members and multi-location. The one paid add-on there is
  * (AI credits, see the app's own pricing page) means this page never says
- * "no add-ons". 30-day trial starts in the setup wizard, no card.
+ * "no add-ons". No trial: every gym is set up with us personally (2026-12-11).
  *
  * Rules that apply here as everywhere: no invented numbers, no customer
  * names, nothing free beyond the trial, no compliance promises we have not
@@ -106,7 +106,7 @@ const inEveryPlan = [
   'Every feature in every plan — the price follows your members, never the features',
   'Unlimited staff accounts',
   'No setup fee, no migration fee, no minimum term',
-  '30 days to try it, no card',
+  'Set up with you, personally',
 ]
 
 /* Named on purpose. An owner who has read four vendor pages believes the one
@@ -177,7 +177,7 @@ export default function HomePage() {
         <meta property="og:title" content="Gym management software — everything in it, from €149 a month" />
         <meta
           property="og:description"
-          content="One system for the whole gym: check-in, reception desk, classes, memberships, point of sale, shifts and books. Every feature in every plan, 30 days to try it."
+          content="One system for the whole gym: check-in, reception desk, classes, memberships, point of sale, shifts and books. Every feature in every plan, set up with you personally."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://prometheus.coach/" />
@@ -189,7 +189,7 @@ export default function HomePage() {
       </Head>
 
       <div className="min-h-screen bg-paper text-ink font-body">
-        <HomeNav overDark links={NAV} login={GYM_APP} signup={SIGNUP_GYM} />
+        <HomeNav overDark links={NAV} login={GYM_APP} signup={SIGNUP_GYM} signupLabel="Book a call" />
 
         {/* Dark zone one (2026-10-03): the opening-day hall carries on
             behind the desk screenshot, who this is for and what is in it. */}
@@ -216,7 +216,7 @@ export default function HomePage() {
           >
             <div className="mt-10 flex flex-col sm:flex-row gap-3">
               <a href={SIGNUP_GYM} className="btn btn-primary btn-lg">
-                Try it 30 days, no card <ArrowRight size={18} />
+                Book a call <ArrowRight size={18} />
               </a>
               <a href="#pricing" className="btn btn-ghost-light btn-lg">
                 See the prices
@@ -354,7 +354,7 @@ export default function HomePage() {
                   href={SIGNUP_GYM}
                   className={`btn mt-6 w-full text-sm ${p.popular ? 'btn-primary' : 'btn-secondary'}`}
                 >
-                  Try it 30 days
+                  Book a call
                 </a>
               </Reveal>
             ))}
@@ -374,10 +374,7 @@ export default function HomePage() {
 
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <a href={SIGNUP_GYM} className="btn btn-primary btn-lg">
-                Try it 30 days, no card <ArrowRight size={18} />
-              </a>
-              <a href={MAIL} className="btn btn-secondary btn-lg">
-                Talk to us first
+                Book a call <ArrowRight size={18} />
               </a>
             </div>
 
@@ -474,9 +471,8 @@ export default function HomePage() {
             />
             <Reveal delay={0.06} className="mt-7 max-w-2xl space-y-5 text-lg text-muted leading-relaxed">
               <p>
-                Register, and a setup wizard walks you through your gym, your memberships
-                and your staff. Bring your member list across with the migration tools.
-                The first 30 days cost nothing and need no card.
+                Book a call, and we set up your gym with you: your memberships, your staff
+                and your member list, brought across from your old system.
               </p>
               <p>
                 Rather have someone look at it with you? Write to us with what you run
@@ -485,10 +481,7 @@ export default function HomePage() {
             </Reveal>
             <Reveal delay={0.1} className="mt-9 flex flex-col sm:flex-row gap-3">
               <a href={SIGNUP_GYM} className="btn btn-primary btn-lg">
-                Try it 30 days, no card <ArrowRight size={18} />
-              </a>
-              <a href={MAIL} className="btn btn-ghost-light btn-lg">
-                Write to us
+                Book a call <ArrowRight size={18} />
               </a>
             </Reveal>
           </Section>
@@ -496,9 +489,9 @@ export default function HomePage() {
         </div>
         <FinalCta
           title="Your gym, in one system."
-          body="Every feature from the first day, from €149 a month. Try it for 30 days on your own gym, without a card."
+          body="Every feature from the first day, from €149 a month. We set it up with you, personally."
           href={SIGNUP_GYM}
-          cta="Try it 30 days, no card"
+          cta="Book a call"
         />
         <HomeFooter />
       </div>

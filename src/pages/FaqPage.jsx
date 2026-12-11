@@ -39,7 +39,7 @@ const GROUPS = [
       },
       {
         q: 'Is there a setup fee or a minimum term?',
-        a: 'No setup fee, no migration fee and no minimum term. You can try it for 30 days without a card.',
+        a: 'No setup fee, no migration fee and no minimum term. We set up your gym with you, personally.',
       },
       {
         q: 'Is anything charged on top?',
@@ -187,9 +187,9 @@ export default function FaqPage() {
 
         <FinalCta
           title="Still a question?"
-          body="Write to management@prometheus.coach, or try it in your own gym for 30 days without a card."
+          body="Write to management@prometheus.coach, or book a call and we walk you through it."
           href={SIGNUP_GYM}
-          cta="Try it 30 days, no card"
+          cta="Book a call"
         />
         <HomeFooter />
       </div>

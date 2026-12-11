@@ -50,7 +50,7 @@ const GYM_EVERY_PLAN = [
   'Every feature in every plan — the price follows your members, never the features',
   'Unlimited staff accounts',
   'No setup fee, no migration fee, no minimum term',
-  '30 days to try it, no card',
+  'Set up with you, personally',
 ]
 
 /* The three doors. Each answers "is this me?" in one line and jumps to its
@@ -149,7 +149,7 @@ const FAQ = [
   },
   {
     q: 'What do the trials include?',
-    a: 'The full product, no card. Gyms get 30 days, coaches and Studio Light 14. Nothing is charged until you choose a plan.',
+    a: 'Coaches and Studio Light get 14 days with the full product, no card. Gyms have no trial: we set up your system with you personally, and the plan starts from day one.',
   },
   {
     q: 'Do my clients or members pay for the app?',
@@ -339,7 +339,7 @@ export default function PricingPage() {
                   href={SIGNUP_GYM}
                   className={`btn mt-6 w-full text-sm ${p.popular ? 'btn-primary' : 'btn-secondary'}`}
                 >
-                  Try it 30 days
+                  Book a call
                 </a>
               </Reveal>
             ))}
@@ -546,10 +546,10 @@ export default function PricingPage() {
         </Section>
 
         <FinalCta
-          title="Try it before you choose."
-          body="Thirty days for gyms, fourteen for coaches and studios. The full product, no card. Pick a plan when you know what you need."
+          title="Talk to us before you choose."
+          body="For gyms we set everything up with you, personally. Coaches and studios try it for fourteen days, no card."
           href={SIGNUP_GYM}
-          cta="Try it 30 days, no card"
+          cta="Book a call"
         />
         <HomeFooter />
       </div>
