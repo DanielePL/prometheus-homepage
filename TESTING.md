@@ -10,6 +10,13 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-12] Umzugsseite prometheus.coach/umzug/
+Why: Studiobesitzer zweifeln nicht am Produkt, sondern am Wechsel (Datenchaos, Angst vor Verlust). Die Seite verkauft den Umzug als Dienstleistung: Sorgen und Antworten, vier Schritte, was mitkommt, ohne Risiko. Öffentlich, in der Sitemap, verlinkt aus der Umstieg-Karte auf /schweiz/.
+Rückweg: `src/pages/UmzugPage.jsx` und die Einträge `/umzug` in routes.jsx, vite.config.js, render.yaml, sitemap.xml entfernen, Link „So läuft der Umzug“ in SchweizPage.jsx entfernen.
+- [x] Lokal (vite preview): Hero, Sorgen, Ablauf, Was mitkommt, Ohne Risiko und Schluss sauber; „Umzug anfragen“ öffnet das Formular mit vorgewähltem „Umstieg und Datenübernahme“. — ✅ 2026-12-12, Daniele (Claude, Chrome, localhost), Formular nicht abgeschickt
+- [ ] Live: prometheus.coach/umzug/ öffnet, Formular einmal mit `[QA]`-Namen abschicken, Anfrage kommt mit Quelle „prometheus.coach/umzug“ an.
+- [ ] Live: prometheus.coach/schweiz/, Karte „Wir übernehmen die Migration deiner Daten“: Link „So läuft der Umzug“ führt auf /umzug/.
+
 ### [2026-12-11] Gym-Knöpfe: „Book a call“ statt „30 Tage testen“
 - [ ] https://prometheus.coach: Hero-Knopf, Preiskarten und Schluss-Knopf heissen „Book a call“ und öffnen eine Mail an management@ mit Betreff „Prometheus Enterprise: book a call“; nirgends „30 days“.
 - [ ] https://prometheus.coach/schweiz/: Kopfzeile „Termin vereinbaren“, kein „30 Tage selbst testen“ mehr.

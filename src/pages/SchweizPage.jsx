@@ -577,6 +577,11 @@ function Switching({ onAsk }) {
                 </ul>
               </div>
             )}
+            {key === 'switch' && (
+              <a href="/umzug/" className="mt-5 self-start inline-flex items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4 hover:text-accent-dark">
+                So läuft der Umzug <ArrowRight size={16} />
+              </a>
+            )}
             <span className="flex-1" />
             <button type="button" onClick={() => onAsk([key])} className="mt-6 self-start inline-flex items-center gap-2 font-semibold text-accent-dark hover:gap-3 transition-all">
               {cta} <ArrowRight size={18} />

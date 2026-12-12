@@ -58,6 +58,7 @@ export default defineConfig(({ isSsrBuild }) => ({
       '/goodbye',
       '/schweiz',
       '/club',
+      '/umzug',
       '/fussball',
       '/eishockey',
       '/hockey-sur-glace',

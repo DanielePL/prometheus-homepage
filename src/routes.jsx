@@ -38,6 +38,7 @@ const Impressum = lazy(() => import('./pages/Impressum'))
 const Goodbye = lazy(() => import('./pages/Goodbye'))
 const GrowthPitch = lazy(() => import('./pages/GrowthPitch'))
 const SchweizPage = lazy(() => import('./pages/SchweizPage'))
+const UmzugPage = lazy(() => import('./pages/UmzugPage'))
 const FussballPage = lazy(() => import('./pages/FussballPage'))
 const EishockeyPage = lazy(() => import('./pages/EishockeyPage'))
 const HockeySurGlacePage = lazy(() => import('./pages/HockeySurGlacePage'))
@@ -110,6 +111,8 @@ export const routes = [
      canonical to /schweiz/. */
   { path: '/schweiz', element: wrap(<SchweizPage />) },
   { path: '/club', element: wrap(<SchweizPage club />) },
+  /* The move to Prometheus as a service, German, public (2026-12-12). */
+  { path: '/umzug', element: wrap(<UmzugPage />) },
   /* The team product per sport, German, public (2026-10-22), one layout
      (components/site/TeamSportPage). The meeting version is
      /praesentation-team/. */
