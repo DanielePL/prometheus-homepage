@@ -10,6 +10,14 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-14] Passwort-Reset-Link funktioniert auf PC und Handy (/auth/callback)
+Why: Die Seite reichte den Link nur an die App weiter (`prometheus://`). Am PC gab es keine App, ein Reset war dort unmöglich, und abgelaufene Links zeigten nur „Invalid link“ ohne Grund. Jetzt: Passwort direkt auf der Seite setzen (PC, iPhone, Android als Rückfall nach dem App-Versuch), echter Grund bei abgelaufenem/benutztem Link, Token wird aus der Adresszeile entfernt. Deutsch bei deutscher Browsersprache, sonst Englisch.
+Rückweg: `git revert` des Commits, `src/pages/AuthCallback.jsx` ist die einzige Code-Datei.
+- [x] Lokal (vite dev, Chrome): abgelaufener Link → „Link abgelaufen“ mit Grund; ohne Token → „Ungültiger Link“; Reset-Link → Formular, Adresszeile ohne Token; zu kurz / ungleich → Hinweise, Knopf aus; Absenden mit falschem Token → „Dieser Link ist nicht mehr gültig …“; Bestätigungs-Link → „Konto bestätigt“. — ✅ 2026-12-14, Thomas (Claude, Chrome, localhost)
+- [ ] Live am PC: in der Android-App „Passwort vergessen“ für `tomturbo69+qa1127a@gmail.com`, Mail am PC öffnen, neues Passwort setzen → „Passwort geändert“; danach in der App mit dem neuen Passwort einloggen.
+- [ ] Live am Android-Handy: Reset-Link in Gmail antippen → App öffnet sich wie bisher (Passwort in der App setzen).
+- [ ] Live: denselben Link ein zweites Mal öffnen → „Link abgelaufen“.
+
 ### [2026-12-12] Umzugsseite prometheus.coach/umzug/
 Why: Studiobesitzer zweifeln nicht am Produkt, sondern am Wechsel (Datenchaos, Angst vor Verlust). Die Seite verkauft den Umzug als Dienstleistung: Sorgen und Antworten, vier Schritte, was mitkommt, ohne Risiko. Öffentlich, in der Sitemap, verlinkt aus der Umstieg-Karte auf /schweiz/.
 Rückweg: `src/pages/UmzugPage.jsx` und die Einträge `/umzug` in routes.jsx, vite.config.js, render.yaml, sitemap.xml entfernen, Link „So läuft der Umzug“ in SchweizPage.jsx entfernen.
