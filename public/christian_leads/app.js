@@ -161,9 +161,15 @@ tabs.forEach((b,i)=>b.onclick=()=>{tab=i;el('search').value='';reset()})
 el('search').oninput=reset
 el('more').onclick=()=>{limit+=60;render()}
 el('logout').onclick=async()=>{try{await api({p_token:token,p_ende:true})}finally{location.reload()}}
+el('eye').onclick=()=>{
+ const show=el('pw').type==='password'
+ el('pw').type=show?'text':'password'
+ el('eye').setAttribute('aria-pressed',String(show))
+ el('eye').setAttribute('aria-label',show?'Passwort ausblenden':'Passwort anzeigen')
+}
 el('login').onsubmit=async e=>{
  e.preventDefault()
- const button=e.target.querySelector('button')
+ const button=e.target.querySelector('button[type=submit]')
  button.disabled=true;el('loginerror').textContent='Liste wird geladen …'
  try{
   const result=await api({p_pass:el('pw').value})
