@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de-CH">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://rzfqgjdnmbxsopeqfhth.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Meine Studios · Prometheus</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:720px;padding:0 16px 70px;background:#f4f6f9;color:#152237;font:18px/1.45 system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;margin:24px 0;color:#a33c10;font-size:15px;font-weight:800;letter-spacing:2px}
+h1{font-size:clamp(28px,6vw,36px);line-height:1.15;margin:0}p{margin:12px 0 20px}
+button,input{font:inherit;border:1px solid #bec9d6;border-radius:12px;min-height:50px;background:white;color:inherit;padding:10px 12px}
+button{cursor:pointer;font-weight:650}button:disabled{opacity:.65}input{width:100%}form{max-width:420px;margin:12vh auto}form button,button[aria-current=true]{background:#182941;color:white}form button{width:100%;margin-top:16px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}aside{position:sticky;top:0;background:#f4f6f9;padding:10px 0;z-index:2}
+#list button{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;margin:0 0 8px;min-height:78px;overflow-wrap:anywhere}
+#list button:after{content:"";border:2px solid #8091a6;border-radius:50%;width:30px;height:30px;flex:none;text-align:center}
+#list [aria-pressed=true]{background:#e2f6ec;border-color:#207956}
+#list [aria-pressed=true]:after{background:#166448;color:white;content:"✓";border-color:#166448}
+small{display:block;color:#495c73;font-weight:450;font-size:16px}output{display:block;font-size:16px;margin-top:8px;color:#186446}#error,#loginerror{color:#982a16;font-weight:bold}#more{width:100%}
+</style>
+<header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
+<form id="login"><h1>Hoi Christian</h1><p>Welche Studios kennst du persönlich?</p>
+<label>Passwort<input type="password" id="pw" autocomplete="current-password" required></label>
+<button>Studios anzeigen</button><div id="loginerror" role="alert"></div></form>
+<main hidden id="app">
+<h1>Welche Studios kennst du?</h1>
+<p>Tippe auf ein Studio, das du persönlich kennst. Ein grüner Haken bestätigt die Speicherung. Nochmals tippen entfernt ihn. Deine Auswahl findest du in der Feld-App unter <b>Akquise → Meine Studios</b>.</p>
+<aside>
+<input type="search" id="search" placeholder="Studio oder Ort in der Schweiz" aria-label="Alle Studios durchsuchen">
+<nav><button>Region</button><button>Meine 50</button><button>Schweiz</button><button>Kenne ich</button></nav>
+<output id="status"></output><div role="alert" id="error"></div>
+</aside>
+<p id="info"></p><div id="list"></div><button id="more">Weitere anzeigen</button>
+</main>
+<script src="/christian_leads/app.js"></script>
+</html>
