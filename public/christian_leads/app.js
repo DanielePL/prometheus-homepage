@@ -20,8 +20,6 @@ async function api(params,method="studio_web"){
 const labels={
  chef:'Ich kenne den Chef persönlich',
  team:'Ich kenne jemanden im Team',
- gym80:'Ich habe hier Gym80 verkauft',
- allstars:'Ich habe hier All Stars verkauft',
  kontakt:'Für Prometheus schon kontaktiert'
 }
 function count(){
@@ -45,7 +43,7 @@ async function save(r,params,tag){
   const result=await api({p_token:token,p_id:r[0],...params},tag?'studio_bezug':'studio_web')
   if(!result?.ok){location.reload();return}
   if(tag)r[6]=result.bezug
-  else {r[5]=params.p_wahl;r[6]=[]}
+  else {r[5]=params.p_wahl;r[6]=result.bezug||[];r[7]=result.daten||{};r[8]=result.revision}
   return true
  }catch{
   el('error').textContent='Verbindung unterbrochen. Bitte nochmals tippen.'
@@ -71,7 +69,8 @@ function profile(r){
    const d=await api({p_token:token,p_id:r[0]},'studio_profil')
    if(!d){data.textContent='Bitte neu anmelden.';return}
    data.replaceChildren()
-   for(const [name,value] of [['Adresse',d.adresse],['Ansprechperson',d.person],['Fläche',d.flaeche],['Angebot',d.angebot],['Software',d.software]]){
+   for(const [name,value] of [['Adresse',d.adresse],['Ansprechperson',d.person],['Fläche',d.flaeche],['Angebot',d.angebot],['Software laut Gespräch',r[7]?.software],['Software laut Recherche',d.software]]){
+    if(name==='Software laut Gespräch'&&!value)continue
     const line=make('p',value||'Noch offen')
     line.prepend(make('strong',name+' · '))
     data.append(line)
@@ -93,8 +92,80 @@ function profile(r){
  }
  return box
 }
+const notes=el('notes'), dialog=el('talk')
+let current,original,busy=false
+const values=()=>Object.fromEntries(new FormData(notes))
+for(const key of ['offen','druck']){
+ const group=el(key), grid=make('div',''),field=make('input',''),status=make('output','')
+ grid.className='numbers'
+ field.name=key;field.type='hidden'
+ for(let i=1;i<=10;i++){
+  const b=make('button',String(i))
+  b.type='button'
+  b.onclick=()=>{field.value=field.value===String(i)?'':String(i);refresh()}
+  grid.append(b)
+ }
+ function refresh(){
+  for(const b of grid.children)b.setAttribute('aria-pressed',String(field.value===b.textContent))
+  status.textContent=field.value?'Einschätzung '+field.value+' / 10 · Erneut tippen zum Löschen':'Noch offen'
+ }
+ group.append(field,grid,status)
+ group.refresh=refresh
+}
+function edit(r){
+ current=r
+ notes.reset()
+ const d=r[7]||{}
+ for(const key of Object.keys(values()))notes.elements.namedItem(key).value=d[key]??(key==='periode'?'Monat':'')
+ el('offen').refresh();el('druck').refresh()
+ original=JSON.stringify(values())
+ el('noteError').textContent=''
+ el('gymTitle').textContent=r[1]
+ dialog.showModal();dialog.scrollTop=0
+}
+function closeNotes(){
+ if(!busy&&(original===JSON.stringify(values())||confirm('Änderungen verwerfen?')))dialog.close()
+}
+dialog.oncancel=e=>{e.preventDefault();closeNotes()}
+el('cancel').onclick=closeNotes
+window.addEventListener('beforeunload',event=>{
+ if(dialog.open&&original!==JSON.stringify(values())){event.preventDefault();event.returnValue=true}
+})
+notes.onsubmit=async e=>{
+ e.preventDefault()
+ if(busy)return
+ const d=values()
+ d.preis=d.preis.replace(/[’'\s]/g,'').replace(',','.')
+ const msg=el('noteError')
+ if(d.preis&&!/^[0-9]{1,9}([.][0-9]{1,2})?$/.test(d.preis)){
+  msg.textContent='Bitte nur den Betrag eingeben, z. B. 390.50';return
+ }
+ busy=true
+ msg.textContent='Speichert …'
+ const controls=Array.from(notes.elements)
+ controls.forEach(c=>c.disabled=true)
+ try{
+  const result=await api({p_token:token,p_id:current[0],p_revision:current[8],p_daten:d},'studio_gespraech')
+  if(!result?.ok){
+   msg.textContent=result?.conflict?'Zwischenzeitlich geändert. Bitte Angaben kopieren und neu anmelden.':result?.invalid?'Bitte Angaben prüfen.':'Sitzung abgelaufen. Bitte Angaben kopieren und neu anmelden.'
+   return
+  }
+  current[7]=d;current[8]=result.revision
+  dialog.close()
+  const item=document.getElementById('row-'+current[0])
+  if(item){
+   const next=card(current)
+   item.replaceWith(next)
+   next.querySelector('.talkButton').focus({preventScroll:true})
+  }
+  el('status').textContent='✓ Gespräch gespeichert'
+ }catch{msg.textContent='Speichern unklar. Bitte Verbindung prüfen.'}
+ finally{busy=false;controls.forEach(c=>c.disabled=false)}
+}
+
 function card(r){
  const item=make('article','')
+ item.id='row-'+r[0]
  const button=make('button',''),title=make('span',r[1])
  button.className='studio'
  button.setAttribute('aria-pressed',String(r[5]))
@@ -111,12 +182,18 @@ function card(r){
   }
  }
  if(!r[5]){item.append(profile(r));return item}
+ const d=r[7]||{}
+ const has=Object.keys(d).some(k=>k!=='periode'&&d[k])
+ const editButton=make('button',has?'Gespräch ansehen oder ändern':'Gespräch festhalten')
+ editButton.className='talkButton'
+ editButton.onclick=()=>edit(r)
+ item.append(editButton)
  const summary=make('summary','')
  details.append(summary)
  const badges=make('small','')
  if(tab===2)title.append(badges)
  const update=()=>{
-  badges.textContent=r[6].map(k=>({chef:'Chef',team:'Team',gym80:'Gym80',allstars:'All Stars',kontakt:'Kontaktiert'})[k]).join(' · ')
+  badges.textContent=[...r[6].map(k=>({chef:'Chef',team:'Team',kontakt:'Kontaktiert'})[k]),d.offen&&'Wechsel '+d.offen+'/10',d.software,d.aktion,d.datum&&d.datum.split('-').reverse().join('.')].filter(Boolean).join(' · ')
   summary.textContent='Mehr Infos'+(r[6].length?' · '+r[6].length+' Angaben':'')
   if(tab!==2&&r[6].includes('kontakt'))summary.textContent+=' · Kontaktiert'
  }
@@ -136,7 +213,7 @@ function card(r){
  const remove=make('button','Aus Netzwerk entfernen')
  remove.className='remove'
  remove.onclick=async()=>{
-  if(!confirm(r[1]+' aus deinem Netzwerk entfernen? Auch deine Angaben zu diesem Studio werden gelöscht.'))return
+  if(!confirm(r[1]+' aus deinem Netzwerk entfernen? Auch deine Angaben und Gesprächsnotizen werden gelöscht.'))return
   if(await save(r,{p_wahl:false}))render()
  }
  details.append(remove)

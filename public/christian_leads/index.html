@@ -11,7 +11,7 @@
 header{display:flex;align-items:center;justify-content:space-between;margin:24px 0;color:#a33c10;font-size:15px;font-weight:800;letter-spacing:2px}
 h1{font-size:clamp(28px,6vw,36px);line-height:1.15;margin:0}p{margin:12px 0 20px}
 button,input{font:inherit;border:1px solid #bec9d6;border-radius:12px;min-height:50px;background:white;color:inherit;padding:10px 12px}
-button{cursor:pointer;font-weight:650}button:disabled{opacity:.65}input{width:100%}form{max-width:420px;margin:12vh auto}form button,button[aria-current=true]{background:#182941;color:white}form button{width:100%;margin-top:16px}
+button{cursor:pointer;font-weight:650}button:disabled{opacity:.65}input{width:100%}form{max-width:420px;margin:12vh auto}#login button[type=submit],button[aria-current=true]{background:#182941;color:white}#login button{width:100%;margin-top:16px}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}aside{position:sticky;top:0;background:#f4f6f9;padding:10px 0;z-index:2}
 #list .studio{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;margin:0 0 8px;min-height:78px;overflow-wrap:anywhere}
 #list .studio:after{content:"Kenne ich";padding:7px 9px;border:1px solid #8091a6;border-radius:10px;font-size:15px;flex:none;text-align:center}
@@ -54,7 +54,7 @@ body:has(#login:not([hidden])) header{display:none}
 #login button{font:inherit;border:0}
 #login button[type=submit]{background:hsl(23 87% 55%);color:white}
 #login button[type=submit]:hover{background:#d85d13}
-#eye{position:absolute;right:0;top:0;width:44px;background:transparent;color:#eee;margin:0;display:grid;place-items:center}
+#login #eye{position:absolute;right:0;top:0;width:44px;background:transparent;color:#eee;margin:0;display:grid;place-items:center}
 #eye[aria-pressed=false] path:last-child{display:none}
 @media(max-width:767px){#login input,#login button{min-height:44px}}
 @supports not ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){#login{background:#191919e8}}
@@ -65,6 +65,24 @@ body:has(#login:not([hidden])) header{display:none}
 .profil p{margin:0 0 10px;overflow-wrap:anywhere;font-size:16px}
 .profil a{color:#153b69;display:inline-block;padding:6px 6px 6px 0;overflow-wrap:anywhere;max-width:100%}
 @media(prefers-reduced-motion:reduce){#photos img{transition:none}}
+#talk{border:none;border-radius:20px;padding:0;width:min(620px,96vw);max-width:96vw;max-height:92dvh;color:#152237;overscroll-behavior:contain}
+#talk::backdrop{background:#101f36a8}
+#notes{margin:0;max-width:none;padding:0 clamp(12px,4vw,25px);font-size:17px}
+#notes h2{margin:20px 0 0;overflow-wrap:anywhere;line-height:1.2}
+#notes fieldset{margin:22px 0 0;min-width:0;border:0;padding:0}
+#notes legend,#notes label{font-weight:650;padding:0}
+#notes label{display:block;margin-top:18px}
+#notes input,#notes textarea,#notes select{display:block;font:400 16px system-ui;width:100%;margin-top:5px;border:1px solid #aebaca;border-radius:10px;min-width:0;padding:10px;color:inherit;background:white}
+#notes .numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 5px}
+@media(min-width:600px){#notes .numbers{grid-template-columns:repeat(10,1fr)}}
+#notes button{background:white;color:#182941;margin:0;min-height:46px;padding:6px;width:100%}
+#notes button[aria-pressed=true]{color:white;background:#116449;border-color:#116449}
+#notes .actions,#notes .cost{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+#notes footer{position:sticky;bottom:0;background:white;border-top:1px solid #d7dce2;margin-top:20px;padding:10px 0}
+#notes button[type=submit],.talkButton{background:#182941;color:white}
+.talkButton{width:calc(100% - 24px);margin:10px 12px 0;font-size:16px}
+#noteError{color:#982a16}
+#notes output{margin:0}
 </style>
 <div id="photos" aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
@@ -75,7 +93,7 @@ body:has(#login:not([hidden])) header{display:none}
 <button type="submit">Studios anzeigen</button><div id="loginerror" role="alert"></div></form>
 <main hidden id="app">
 <h1>Hoi Christian</h1>
-<p>Tippe auf <b>Kenne ich</b>. Das Studio erscheint in deinem geprüften Netzwerk. Unter <b>Mehr Infos</b> kannst du freiwillig ergänzen, wen du kennst.</p>
+<p>Tippe auf <b>Kenne ich</b>. Das Studio erscheint in deinem geprüften Netzwerk. Nach dem Kontakt kannst du das <b>Gespräch festhalten</b>.</p>
 <aside>
 <input type="search" id="search" placeholder="Studio oder Ort in der Schweiz" aria-label="Alle Studios durchsuchen">
 <nav><button>Region</button><button>Schweiz</button><button>Geprüftes Netzwerk</button></nav>
@@ -83,5 +101,26 @@ body:has(#login:not([hidden])) header{display:none}
 </aside>
 <p id="info"></p><div id="list"></div><button id="more">Weitere anzeigen</button>
 </main>
-<script src="/christian_leads/app.js?v=coach4"></script>
+<dialog id="talk" aria-labelledby="gymTitle">
+<form id="notes">
+<h2 id="gymTitle"></h2>
+<small>Gespräch festhalten · Alle Angaben sind freiwillig</small>
+<fieldset id="offen"><legend>Wie offen ist das Studio für einen Wechsel?</legend>
+<small>1 · Keine Chance, bleibt bei seiner Software<br>10 · Will sofort zu uns wechseln</small></fieldset>
+<label>Welche Software nutzt das Studio?
+<input name="software" maxlength="200" placeholder="z. B. Magicline"></label>
+<label for="preis">Was zahlt das Studio heute in CHF?</label>
+<div class="cost"><input id="preis" name="preis" placeholder="Betrag" inputmode="decimal" maxlength="15"><select name="periode" aria-label="Zeitraum"><option value="Monat">pro Monat</option><option value="Jahr">pro Jahr</option></select></div>
+<label>Was stört im Alltag? Was hält vom Wechsel ab?
+<textarea name="problem" maxlength="1200" rows="3" placeholder="Am besten in den Worten des Kunden"></textarea></label>
+<fieldset id="druck"><legend>Wie stark belastet das Problem den Betrieb?</legend>
+<small>1 · Kaum spürbar<br>10 · Muss sofort gelöst werden</small></fieldset>
+<label>Wer entscheidet?<input name="entscheid" maxlength="200" placeholder="Name oder Funktion"></label>
+<label>Vertragsende oder Kündigungsfrist<input name="frist" maxlength="200" placeholder="z. B. kündbar bis Ende März"></label>
+<label>Nächster Schritt<input name="aktion" maxlength="200" placeholder="z. B. Peter für einen Termin anrufen"></label>
+<label>Wann?<input type="date" name="datum"></label>
+<footer><div role="alert" id="noteError"></div><div class="actions"><button type="button" id="cancel">Zurück</button><button type="submit">Speichern</button></div></footer>
+</form>
+</dialog>
+<script src="/christian_leads/app.js?v=sales5"></script>
 </html>
