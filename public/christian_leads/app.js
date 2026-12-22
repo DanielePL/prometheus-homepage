@@ -1,5 +1,13 @@
 'use strict'
 const el=id=>document.getElementById(id)
+const pictures=['garage-mountains','nordic-gymhall','container-coast','tokyo-night','barn-prairie','midwest-box','rooftop-city','capetown-garage','cabin-lake','bangkok-muaythai','rio-beach']
+let slide=0
+const rotate=setInterval(()=>{
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const old=el('photos').querySelector('.show'),next=el('photos').querySelector('img:not(.show)')
+ next.onload=()=>{next.classList.add('show');old.classList.remove('show')}
+ next.src='/login/'+pictures[++slide%pictures.length]+'.jpg'
+},8000)
 const tabs=Array.from(document.querySelectorAll('nav button'))
 let token='', rows=[], tab=0, limit=60, saving=false
 const fold=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -49,6 +57,42 @@ async function save(r,params,tag){
   count()
  }
 }
+function profile(r){
+ const box=make('details','')
+ box.className='profil'
+ box.append(make('summary','Studio & Kontakt'))
+ const data=make('div','')
+ box.append(data)
+ let loaded=false
+ box.ontoggle=async()=>{
+  if(!box.open||loaded)return
+  data.textContent='Wird geladen …'
+  try{
+   const d=await api({p_token:token,p_id:r[0]},'studio_profil')
+   if(!d){data.textContent='Bitte neu anmelden.';return}
+   data.replaceChildren()
+   for(const [name,value] of [['Adresse',d.adresse],['Ansprechperson',d.person],['Fläche',d.flaeche],['Angebot',d.angebot],['Software',d.software]]){
+    const line=make('p',value||'Noch offen')
+    line.prepend(make('strong',name+' · '))
+    data.append(line)
+   }
+   function link(text,url){
+    const a=make('a',text)
+    a.href=url
+    a.target='_blank';a.rel='noopener noreferrer'
+    data.append(a,document.createElement('br'))
+   }
+   if(d.telefon)link(d.telefon,'tel:'+d.telefon.replace(/[^+0-9]/g,''))
+   if(d.mail)link(d.mail,'mailto:'+encodeURIComponent(d.mail).replace('%40','@'))
+   if(!d.telefon&&!d.mail)data.append(make('p','Telefon und E-Mail noch offen'))
+   if(d.website&&/^https?:/.test(d.website))link('Webseite',d.website)
+   if(d.hinweis)data.append(make('small',d.hinweis+(d.stand?' · '+d.stand.split('-').reverse().join('.') :'')))
+   for(const [i,url] of (d.quellen||[]).entries())if(url.startsWith('https://'))link('Quelle '+(i+1),url)
+   loaded=true
+  }catch{data.textContent='Bitte schliessen und erneut öffnen.'}
+ }
+ return box
+}
 function card(r){
  const item=make('article','')
  const button=make('button',''),title=make('span',r[1])
@@ -66,7 +110,7 @@ function card(r){
    else render()
   }
  }
- if(!r[5])return item
+ if(!r[5]){item.append(profile(r));return item}
  const summary=make('summary','')
  details.append(summary)
  const badges=make('small','')
@@ -96,13 +140,13 @@ function card(r){
   if(await save(r,{p_wahl:false}))render()
  }
  details.append(remove)
- item.append(details)
+ item.append(details,profile(r))
  return item
 }
 function render(){
  const q=fold(el('search').value.trim())
  const found=rows.filter(r=>(tab===2?r[5]:q||tab===1||region(r))&&
-   (!q||fold([r[1],r[2],r[3]].join(' ')).includes(q)))
+   (!q||q.split(/\s+/).every(word=>fold([r[1],r[2],r[3]].join(' ')).includes(word))))
  tabs.forEach((b,i)=>b.setAttribute('aria-current',String(i===(q&&tab!==2?1:tab))))
  el('search').placeholder=tab===2?'In meinem Netzwerk suchen':'Studio oder Ort in der Schweiz'
  el('search').setAttribute('aria-label',el('search').placeholder)
@@ -124,7 +168,7 @@ el('login').onsubmit=async e=>{
  try{
   const result=await api({p_pass:el('pw').value})
   if(!result?.token){el('loginerror').textContent=result?.pause?'Zu viele Versuche. Bitte in zehn Minuten erneut versuchen.':'Bitte Passwort prüfen.';return}
-  token=result.token;rows=result.liste.sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
+  clearInterval(rotate);el('photos').hidden=true;token=result.token;rows=result.liste.sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
   el('pw').value='';el('login').hidden=true;el('logout').hidden=false;el('app').hidden=false;render()
  }catch{el('loginerror').textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.'}
  finally{button.disabled=false}

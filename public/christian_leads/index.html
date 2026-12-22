@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://rzfqgjdnmbxsopeqfhth.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://rzfqgjdnmbxsopeqfhth.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Meine Studios · Prometheus</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:720px;padding:0 16px 70px;background:#f4f6f9;color:#152237;font:18px/1.45 system-ui,sans-serif}
@@ -33,13 +33,32 @@ details button[aria-pressed=true]:before{content:'✓ '}
 article{scroll-margin-top:260px}
 @media(min-width:570px){nav{grid-template-columns:1fr 1fr 2fr}nav button:last-child{grid-column:auto}}
 @media(max-height:580px){aside{position:static}}
+
+#photos,#photos img,#photos:after{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#photos{background:#101820;z-index:-1}
+#photos:after{content:'';background:linear-gradient(180deg,#06132185,#06132126 50%,#06132180)}
+#photos img{opacity:0;transition:opacity 1.8s}
+#photos img.show{opacity:1}
+body:has(#login:not([hidden])) header{color:white;text-shadow:0 1px 5px #0006}
+#login{background:#101b2ceb;color:#fff;padding:clamp(22px,5vw,36px);border:1px solid #ffffff3d;border-radius:22px;box-shadow:0 14px 60px #0004}
+#login h1{margin-bottom:26px}
+#login input{color:#152237;margin-top:8px}
+#login button{background:#ff854d;color:#181d28;border:none}
+#loginerror{color:#ffe0cb;margin-top:12px}
+#loginerror:empty{margin:0}
+.profil{border:none}
+.profil summary{font-size:16px;padding:10px 0}
+.profil p{margin:0 0 10px;overflow-wrap:anywhere;font-size:16px}
+.profil a{color:#153b69;display:inline-block;padding:6px 6px 6px 0;overflow-wrap:anywhere;max-width:100%}
+@media(prefers-reduced-motion:reduce){#photos img{transition:none}}
 </style>
+<div id="photos" aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
-<form id="login"><h1>Hoi Christian</h1><p>Welche Studios kennst du persönlich?</p>
+<form id="login"><h1>Hoi Christian</h1>
 <label>Passwort<input type="password" id="pw" autocomplete="current-password" required></label>
 <button>Studios anzeigen</button><div id="loginerror" role="alert"></div></form>
 <main hidden id="app">
-<h1>Welche Studios kennst du?</h1>
+<h1>Hoi Christian</h1>
 <p>Tippe auf <b>Kenne ich</b>. Das Studio erscheint in deinem geprüften Netzwerk. Unter <b>Mehr Infos</b> kannst du freiwillig ergänzen, wen du kennst.</p>
 <aside>
 <input type="search" id="search" placeholder="Studio oder Ort in der Schweiz" aria-label="Alle Studios durchsuchen">
@@ -48,5 +67,5 @@ article{scroll-margin-top:260px}
 </aside>
 <p id="info"></p><div id="list"></div><button id="more">Weitere anzeigen</button>
 </main>
-<script src="/christian_leads/app.js?v=netz2"></script>
+<script src="/christian_leads/app.js?v=studio3"></script>
 </html>
