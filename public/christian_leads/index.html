@@ -29,7 +29,7 @@ details button:before{content:'○ ';font-weight:bold}
 details button[aria-pressed=true]:before{content:'✓ '}
 #list .remove{color:#8e3017;text-align:center;border:none}
 #list .remove:before{content:''}
-#list .studio[aria-pressed=true]{cursor:default}
+
 article{scroll-margin-top:260px}
 @media(min-width:570px){nav{grid-template-columns:1fr 1fr 2fr}nav button:last-child{grid-column:auto}}
 @media(max-height:580px){aside{position:static}}
@@ -101,7 +101,7 @@ body:has(#login:not([hidden])) header{display:none}
 <button type="submit">Studios anzeigen</button><div id="loginerror" role="alert"></div></form>
 <main hidden id="app">
 <h1>Hoi Christian</h1>
-<p>Tippe auf <b>Kenne ich</b>. Das Studio erscheint in deinem geprüften Netzwerk. Nach dem Kontakt kannst du das <b>Gespräch festhalten</b>.</p>
+<p id="intro"></p>
 <aside>
 <input type="search" id="search" placeholder="Studio oder Ort in der Schweiz" aria-label="Alle Studios durchsuchen">
 <nav><button>Region</button><button>Schweiz</button><button>Geprüftes Netzwerk</button></nav>
@@ -130,5 +130,5 @@ body:has(#login:not([hidden])) header{display:none}
 <footer><div role="alert" id="noteError"></div><div class="actions"><button type="button" id="cancel">Zurück</button><button type="submit">Speichern</button></div></footer>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=sales5"></script>
+<script src="/christian_leads/app.js?v=netz6"></script>
 </html>

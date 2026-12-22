@@ -169,11 +169,12 @@ function card(r){
  const button=make('button',''),title=make('span',r[1])
  button.className='studio'
  button.setAttribute('aria-pressed',String(r[5]))
- button.setAttribute('aria-label',r[1]+(r[5]?' · Mehr Infos':' · Kenne ich'))
+ button.setAttribute('aria-label',r[1]+(r[5]?(tab===2?' · Mehr Infos':' · Bekannt · Studio & Kontakt'):' · Kenne ich'))
  title.append(make('small',[r[2]||'Ort fehlt',r[3]].filter(Boolean).join(' · ')))
  button.append(title)
  item.append(button)
- const details=make('details','')
+ const info=profile(r)
+ const details=tab===2?make('details',''):info
  button.onclick=async()=>{
   if(r[5]){details.open=!details.open;return}
   if(await save(r,{p_wahl:true})){
@@ -181,7 +182,7 @@ function card(r){
    else render()
   }
  }
- if(!r[5]){item.append(profile(r));return item}
+ if(tab!==2){item.append(info);return item}
  const d=r[7]||{}
  const has=Object.keys(d).some(k=>k!=='periode'&&d[k])
  const editButton=make('button',has?'Gespräch ansehen oder ändern':'Gespräch festhalten')
@@ -191,11 +192,10 @@ function card(r){
  const summary=make('summary','')
  details.append(summary)
  const badges=make('small','')
- if(tab===2)title.append(badges)
+ title.append(badges)
  const update=()=>{
   badges.textContent=[...r[6].map(k=>({chef:'Chef',team:'Team',kontakt:'Kontaktiert'})[k]),d.offen&&'Wechsel '+d.offen+'/10',d.software,d.aktion,d.datum&&d.datum.split('-').reverse().join('.')].filter(Boolean).join(' · ')
   summary.textContent='Mehr Infos'+(r[6].length?' · '+r[6].length+' Angaben':'')
-  if(tab!==2&&r[6].includes('kontakt'))summary.textContent+=' · Kontaktiert'
  }
  update()
  for(const [tag,label] of Object.entries(labels)){
@@ -217,10 +217,11 @@ function card(r){
   if(await save(r,{p_wahl:false}))render()
  }
  details.append(remove)
- item.append(details,profile(r))
+ item.append(details,info)
  return item
 }
 function render(){
+ el('intro').textContent=tab===2?'Hier kannst du Gespräche festhalten und persönliche Angaben ergänzen.':'Tippe auf «Kenne ich». Das Studio erscheint in deinem geprüften Netzwerk.'
  const q=fold(el('search').value.trim())
  const found=rows.filter(r=>(tab===2?r[5]:q||tab===1||region(r))&&
    (!q||q.split(/\s+/).every(word=>fold([r[1],r[2],r[3]].join(' ')).includes(word))))
