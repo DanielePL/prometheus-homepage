@@ -598,3 +598,5 @@ QR-Code auf der Folie „Next step“ im Deck für den 12.11. öffnet https://pr
 - [ ] Vor Release db/christian-sales.sql auf einer Testkopie der bestehenden Studio-Datenbank nach studiogespraech testen. Abgelaufene Sitzung, fremdes Studio, alte Revision, erster Altstand, zweite Notiz, erneuter Login prüfen. Migration vor dem Frontend veröffentlichen.
 - [ ] Mobil und Desktop mit QA-Studio testen. Kündigung, Frist 90 Tage, Filter, Abmeldung und erneuter Login. Vertrieb unter dem vorhandenen Christian-Login, keine zusätzliche Rolle.
 - Rückweg: Vorige HTML- und JS-Version wiederherstellen, Datenbankspalte behalten. Alte Clients protokollieren Änderungen nicht.
+- [x] 24.12.2026 Migration mit Transaktionsrollback geprüft, danach angewendet und erneut getestet. Ungültige Sitzung, fremdes Studio, Konflikt und drei Verlaufsstände korrekt. Keine Testdaten behalten.
+- [x] Chromium lokal, simulierte RPC-Antworten. 320/390/1280 px, fälliger Kontakt, Abschluss, CHF 249, Verlauf und bisheriger Netzwerkablauf.
