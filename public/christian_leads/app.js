@@ -9,6 +9,7 @@ const rotate=setInterval(()=>{
  next.src='/login/'+pictures[++slide%pictures.length]+'.jpg'
 },8000)
 const tabs=Array.from(document.querySelectorAll('nav button'))
+let salesReady=false
 let token='', rows=[], tab=0, limit=60, saving=false
 const fold=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const region=r=>/^(buchs sg|sargans|mels|grabs|sevelen|trubbach|flums|bad ragaz|walenstadt|gams|azmoos|vilters|wangs|heiligkreuz \(mels\)|flumserberg)$/.test(fold(r[2]))||(r[2]==='Buchs'&&r[3]==='SG')
@@ -33,7 +34,7 @@ function make(tag,text){
  return node
 }
 async function save(r,params,tag){
- if(saving)return
+ if(saving||!salesReady)return
  saving=true
  el('error').textContent=''
  count()
@@ -43,7 +44,7 @@ async function save(r,params,tag){
   const result=await api({p_token:token,p_id:r[0],...params},tag?'studio_bezug':'studio_web')
   if(!result?.ok){location.reload();return}
   if(tag)r[6]=result.bezug
-  else {r[5]=params.p_wahl;r[6]=result.bezug||[];r[7]=result.daten||{};r[8]=result.revision}
+  else {r[9]=null;r[5]=params.p_wahl;r[6]=result.bezug||[];r[7]=result.daten||{};r[8]=result.revision}
   return true
  }catch{
   el('error').textContent='Verbindung unterbrochen. Bitte nochmals tippen.'
@@ -118,23 +119,24 @@ function edit(r){
  const d=r[7]||{}
  for(const key of Object.keys(values()))notes.elements.namedItem(key).value=d[key]??(key==='periode'?'Monat':'')
  el('offen').refresh();el('druck').refresh()
- original=JSON.stringify(values())
+ showSales(r)
+ original=snapshot()
  el('noteError').textContent=''
  el('gymTitle').textContent=r[1]
  dialog.showModal();dialog.scrollTop=0
 }
 function closeNotes(){
- if(!busy&&(original===JSON.stringify(values())||confirm('Änderungen verwerfen?')))dialog.close()
+ if(!busy&&(original===snapshot()||confirm('Änderungen verwerfen?')))dialog.close()
 }
 dialog.oncancel=e=>{e.preventDefault();closeNotes()}
 el('cancel').onclick=closeNotes
 window.addEventListener('beforeunload',event=>{
- if(dialog.open&&original!==JSON.stringify(values())){event.preventDefault();event.returnValue=true}
+ if(dialog.open&&original!==snapshot()){event.preventDefault();event.returnValue=true}
 })
 notes.onsubmit=async e=>{
  e.preventDefault()
- if(busy)return
- const d=values()
+ if(busy||!salesReady)return
+ const d=values(), sales=extras()
  d.preis=d.preis.replace(/[’'\s]/g,'').replace(',','.')
  const msg=el('noteError')
  if(d.preis&&!/^[0-9]{1,9}([.][0-9]{1,2})?$/.test(d.preis)){
@@ -145,19 +147,15 @@ notes.onsubmit=async e=>{
  const controls=Array.from(notes.elements)
  controls.forEach(c=>c.disabled=true)
  try{
-  const result=await api({p_token:token,p_id:current[0],p_revision:current[8],p_daten:d},'studio_gespraech')
+  const result=await api({p_token:token,p_id:current[0],p_revision:current[8],p_daten:d,...sales},'studio_sales')
   if(!result?.ok){
    msg.textContent=result?.conflict?'Zwischenzeitlich geändert. Bitte Angaben kopieren und neu anmelden.':result?.invalid?'Bitte Angaben prüfen.':'Sitzung abgelaufen. Bitte Angaben kopieren und neu anmelden.'
    return
   }
-  current[7]=d;current[8]=result.revision
+  current[9]=result.sales;current[7]=d;current[8]=result.revision
   dialog.close()
-  const item=document.getElementById('row-'+current[0])
-  if(item){
-   const next=card(current)
-   item.replaceWith(next)
-   next.querySelector('.talkButton').focus({preventScroll:true})
-  }
+  render()
+  document.getElementById('row-'+current[0])?.querySelector('.talkButton').focus({preventScroll:true})
   el('status').textContent='✓ Gespräch gespeichert'
  }catch{msg.textContent='Speichern unklar. Bitte Verbindung prüfen.'}
  finally{busy=false;controls.forEach(c=>c.disabled=false)}
@@ -168,6 +166,7 @@ function card(r){
  item.id='row-'+r[0]
  const button=make('button',''),title=make('span',r[1])
  button.className='studio'
+ button.disabled=!salesReady&&!r[5]
  button.setAttribute('aria-pressed',String(r[5]))
  button.setAttribute('aria-label',r[1]+(r[5]?(tab===2?' · Mehr Infos':' · Bekannt · Studio & Kontakt'):' · Kenne ich'))
  title.append(make('small',[r[2]||'Ort fehlt',r[3]].filter(Boolean).join(' · ')))
@@ -184,9 +183,10 @@ function card(r){
  }
  if(tab!==2){item.append(info);return item}
  const d=r[7]||{}
- const has=Object.keys(d).some(k=>k!=='periode'&&d[k])
+ const has=!!r[9]?.log?.length||Object.keys(d).some(k=>k!=='periode'&&d[k])
  const editButton=make('button',has?'Gespräch ansehen oder ändern':'Gespräch festhalten')
  editButton.className='talkButton'
+ editButton.disabled=!salesReady
  editButton.onclick=()=>edit(r)
  item.append(editButton)
  const summary=make('summary','')
@@ -194,24 +194,28 @@ function card(r){
  const badges=make('small','')
  title.append(badges)
  const update=()=>{
-  badges.textContent=[...r[6].map(k=>({chef:'Chef',team:'Team',kontakt:'Kontaktiert'})[k]),d.offen&&'Wechsel '+d.offen+'/10',d.software,d.aktion,d.datum&&d.datum.split('-').reverse().join('.')].filter(Boolean).join(' · ')
+  const deadline=r[9]?.deadline
+  badges.textContent=[phases[stage(r)],active(r)&&d.datum&&d.datum<day()&&'Überfällig',active(r)&&d.datum===day()&&'Heute',deadline&&'Kündigung '+swiss(deadline),d.druck&&'Druck '+d.druck+'/10',...r[6].map(k=>({chef:'Chef',team:'Team',kontakt:''})[k]),d.offen&&'Wechsel '+d.offen+'/10',d.software,d.aktion,d.datum&&d.datum.split('-').reverse().join('.')].filter(Boolean).join(' · ')
   summary.textContent='Mehr Infos'+(r[6].length?' · '+r[6].length+' Angaben':'')
  }
  update()
  for(const [tag,label] of Object.entries(labels)){
   const b=make('button',label)
+  b.disabled=!salesReady
   b.setAttribute('aria-pressed',String(r[6].includes(tag)))
   b.onclick=async()=>{
    if(await save(r,{p_tag:tag,p_an:!r[6].includes(tag)},true)){
     b.setAttribute('aria-pressed',String(r[6].includes(tag)))
     update()
-    if(!item.isConnected)render()
+    render()
    }
   }
   details.append(b)
  }
  const remove=make('button','Aus Netzwerk entfernen')
+ remove.hidden=!!r[9]?.log?.length||has
  remove.className='remove'
+ remove.disabled=!salesReady
  remove.onclick=async()=>{
   if(!confirm(r[1]+' aus deinem Netzwerk entfernen? Auch deine Angaben und Gesprächsnotizen werden gelöscht.'))return
   if(await save(r,{p_wahl:false}))render()
@@ -223,19 +227,21 @@ function card(r){
 function render(){
  el('intro').textContent=tab===2?'Hier kannst du Gespräche festhalten und persönliche Angaben ergänzen.':'Tippe auf «Kenne ich». Das Studio erscheint in deinem geprüften Netzwerk.'
  const q=fold(el('search').value.trim())
- const found=rows.filter(r=>(tab===2?r[5]:q||tab===1||region(r))&&
+ el('work').hidden=tab!==2||!salesReady
+ const source=tab===2?board(rows.filter(r=>r[5])):rows
+ const found=source.filter(r=>(tab===2?r[5]:q||tab===1||region(r))&&
    (!q||q.split(/\s+/).every(word=>fold([r[1],r[2],r[3]].join(' ')).includes(word))))
  tabs.forEach((b,i)=>b.setAttribute('aria-current',String(i===(q&&tab!==2?1:tab))))
  el('search').placeholder=tab===2?'In meinem Netzwerk suchen':'Studio oder Ort in der Schweiz'
  el('search').setAttribute('aria-label',el('search').placeholder)
- el('info').textContent=(!found.length&&!q&&tab===2)?'Tippe unter Region oder Schweiz auf «Kenne ich».':
+ el('info').textContent=(!rows.some(r=>r[5])&&!q&&tab===2)?'Tippe unter Region oder Schweiz auf «Kenne ich».':
   (tab===2?'Mein Netzwerk':q?'Suchergebnis Schweiz':tab===0?'Werdenberg und Sarganserland':'Gesamte Liste')+' · '+found.length
  el('list').replaceChildren(...found.slice(0,limit).map(card))
  el('more').hidden=found.length<=limit
  count()
 }
 function reset(){limit=60;render();window.scrollTo(0,0)}
-tabs.forEach((b,i)=>b.onclick=()=>{tab=i;el('search').value='';reset()})
+tabs.forEach((b,i)=>b.onclick=()=>{tab=i;filter='all';el('stageFilter').value='*';el('search').value='';reset()})
 el('search').oninput=reset
 el('more').onclick=()=>{limit+=60;render()}
 el('logout').onclick=async()=>{try{await api({p_token:token,p_ende:true})}finally{location.reload()}}
@@ -252,8 +258,85 @@ el('login').onsubmit=async e=>{
  try{
   const result=await api({p_pass:el('pw').value})
   if(!result?.token){el('loginerror').textContent=result?.pause?'Zu viele Versuche. Bitte in zehn Minuten erneut versuchen.':'Bitte Passwort prüfen.';return}
+  const sales=await api({p_token:result.token},'studio_sales').catch(()=>null)
+  salesReady=!!sales?.ok
+  if(salesReady){
+   for(const r of result.liste)if(r[5])r[9]=sales.sales[r[0]]
+  }else{
+   el('error').textContent='Vertrieb nicht verfügbar. Liste nur zum Lesen. Bitte später neu anmelden.'
+  }
+  tab=result.liste.some(r=>r[5])?2:0
   clearInterval(rotate);el('photos').hidden=true;token=result.token;rows=result.liste.sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
   el('pw').value='';el('login').hidden=true;el('logout').hidden=false;el('app').hidden=false;render()
  }catch{el('loginerror').textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.'}
  finally{button.disabled=false}
+}
+
+const phases={'':'Persönlich bekannt',contact:'Kontaktiert',interest:'Interesse bestätigt',booked:'Demo vereinbart',demo:'Demo durchgeführt',offer:'Offerte erstellt',decision:'Entscheid ausstehend',won:'Gewonnen',lost:'Verloren',later:'Später kontaktieren'}
+const zurich=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich'})
+const day=()=>zurich.format(new Date())
+const swiss=date=>date?.split('-').reverse().join('.')||''
+const money=n=>'CHF '+n.toLocaleString('de-CH')
+const stage=r=>r[9]?.phase??(r[6].includes('kontakt')?'contact':'')
+const active=r=>!['won','lost'].includes(stage(r))
+const due=r=>r[7]?.datum||''
+const urgent=r=>Number(r[7]?.offen)>=8 && Number(r[7]?.druck)>=8
+const firstDate=r=>[due(r),r[9]?.deadline].filter(Boolean).sort()[0]||''
+let filter='all'
+const filters={
+ all:['Alle',()=>true],
+ due:['Heute & überfällig',(r,t)=>active(r)&&firstDate(r)&&firstDate(r)<=t],
+ hot:['Beide ≥ 8/10',r=>active(r)&&urgent(r)],
+ missing:['Ohne Termin',r=>active(r)&&!due(r)],
+ deadline:['Kündigung ≤ 90 Tage',(r,t)=>active(r)&&r[9]?.deadline&&Date.parse(r[9].deadline)-Date.parse(t)<=90*86400000],
+ offers:['Offerte / Entscheid',r=>['offer','decision'].includes(stage(r))]
+}
+el('stageFilter').add(new Option('Alle Verkaufsphasen','*'))
+for(const [key,name] of Object.entries(phases)){
+ el('phase').add(new Option(name,key))
+ el('stageFilter').add(new Option(name,key))
+}
+el('stageFilter').onchange=()=>{filter='all';reset()}
+for(const [key,[name]] of Object.entries(filters)){
+ const b=make('button',name)
+ b.onclick=()=>{filter=key;el('stageFilter').value='*';reset()}
+ el('filters').append(b)
+}
+function board(network){
+ const t=day(), selected=el('stageFilter').value
+ el('today').textContent='Heute · '+swiss(t)
+ const sum=list=>money(list.reduce((n,r)=>n+(r[9]?.monthly||0),0))
+ const won=network.filter(r=>stage(r)==='won')
+ const open=network.filter(r=>active(r)&&stage(r)!=='later')
+ el('totals').textContent='Offen '+sum(open)+' · Gewonnen '+sum(won)+' / Monat'
+ const report=el('report')
+ report.replaceChildren(make('small','Nur erfasste Monatsbeträge. Pausierte Fälle zählen nicht zum offenen Betrag.'))
+ for(const [key,name] of Object.entries(phases)){
+  const group=network.filter(r=>stage(r)===key)
+  if(group.length)report.append(make('small',name+' · '+group.length+' · '+sum(group)))
+ }
+ for(const [i,[key,[name,test]]] of Object.entries(filters).entries()){
+  const b=el('filters').children[i]
+  b.textContent=name+' · '+network.filter(r=>test(r,t)).length
+  b.setAttribute('aria-pressed',String(filter===key))
+ }
+ const priority=r=>!active(r)?5:firstDate(r)&&firstDate(r)<=t?0:urgent(r)?1:due(r)?2:3
+ return network.filter(r=>filters[filter][1](r,t)&&(selected==='*'||stage(r)===selected))
+  .sort((a,b)=>priority(a)-priority(b)||(firstDate(a)||'9999').localeCompare(firstDate(b)||'9999'))
+}
+function extras(){
+ return {p_phase:el('phase').value,p_notiz:el('entry').value.trim(),p_monat:el('monthly').value?Number(el('monthly').value):null,p_frist:el('deadline').value||null}
+}
+function snapshot(){return JSON.stringify([values(),extras()])}
+function showSales(r){
+ const s=r[9]||{}, log=s.log||[]
+ el('phase').value=stage(r)
+ el('deadline').value=s.deadline||''
+ el('monthly').value=s.monthly??''
+ el('historyTitle').textContent='Verlauf · '+log.length
+ el('log').parentElement.open=false
+ el('log').replaceChildren(...log.slice().reverse().map(e=>{
+  const d=e.data||{}
+  return make('p',[e.at?new Date(e.at).toLocaleString('de-CH',{timeZone:'Europe/Zurich'}):'Bisheriger Stand',phases[e.phase],e.note,d.problem,d.software,d.preis&&'Bisher CHF '+d.preis+' / '+d.periode,d.offen&&'Wechsel '+d.offen+'/10',d.druck&&'Druck '+d.druck+'/10',d.entscheid,d.frist,d.aktion,swiss(d.datum),e.deadline&&'Kündigung '+swiss(e.deadline),e.monthly!=null&&money(e.monthly)+' / Monat'].filter(Boolean).join('\n'))
+ }))
 }

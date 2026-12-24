@@ -91,6 +91,18 @@ body:has(#login:not([hidden])) header{display:none}
  #search{padding-inline:7px;font-size:1.125rem}
  #notes .cost{grid-template-columns:1fr}
 }
+
+#work{background:#182941;color:white;border-radius:18px;padding:16px;margin:12px 0}
+#work button,#work select{background:#293f59;color:white;border:1px solid #7990a9;border-radius:10px;font:inherit;font-size:1rem;padding:9px;min-height:46px}
+#work button[aria-pressed=true]{background:#ffdbac;color:#17283f}
+#work select{width:100%;margin-top:8px}
+#work small{color:#d8e6f4;font-size:1rem}
+#filters{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:12px}
+#log{overflow-wrap:anywhere;white-space:pre-line;font-size:1rem}
+#log p{border-left:3px solid #16835d;padding-left:10px}
+#list .studio span{min-width:0}
+#work summary{cursor:pointer;padding-top:10px}
+@media(max-height:750px){aside{position:static}}
 </style>
 <div id="photos" aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
@@ -102,6 +114,12 @@ body:has(#login:not([hidden])) header{display:none}
 <main hidden id="app">
 <h1>Hoi Christian</h1>
 <p id="intro"></p>
+<section id="work" hidden>
+<strong id="today"></strong><small id="totals"></small>
+<div id="filters"></div>
+<select id="stageFilter" aria-label="Nach Verkaufsphase filtern"></select>
+<details><summary>Vertriebsübersicht</summary><div id="report"></div></details>
+</section>
 <aside>
 <input type="search" id="search" placeholder="Studio oder Ort in der Schweiz" aria-label="Alle Studios durchsuchen">
 <nav><button>Region</button><button>Schweiz</button><button>Geprüftes Netzwerk</button></nav>
@@ -113,6 +131,9 @@ body:has(#login:not([hidden])) header{display:none}
 <form id="notes">
 <h2 id="gymTitle"></h2>
 <small>Gespräch festhalten · Alle Angaben sind freiwillig</small>
+<label>Verkaufsphase<select id="phase"></select></label>
+<label>Neuer Eintrag im Verlauf<textarea id="entry" rows="2" maxlength="1200" placeholder="Was wurde besprochen oder vereinbart?"></textarea></label>
+<details><summary id="historyTitle">Verlauf</summary><div id="log"></div></details>
 <fieldset id="offen"><legend>Wie offen ist das Studio für einen Wechsel?</legend>
 <small>1 · Keine Chance, bleibt bei seiner Software<br>10 · Will sofort zu uns wechseln</small></fieldset>
 <label>Welche Software nutzt das Studio?
@@ -127,8 +148,10 @@ body:has(#login:not([hidden])) header{display:none}
 <label>Vertragsende oder Kündigungsfrist<input name="frist" maxlength="200" placeholder="z. B. kündbar bis Ende März"></label>
 <label>Nächster Schritt<input name="aktion" maxlength="200" placeholder="z. B. Peter für einen Termin anrufen"></label>
 <label>Wann?<input type="date" name="datum"></label>
+<label>Letzter Kündigungstag<input id="deadline" type="date" min="1900-01-01" max="9999-12-31"></label>
+<label>Prometheus pro Monat in CHF<input id="monthly" type="number" step="1" min="0" max="999999" placeholder="Gemäss Offerte, ohne Einmalkosten"></label>
 <footer><div role="alert" id="noteError"></div><div class="actions"><button type="button" id="cancel">Zurück</button><button type="submit">Speichern</button></div></footer>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=netz6"></script>
+<script src="/christian_leads/app.js?v=sales1"></script>
 </html>

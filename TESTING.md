@@ -592,3 +592,9 @@ QR-Code auf der Folie „Next step“ im Deck für den 12.11. öffnet https://pr
 4. **Echter Versand:** Anfrage mit Name „[QA] Daniele“ absenden → Zeile in `demo_requests` mit `source = prometheus.coach/crossfit?event=csa`, Mail „Demo-Anfrage: [QA] …“ bei management@.
 
 - [ ] **/annagasse — Nutzungskonzept für Livit (2026-12-07):** prometheus.coach/annagasse öffnen (Handy und Desktop). Erwartet: dunkle Seite „A9 Kraft & Athletik“, Abschnitte Nutzung, Was das Studio ausmacht, Für wen, Für die Liegenschaft, Warum es trägt (GmbH, Eigenkapital Familie Maurer, Unterlagen auf Anfrage), Team (Daniele mit Foto, Patrick, Fritz), Zeitplan, Kontakt. Keine Zahlen, keine Preise. Seitenquelltext enthält `noindex`.
+
+### Christian Leads – Vertrieb auf der Homepage
+- [x] Lokaler DOM-Test mit simulierten Antworten, node scripts/christian-sales.cjs mit jsdom. Netzwerk, Fälligkeit, Konflikt, Abschluss, Verlauf, Umsatz, Trennung von Schweizer Liste.
+- [ ] Vor Release db/christian-sales.sql auf einer Testkopie der bestehenden Studio-Datenbank nach studiogespraech testen. Abgelaufene Sitzung, fremdes Studio, alte Revision, erster Altstand, zweite Notiz, erneuter Login prüfen. Migration vor dem Frontend veröffentlichen.
+- [ ] Mobil und Desktop mit QA-Studio testen. Kündigung, Frist 90 Tage, Filter, Abmeldung und erneuter Login. Vertrieb unter dem vorhandenen Christian-Login, keine zusätzliche Rolle.
+- Rückweg: Vorige HTML- und JS-Version wiederherstellen, Datenbankspalte behalten. Alte Clients protokollieren Änderungen nicht.
