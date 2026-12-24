@@ -604,3 +604,6 @@ QR-Code auf der Folie „Next step“ im Deck für den 12.11. öffnet https://pr
 ### Christian Leads · Tagesansicht sales2
 - [x] 24.12.2026 Chromium lokal mit simulierten Kontakten bei 320, 390 und 1440 Pixeln. Heute, Namenssuche, Telefonlink, Rückruf morgen, Demnächst, gespeicherte Bewertungen 9 und 8, Übersicht. DOM-Regression inkl. Versionskonflikt bestanden.
 - [ ] Auf echtem iPhone mit Bildschirmtastatur und grosser Schrift ausprobieren. Keine echten Anrufe im automatisierten Test.
+
+### Christian Leads · Vertrag
+- [x] 24.12.2026 Chromium lokal, Testanmeldung mit kurzlebiger Sitzung. Geschützter RPC liefert identische DOCX, ungültige Sitzung liefert null. Keine Vertragsdatei in Git.

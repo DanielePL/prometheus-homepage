@@ -138,6 +138,9 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 #notes footer{margin-top:8px}
 @media(max-width:350px){nav{grid-template-columns:repeat(2,1fr)}body{padding-bottom:150px}}
 #notes #done{font-size:1rem;margin-top:6px;border:0;color:#153b69;text-decoration:underline}
+#contract{background:white;border-radius:12px;margin:12px 0}
+#contract button{margin:10px 0;background:#116448;color:white;text-align:center}
+#contract button:before{content:none}
 </style>
 <div id="photos" aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
@@ -152,6 +155,12 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <div id="regions"><button>Region</button> <button>Schweiz</button></div>
 <nav aria-label="Bereiche"><button>Heute</button><button>Kontakte</button><button>Studios</button><button>Übersicht</button></nav>
 <output id="status" role="status"></output><div role="alert" id="error"></div>
+<details id="contract" hidden>
+<summary>Mein Vertriebsvertrag</summary>
+<small>Entwurf zur Prüfung · Nicht unterschrieben</small>
+<button id="download" type="button">Word-Datei herunterladen</button>
+<output id="downloadStatus" role="status"></output>
+</details>
 <section id="work" hidden>
 <strong id="today"></strong><small id="totals"></small>
 <div id="filters"></div>
@@ -189,5 +198,5 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 </details><footer><div role="alert" id="noteError"></div><div class="actions"><button type="button" id="cancel">Zurück</button><button type="submit">Speichern</button></div></footer>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=sales2"></script>
+<script src="/christian_leads/app.js?v=sales3"></script>
 </html>

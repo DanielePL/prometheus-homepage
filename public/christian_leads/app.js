@@ -263,6 +263,7 @@ function render(){
  const network=rows.filter(r=>r[5])
  const mine=tab>=2
  const today=tab===3&&!q
+ el('contract').hidden=tab!==4
  el('work').hidden=tab!==4||!salesReady
  el('regions').hidden=mine
  el('heading').textContent=['Studios','Studios','Meine Kontakte','Hoi Christian','Übersicht'][tab]
@@ -410,4 +411,29 @@ notes.addEventListener('invalid',e=>{
 el('done').onclick=()=>{
  notes.elements.aktion.value=''
  notes.elements.datum.value=''
+}
+
+// Only fetch the private document when Christian requests it.
+el('download').onclick=async()=>{
+ const status=el('downloadStatus')
+ el('download').disabled=true
+ status.textContent='Dokument wird geladen …'
+ try{
+  const result=await api({p_token:token},'studio_vertragsentwurf')
+  if(!result?.docx){
+   status.textContent='Dokument nicht verfügbar. Bitte erneut anmelden.'
+   return
+  }
+  const bytes=Uint8Array.from(atob(result.docx),c=>c.charCodeAt(0))
+  const link=make('a','')
+  link.download='Vertriebsvertrag_CB-Sports-Consulting_Entwurf.docx'
+  link.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+  status.textContent='Download gestartet.'
+ }catch{
+  status.textContent='Download fehlgeschlagen. Bitte erneut versuchen.'
+ }finally{el('download').disabled=false}
 }
