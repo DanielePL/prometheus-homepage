@@ -103,6 +103,41 @@ body:has(#login:not([hidden])) header{display:none}
 #list .studio span{min-width:0}
 #work summary{cursor:pointer;padding-top:10px}
 @media(max-height:750px){aside{position:static}}
+
+[hidden]{display:none!important}
+body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header{margin:12px 0}
+#heading{font-size:1.75rem;margin-bottom:12px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,720px);background:white;box-shadow:0 -4px 18px #17293d14;padding:8px 6px calc(8px + env(safe-area-inset-bottom));grid-template-columns:repeat(4,1fr);gap:2px;z-index:3}
+nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-size:clamp(.875rem,4vw,1.125rem);overflow-wrap:anywhere}
+#info{font-size:1.1rem;font-weight:650;color:#40546c;margin:12px 0}
+#status:empty{display:none}
+#regions{margin-top:10px}
+#work summary{color:white}
+#work details{margin-top:10px;border-radius:10px;padding-bottom:8px}
+.person{padding:16px;border:1px solid #d5dfe9;border-radius:18px;overflow-wrap:anywhere}
+.person h2{margin:0;font-size:1.4rem;line-height:1.25}
+.person p{margin:8px 0;font-size:1.1rem}
+.person .task{font-weight:700}
+.late{color:#a22d16}
+.person details{border:none;padding:0}
+.person summary{font-size:1.1rem;min-height:48px}
+.person .talkButton,.phone{width:100%;margin:8px 0 0}
+.phone{background:#116448;color:white;text-align:center;display:block;padding:11px;border-radius:12px;text-decoration:none;font-weight:650}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+#notes .quick button{font-size:1rem;background:#edf3fa}
+#notes details{margin-top:10px;border-radius:12px}
+#notes #extra{padding-bottom:10px}
+#notes #extra .numbers button:before{content:none}
+#notes input,#notes select{min-height:46px}
+#notes #extra .numbers{grid-template-columns:repeat(5,1fr)}
+#notes #extra .numbers button{padding:0}
+#notes #extra .numbers button[aria-pressed=true]{background:#116449;color:white}
+#notes h2{font-size:1.4rem}
+#notes label{margin-top:10px}
+#notes footer{margin-top:8px}
+@media(max-width:350px){nav{grid-template-columns:repeat(2,1fr)}body{padding-bottom:150px}}
+#notes #done{font-size:1rem;margin-top:6px;border:0;color:#153b69;text-decoration:underline}
 </style>
 <div id="photos" aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
@@ -110,30 +145,33 @@ body:has(#login:not([hidden])) header{display:none}
 <label for="pw">Passwort</label>
 <div class="field"><input type="password" id="pw" autocomplete="current-password" placeholder="••••••••" required>
 <button id="eye" type="button" aria-label="Passwort anzeigen" aria-pressed="false" aria-controls="pw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
-<button type="submit">Studios anzeigen</button><div id="loginerror" role="alert"></div></form>
+<button type="submit">Anmelden</button><div id="loginerror" role="alert"></div></form>
 <main hidden id="app">
-<h1>Hoi Christian</h1>
-<p id="intro"></p>
+<h1 id="heading"></h1>
+<input type="search" id="search">
+<div id="regions"><button>Region</button> <button>Schweiz</button></div>
+<nav aria-label="Bereiche"><button>Heute</button><button>Kontakte</button><button>Studios</button><button>Übersicht</button></nav>
+<output id="status" role="status"></output><div role="alert" id="error"></div>
 <section id="work" hidden>
 <strong id="today"></strong><small id="totals"></small>
 <div id="filters"></div>
 <select id="stageFilter" aria-label="Nach Verkaufsphase filtern"></select>
 <details><summary>Vertriebsübersicht</summary><div id="report"></div></details>
 </section>
-<aside>
-<input type="search" id="search" placeholder="Studio oder Ort in der Schweiz" aria-label="Alle Studios durchsuchen">
-<nav><button>Region</button><button>Schweiz</button><button>Geprüftes Netzwerk</button></nav>
-<output id="status"></output><div role="alert" id="error"></div>
-</aside>
 <p id="info"></p><div id="list"></div><button id="more">Weitere anzeigen</button>
 </main>
 <dialog id="talk" aria-labelledby="gymTitle">
 <form id="notes">
-<h2 id="gymTitle"></h2>
-<small>Gespräch festhalten · Alle Angaben sind freiwillig</small>
-<label>Verkaufsphase<select id="phase"></select></label>
-<label>Neuer Eintrag im Verlauf<textarea id="entry" rows="2" maxlength="1200" placeholder="Was wurde besprochen oder vereinbart?"></textarea></label>
+<h2 id="gymTitle" tabindex="-1" autofocus></h2>
+<label>Was wurde besprochen?<textarea id="entry" rows="2" maxlength="1200" placeholder="Kurze Notiz …"></textarea></label>
+<label>Nächster Schritt<input name="aktion" maxlength="200" placeholder="Eigene Aufgabe oder unten wählen"></label>
+<div class="quick" id="steps"><button type="button">Rückruf</button><button type="button">Demo mit Daniele</button><button type="button">Offerte senden</button><button type="button">Später melden</button></div>
+<label>Wann?<input type="date" name="datum"></label>
+<div class="quick" id="dates"><button type="button">Morgen</button><button type="button">In einer Woche</button></div>
+<button type="button" id="done">Aufgabe erledigt · Termin löschen</button><label>Wie weit sind wir?<select id="phase"></select></label>
+<label>Wer entscheidet?<input name="entscheid" maxlength="200" placeholder="Name oder Funktion"></label>
 <details><summary id="historyTitle">Verlauf</summary><div id="log"></div></details>
+<details id="extra"><summary>Weitere Informationen</summary>
 <fieldset id="offen"><legend>Wie offen ist das Studio für einen Wechsel?</legend>
 <small>1 · Keine Chance, bleibt bei seiner Software<br>10 · Will sofort zu uns wechseln</small></fieldset>
 <label>Welche Software nutzt das Studio?
@@ -144,14 +182,12 @@ body:has(#login:not([hidden])) header{display:none}
 <textarea name="problem" maxlength="1200" rows="3" placeholder="Am besten in den Worten des Kunden"></textarea></label>
 <fieldset id="druck"><legend>Wie stark belastet das Problem den Betrieb?</legend>
 <small>1 · Kaum spürbar<br>10 · Muss sofort gelöst werden</small></fieldset>
-<label>Wer entscheidet?<input name="entscheid" maxlength="200" placeholder="Name oder Funktion"></label>
+
 <label>Vertragsende oder Kündigungsfrist<input name="frist" maxlength="200" placeholder="z. B. kündbar bis Ende März"></label>
-<label>Nächster Schritt<input name="aktion" maxlength="200" placeholder="z. B. Peter für einen Termin anrufen"></label>
-<label>Wann?<input type="date" name="datum"></label>
 <label>Letzter Kündigungstag<input id="deadline" type="date" min="1900-01-01" max="9999-12-31"></label>
 <label>Prometheus pro Monat in CHF<input id="monthly" type="number" step="1" min="0" max="999999" placeholder="Gemäss Offerte, ohne Einmalkosten"></label>
-<footer><div role="alert" id="noteError"></div><div class="actions"><button type="button" id="cancel">Zurück</button><button type="submit">Speichern</button></div></footer>
+</details><footer><div role="alert" id="noteError"></div><div class="actions"><button type="button" id="cancel">Zurück</button><button type="submit">Speichern</button></div></footer>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=sales1"></script>
+<script src="/christian_leads/app.js?v=sales2"></script>
 </html>

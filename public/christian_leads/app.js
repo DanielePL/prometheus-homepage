@@ -24,9 +24,7 @@ const labels={
  kontakt:'Für Prometheus schon kontaktiert'
 }
 function count(){
- const n=rows.filter(r=>r[5]).length
- tabs[2].textContent='Geprüftes Netzwerk ('+n+')'
- el('status').textContent=saving?'Speichert …':el('error').textContent?'':n?'✓ Auswahl gespeichert':'Noch kein Studio markiert'
+ el('status').textContent=saving?'Speichert …':''
 }
 function make(tag,text){
  const node=document.createElement(tag)
@@ -116,13 +114,14 @@ for(const key of ['offen','druck']){
 function edit(r){
  current=r
  notes.reset()
+ el('extra').open=false
  const d=r[7]||{}
- for(const key of Object.keys(values()))notes.elements.namedItem(key).value=d[key]??(key==='periode'?'Monat':'')
+ for(const key of Object.keys(values()))notes.querySelector('[name='+key+']').value=d[key]??(key==='periode'?'Monat':'')
  el('offen').refresh();el('druck').refresh()
  showSales(r)
  original=snapshot()
  el('noteError').textContent=''
- el('gymTitle').textContent=r[1]
+ el('gymTitle').textContent=[d.entscheid,r[1]].filter(Boolean).join(' · ')
  dialog.showModal();dialog.scrollTop=0
 }
 function closeNotes(){
@@ -156,7 +155,8 @@ notes.onsubmit=async e=>{
   dialog.close()
   render()
   document.getElementById('row-'+current[0])?.querySelector('.talkButton').focus({preventScroll:true})
-  el('status').textContent='✓ Gespräch gespeichert'
+  el('status').textContent='✓ '+current[1]+' gespeichert'+(active(current)&&d.datum?' · '+(d.aktion||'Termin')+' am '+swiss(d.datum):'')
+  el('status').scrollIntoView?.({block:'nearest'})
  }catch{msg.textContent='Speichern unklar. Bitte Verbindung prüfen.'}
  finally{busy=false;controls.forEach(c=>c.disabled=false)}
 }
@@ -168,37 +168,59 @@ function card(r){
  button.className='studio'
  button.disabled=!salesReady&&!r[5]
  button.setAttribute('aria-pressed',String(r[5]))
- button.setAttribute('aria-label',r[1]+(r[5]?(tab===2?' · Mehr Infos':' · Bekannt · Studio & Kontakt'):' · Kenne ich'))
+ button.setAttribute('aria-label',r[1]+(r[5]?(tab>=2?' · Mehr Infos':' · Bekannt · Studio & Kontakt'):' · Kenne ich'))
  title.append(make('small',[r[2]||'Ort fehlt',r[3]].filter(Boolean).join(' · ')))
  button.append(title)
  item.append(button)
  const info=profile(r)
- const details=tab===2?make('details',''):info
+ const details=tab>=2?make('details',''):info
  button.onclick=async()=>{
   if(r[5]){details.open=!details.open;return}
   if(await save(r,{p_wahl:true})){
-   if(item.isConnected)item.replaceWith(card(r))
-   else render()
+   render()
+   loadContact(r)
   }
  }
- if(tab!==2){item.append(info);return item}
+ if(tab<2){item.append(info);return item}
  const d=r[7]||{}
  const has=!!r[9]?.log?.length||Object.keys(d).some(k=>k!=='periode'&&d[k])
- const editButton=make('button',has?'Gespräch ansehen oder ändern':'Gespräch festhalten')
+ item.className='person'
+ item.replaceChildren()
+ const name=make('h2',''), location=make('small','')
+ const phone=make('a','')
+ phone.className='phone'
+ const contact=()=>{
+  const person=d.entscheid||r.contact?.person
+  name.textContent=person||r[1]
+  location.textContent=[person&&r[1],r[2],r[3]].filter(Boolean).join(' · ')
+  const number=r.contact?.telefon?.trim()
+  phone.hidden=!number
+  if(number){
+   phone.textContent='Anrufen · '+number
+   phone.href='tel:'+number.replace(/[^+0-9]/g,'')
+  }
+ }
+ contact()
+ item.refreshContact=contact
+ item.append(name,location)
+ const task=(date,label)=>{
+  const line=make('p',[date&&date<day()?'Überfällig':date===day()?'Heute':'',label,swiss(date)].filter(Boolean).join(' · '))
+  line.className=date&&date<day()?'task late':'task'
+  item.append(line)
+ }
+ if(active(r)){
+  if(d.datum||d.aktion)task(d.datum,d.aktion||'Termin')
+  if(r[9]?.deadline)task(r[9].deadline,'Kündigungsfrist')
+ }
+ const last=r[9]?.log?.slice().reverse().find(e=>e.note)?.note||d.problem
+ if(last)item.append(make('p',last.length>130?last.slice(0,127)+'…':last))
+ item.append(make('small',phases[stage(r)]),phone)
+ const editButton=make('button','Gespräch festhalten')
  editButton.className='talkButton'
  editButton.disabled=!salesReady
  editButton.onclick=()=>edit(r)
  item.append(editButton)
- const summary=make('summary','')
- details.append(summary)
- const badges=make('small','')
- title.append(badges)
- const update=()=>{
-  const deadline=r[9]?.deadline
-  badges.textContent=[phases[stage(r)],active(r)&&d.datum&&d.datum<day()&&'Überfällig',active(r)&&d.datum===day()&&'Heute',deadline&&'Kündigung '+swiss(deadline),d.druck&&'Druck '+d.druck+'/10',...r[6].map(k=>({chef:'Chef',team:'Team',kontakt:''})[k]),d.offen&&'Wechsel '+d.offen+'/10',d.software,d.aktion,d.datum&&d.datum.split('-').reverse().join('.')].filter(Boolean).join(' · ')
-  summary.textContent='Mehr Infos'+(r[6].length?' · '+r[6].length+' Angaben':'')
- }
- update()
+ details.append(make('summary','Persönlicher Bezug'))
  for(const [tag,label] of Object.entries(labels)){
   const b=make('button',label)
   b.disabled=!salesReady
@@ -206,7 +228,6 @@ function card(r){
   b.onclick=async()=>{
    if(await save(r,{p_tag:tag,p_an:!r[6].includes(tag)},true)){
     b.setAttribute('aria-pressed',String(r[6].includes(tag)))
-    update()
     render()
    }
   }
@@ -221,27 +242,62 @@ function card(r){
   if(await save(r,{p_wahl:false}))render()
  }
  details.append(remove)
- item.append(details,info)
+ item.append(info,details)
  return item
 }
+// Keep contact details in memory only for this session.
+async function loadContact(r){
+ try{
+  r.contact=await api({p_token:token,p_id:r[0]},'studio_profil')
+  if(tab>=2&&el('search').value.trim())render()
+  else el('row-'+r[0])?.refreshContact?.()
+ }catch{} // Full profile remains available on demand.
+}
+async function loadNetwork(){
+ const pending=rows.filter(r=>r[5])
+ async function worker(){while(pending.length)await loadContact(pending.shift())}
+ await Promise.all([worker(),worker(),worker()])
+}
 function render(){
- el('intro').textContent=tab===2?'Hier kannst du Gespräche festhalten und persönliche Angaben ergänzen.':'Tippe auf «Kenne ich». Das Studio erscheint in deinem geprüften Netzwerk.'
  const q=fold(el('search').value.trim())
- el('work').hidden=tab!==2||!salesReady
- const source=tab===2?board(rows.filter(r=>r[5])):rows
- const found=source.filter(r=>(tab===2?r[5]:q||tab===1||region(r))&&
-   (!q||q.split(/\s+/).every(word=>fold([r[1],r[2],r[3]].join(' ')).includes(word))))
- tabs.forEach((b,i)=>b.setAttribute('aria-current',String(i===(q&&tab!==2?1:tab))))
- el('search').placeholder=tab===2?'In meinem Netzwerk suchen':'Studio oder Ort in der Schweiz'
+ const network=rows.filter(r=>r[5])
+ const mine=tab>=2
+ const today=tab===3&&!q
+ el('work').hidden=tab!==4||!salesReady
+ el('regions').hidden=mine
+ el('heading').textContent=['Studios','Studios','Meine Kontakte','Hoi Christian','Übersicht'][tab]
+ let found=mine?board(network):rows.filter(r=>q||tab===1||region(r))
+ const upcoming=today?found.filter(r=>active(r)&&firstDate(r)>day()).sort((a,b)=>firstDate(a).localeCompare(firstDate(b))).slice(0,3):[]
+ if(today)found=found.filter(r=>filters.due[1](r,day()))
+ if(q)found=found.filter(r=>{
+  const fields=[r[1],r[2],r[3]]
+  if(mine)fields.push(r[7]?.entscheid,r[7]?.aktion,r.contact?.person,r.contact?.telefon)
+  const text=fold(fields.join(' '))
+  return q.split(/\s+/).every(word=>text.includes(word))
+ })
+ tabs.forEach((b,i)=>b.setAttribute('aria-current',String(i===([2,2,1,0,3][tab]))))
+ Array.from(el('regions').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===(q?1:tab))))
+ el('search').placeholder=mine?'Name, Studio oder Ort suchen':'Studio oder Ort suchen'
  el('search').setAttribute('aria-label',el('search').placeholder)
- el('info').textContent=(!rows.some(r=>r[5])&&!q&&tab===2)?'Tippe unter Region oder Schweiz auf «Kenne ich».':
-  (tab===2?'Mein Netzwerk':q?'Suchergebnis Schweiz':tab===0?'Werdenberg und Sarganserland':'Gesamte Liste')+' · '+found.length
+ el('info').textContent=today?(found.length?'Heute und überfällig · '+found.length:'Heute ist nichts mehr fällig.'):(found.length?'Treffer · '+found.length:'Keine Treffer')
+ if(today&&!found.length){
+  const next=make('button',network.length?'Alle Kontakte anzeigen':'Studios auswählen')
+  next.onclick=()=>go(network.length?2:1)
+  el('info').append(make('br',''),next)
+ }
  el('list').replaceChildren(...found.slice(0,limit).map(card))
+ if(upcoming.length&&found.length<=limit){
+  el('list').append(make('h2','Demnächst'),...upcoming.map(card))
+ }
  el('more').hidden=found.length<=limit
  count()
 }
 function reset(){limit=60;render();window.scrollTo(0,0)}
-tabs.forEach((b,i)=>b.onclick=()=>{tab=i;filter='all';el('stageFilter').value='*';el('search').value='';reset()})
+function go(i){
+ tab=i;filter='all';el('stageFilter').value='*';el('search').value='';reset()
+}
+tabs.forEach((b,i)=>b.onclick=()=>go([3,2,1,4][i]))
+Array.from(el('regions').children).forEach((b,i)=>b.onclick=()=>go(i))
 el('search').oninput=reset
 el('more').onclick=()=>{limit+=60;render()}
 el('logout').onclick=async()=>{try{await api({p_token:token,p_ende:true})}finally{location.reload()}}
@@ -265,9 +321,9 @@ el('login').onsubmit=async e=>{
   }else{
    el('error').textContent='Vertrieb nicht verfügbar. Liste nur zum Lesen. Bitte später neu anmelden.'
   }
-  tab=result.liste.some(r=>r[5])?2:0
+  tab=result.liste.some(r=>r[5])?3:1
   clearInterval(rotate);el('photos').hidden=true;token=result.token;rows=result.liste.sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
-  el('pw').value='';el('login').hidden=true;el('logout').hidden=false;el('app').hidden=false;render()
+  el('pw').value='';el('login').hidden=true;el('logout').hidden=false;el('app').hidden=false;render();loadNetwork()
  }catch{el('loginerror').textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.'}
  finally{button.disabled=false}
 }
@@ -286,10 +342,10 @@ let filter='all'
 const filters={
  all:['Alle',()=>true],
  due:['Heute & überfällig',(r,t)=>active(r)&&firstDate(r)&&firstDate(r)<=t],
- hot:['Beide ≥ 8/10',r=>active(r)&&urgent(r)],
+ hot:['Hoher Druck & Interesse',r=>active(r)&&urgent(r)],
  missing:['Ohne Termin',r=>active(r)&&!due(r)],
- deadline:['Kündigung ≤ 90 Tage',(r,t)=>active(r)&&r[9]?.deadline&&Date.parse(r[9].deadline)-Date.parse(t)<=90*86400000],
- offers:['Offerte / Entscheid',r=>['offer','decision'].includes(stage(r))]
+ deadline:['Kündigung in 90 Tagen',(r,t)=>active(r)&&r[9]?.deadline&&r[9].deadline>=t&&Date.parse(r[9].deadline)-Date.parse(t)<=90*86400000],
+ offers:['Offene Offerten',r=>['offer','decision'].includes(stage(r))]
 }
 el('stageFilter').add(new Option('Alle Verkaufsphasen','*'))
 for(const [key,name] of Object.entries(phases)){
@@ -339,4 +395,19 @@ function showSales(r){
   const d=e.data||{}
   return make('p',[e.at?new Date(e.at).toLocaleString('de-CH',{timeZone:'Europe/Zurich'}):'Bisheriger Stand',phases[e.phase],e.note,d.problem,d.software,d.preis&&'Bisher CHF '+d.preis+' / '+d.periode,d.offen&&'Wechsel '+d.offen+'/10',d.druck&&'Druck '+d.druck+'/10',d.entscheid,d.frist,d.aktion,swiss(d.datum),e.deadline&&'Kündigung '+swiss(e.deadline),e.monthly!=null&&money(e.monthly)+' / Monat'].filter(Boolean).join('\n'))
  }))
+}
+
+for(const b of el('steps').children)b.onclick=()=>{notes.elements.aktion.value=b.textContent}
+Array.from(el('dates').children).forEach((b,i)=>b.onclick=()=>{
+ const next=new Date(day()+'T12:00:00Z')
+ next.setUTCDate(next.getUTCDate()+(i?7:1))
+ notes.elements.datum.value=zurich.format(next)
+})
+notes.addEventListener('invalid',e=>{
+ if(el('extra').contains(e.target))el('extra').open=true
+},true)
+
+el('done').onclick=()=>{
+ notes.elements.aktion.value=''
+ notes.elements.datum.value=''
 }

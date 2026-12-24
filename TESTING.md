@@ -600,3 +600,7 @@ QR-Code auf der Folie „Next step“ im Deck für den 12.11. öffnet https://pr
 - Rückweg: Vorige HTML- und JS-Version wiederherstellen, Datenbankspalte behalten. Alte Clients protokollieren Änderungen nicht.
 - [x] 24.12.2026 Migration mit Transaktionsrollback geprüft, danach angewendet und erneut getestet. Ungültige Sitzung, fremdes Studio, Konflikt und drei Verlaufsstände korrekt. Keine Testdaten behalten.
 - [x] Chromium lokal, simulierte RPC-Antworten. 320/390/1280 px, fälliger Kontakt, Abschluss, CHF 249, Verlauf und bisheriger Netzwerkablauf.
+
+### Christian Leads · Tagesansicht sales2
+- [x] 24.12.2026 Chromium lokal mit simulierten Kontakten bei 320, 390 und 1440 Pixeln. Heute, Namenssuche, Telefonlink, Rückruf morgen, Demnächst, gespeicherte Bewertungen 9 und 8, Übersicht. DOM-Regression inkl. Versionskonflikt bestanden.
+- [ ] Auf echtem iPhone mit Bildschirmtastatur und grosser Schrift ausprobieren. Keine echten Anrufe im automatisierten Test.
