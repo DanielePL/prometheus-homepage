@@ -2,7 +2,7 @@
    Niederfelbenweg 4, 8702 Zollikon). Eingetragen im Handelsregister des
    Kantons Zürich am 20.10.2026, SHAB-Publikation 23.10.2026 (Zefix). Nie
    "in Gründung" schreiben (Owner-Verbot). */
-const MAIL = 'management@prometheus.coach'
+const MAIL = 'hello@peakforce-solutions.com'
 
 export default function Impressum() {
   return (

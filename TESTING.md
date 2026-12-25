@@ -607,3 +607,4 @@ QR-Code auf der Folie „Next step“ im Deck für den 12.11. öffnet https://pr
 
 ### Christian Leads · Vertrag
 - [x] 24.12.2026 Chromium lokal, Testanmeldung mit kurzlebiger Sitzung. Geschützter RPC liefert identische DOCX, ungültige Sitzung liefert null. Keine Vertragsdatei in Git.
+- [ ] **Firmen-Mail hello@peakforce-solutions.com (2026-12-25):** prometheus.coach/impressum, /privacy (Abschnitt „Contact“ oben und unten), /terms (Kontakt unten), /nda und /unterlagen öffnen. Erwartet: überall, wo die Peakforce GmbH als Firma genannt ist, steht hello@peakforce-solutions.com, der Mail-Link öffnet diese Adresse. Produkt-Kontakte (Footer hello@prometheus.coach, Vertriebsknöpfe) bleiben unverändert.

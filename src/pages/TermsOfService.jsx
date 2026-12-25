@@ -192,8 +192,8 @@ export default function TermsOfService() {
           </p>
           <ul className="mt-3 space-y-1">
             <li><strong className="text-ink">Email:</strong>{' '}
-              <a href="mailto:hello@prometheus.coach" className="text-accent-dark hover:text-accent underline underline-offset-4">
-                hello@prometheus.coach
+              <a href="mailto:hello@peakforce-solutions.com" className="text-accent-dark hover:text-accent underline underline-offset-4">
+                hello@peakforce-solutions.com
               </a>
             </li>
             <li><strong className="text-ink">Company:</strong> Peakforce GmbH</li>

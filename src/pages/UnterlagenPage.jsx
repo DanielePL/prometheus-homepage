@@ -43,7 +43,7 @@ function Gate({ state }) {
             <h1 className="display text-3xl mt-6">Vertrauliche Unterlagen.</h1>
             <p className="mt-4 text-muted">
               Diese Seite öffnet sich nur über den persönlichen Link nach unterschriebener
-              Geheimhaltungsvereinbarung. Fragen: management@prometheus.coach.
+              Geheimhaltungsvereinbarung. Fragen: hello@peakforce-solutions.com.
             </p>
           </>
         )}
@@ -260,7 +260,7 @@ function Closing({ organisation }) {
         <h2 className="display text-4xl sm:text-5xl text-white">Organisation</h2>
         <p className="mt-6 text-lg text-white/70 leading-relaxed max-w-xl mx-auto">{organisation}</p>
         <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
-          <a href="mailto:management@prometheus.coach?subject=Strategietag" className="btn btn-primary btn-lg"><Mail size={18} /> management@prometheus.coach</a>
+          <a href="mailto:hello@peakforce-solutions.com?subject=Strategietag" className="btn btn-primary btn-lg"><Mail size={18} /> hello@peakforce-solutions.com</a>
           <a href="tel:+41772481755" className="btn btn-ghost-light btn-lg"><Phone size={18} /> +41 77 248 17 55</a>
         </div>
         <p className="mt-8 text-sm text-white/45">Daniele Pauli · Gründer und Entwickler von Prometheus</p>

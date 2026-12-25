@@ -150,7 +150,7 @@ export default function NdaPage() {
     } catch (err) {
       setError(err.fields?.length
         ? `Bitte prüfen: ${err.fields.join(', ')}.`
-        : 'Das hat nicht geklappt. Schreib uns an management@prometheus.coach.')
+        : 'Das hat nicht geklappt. Schreib uns an hello@peakforce-solutions.com.')
       setState('ready')
     }
   }
@@ -176,7 +176,7 @@ export default function NdaPage() {
           {state === 'missing' && (
             <div className="mt-12 rounded-lg border border-line bg-white p-8 text-center">
               <h1 className="display text-3xl">Link nicht gefunden.</h1>
-              <p className="mt-4 text-muted">Der Link ist unvollständig oder nicht mehr gültig. Schreib uns an management@prometheus.coach.</p>
+              <p className="mt-4 text-muted">Der Link ist unvollständig oder nicht mehr gültig. Schreib uns an hello@peakforce-solutions.com.</p>
             </div>
           )}
 

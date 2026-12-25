@@ -31,8 +31,8 @@ export default function PrivacyPolicy() {
             <li><strong className="text-ink">Company:</strong> Peakforce GmbH</li>
             <li><strong className="text-ink">Address:</strong> Niederfelbenweg 4, 8702 Zollikon, Switzerland</li>
             <li><strong className="text-ink">Email:</strong>{' '}
-              <a href="mailto:hello@prometheus.coach" className="text-accent-dark hover:text-accent underline underline-offset-4">
-                hello@prometheus.coach
+              <a href="mailto:hello@peakforce-solutions.com" className="text-accent-dark hover:text-accent underline underline-offset-4">
+                hello@peakforce-solutions.com
               </a>
             </li>
           </ul>
@@ -455,8 +455,8 @@ export default function PrivacyPolicy() {
           </p>
           <ul className="mt-3 space-y-1">
             <li><strong className="text-ink">Email:</strong>{' '}
-              <a href="mailto:hello@prometheus.coach" className="text-accent-dark hover:text-accent underline underline-offset-4">
-                hello@prometheus.coach
+              <a href="mailto:hello@peakforce-solutions.com" className="text-accent-dark hover:text-accent underline underline-offset-4">
+                hello@peakforce-solutions.com
               </a>
             </li>
             <li><strong className="text-ink">Company:</strong> Peakforce GmbH</li>
