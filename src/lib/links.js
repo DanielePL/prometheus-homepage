@@ -22,5 +22,5 @@ export const SIGNUP_GYM = 'mailto:management@prometheus.coach?subject=Prometheus
 export const SOCIAL = [
   { name: 'Instagram', href: 'https://www.instagram.com/prometheuscoach/' },
   { name: 'YouTube', href: 'https://www.youtube.com/@prometheuscoach' },
-  { name: 'LinkedIn', href: 'https://www.linkedin.com/company/prometheus-coach/' },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/showcase/prometheus-coach/' },
 ]
