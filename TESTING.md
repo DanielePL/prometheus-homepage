@@ -10,6 +10,11 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-27] SOS IT unter /sos/
+- [x] ✅ 27.12.2026, Codex, lokales Chromium mit 375 und 1440 px. SOS IT geöffnet, Sprache gewechselt, bei simuliertem Versandfehler WhatsApp sichtbar, erneuter Versand mit identischer Fall-ID. Live-API mit technischem Testfall ohne E-Mail auf Übernahme und Abschluss geprüft.
+- [ ] Testalarm mit beiden Empfängern koordinieren. Genau eine E-Mail an beide, Fall übernehmen und abschliessen. Status im Kundenbrowser kontrollieren.
+
+
 ### [2026-12-14] Passwort-Reset-Link funktioniert auf PC und Handy (/auth/callback)
 Why: Die Seite reichte den Link nur an die App weiter (`prometheus://`). Am PC gab es keine App, ein Reset war dort unmöglich, und abgelaufene Links zeigten nur „Invalid link“ ohne Grund. Jetzt: Passwort direkt auf der Seite setzen (PC, iPhone, Android als Rückfall nach dem App-Versuch), echter Grund bei abgelaufenem/benutztem Link, Token wird aus der Adresszeile entfernt. Deutsch bei deutscher Browsersprache, sonst Englisch.
 Rückweg: `git revert` des Commits, `src/pages/AuthCallback.jsx` ist die einzige Code-Datei.

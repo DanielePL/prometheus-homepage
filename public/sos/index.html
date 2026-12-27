@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>SOS IT · Prometheus</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #24211f;
+        background: #faf8f4;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      header,
+      main {
+        max-width: 640px;
+        margin: auto;
+        padding: 18px 22px;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      header a {
+        text-decoration: none;
+        letter-spacing: -0.7px;
+        font-size: 21px;
+        font-weight: 800;
+      }
+      b {
+        color: #ae3d06;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+        padding: 12px;
+        border: 1px solid #cbc6bd;
+        border-radius: 10px;
+        background: white;
+        width: 100%;
+      }
+      button {
+        cursor: pointer;
+        background: #ff832e;
+        font-weight: 700;
+        border: none;
+        padding: 14px;
+      }
+      button:disabled {
+        opacity: 0.55;
+      }
+      header button {
+        width: auto;
+        padding: 9px 14px;
+        background: #eeeae4;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 39px);
+        line-height: 1.1;
+        margin: 10px 0;
+        letter-spacing: -1px;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 14px 0;
+      }
+      input,
+      select,
+      textarea {
+        display: block;
+        margin-top: 6px;
+        font-weight: 400;
+      }
+      textarea {
+        resize: vertical;
+      }
+      aside,
+      section {
+        background: white;
+        border: 1px solid #ded9d0;
+        border-radius: 16px;
+        padding: 18px;
+        margin: 18px 0;
+      }
+      p {
+        margin: 10px 0;
+      }
+      small,
+      footer {
+        font-size: 14px;
+        color: #625b52;
+      }
+      footer {
+        margin: 25px 0;
+      }
+      #error {
+        color: #992e17;
+        font-weight: 600;
+      }
+      li {
+        padding: 9px 0;
+      }
+      #close {
+        background: #eeeae4;
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/">Prometheus <b>· SOS IT</b></a
+      ><button id="lang">DE</button>
+    </header>
+    <main>
+      <h1 id="title"></h1>
+      <p id="intro"></p>
+      <noscript>WhatsApp · <a href="https://wa.me/41798675705">+41 79 867 57 05</a></noscript>
+      <aside id="direct">
+        <strong>Daniele &amp; Thomas</strong>
+        <p id="voice"></p>
+        <a href="https://wa.me/41798675705">WhatsApp · +41 79 867 57 05 ↗</a>
+      </aside>
+      <form id="request" hidden>
+        <label
+          ><span id="l1"></span><input name="studio" required maxlength="100" autocomplete="organization"
+        /></label>
+        <label
+          ><span id="l2"></span
+          ><input name="email" required type="email" maxlength="254" autocomplete="email"
+        /></label>
+        <label
+          ><span id="l3"></span
+          ><select name="issue" required>
+            <option value=""></option>
+            <option>Access</option>
+            <option>Login</option>
+            <option>Payments</option>
+            <option>Outage</option>
+            <option>Other</option>
+          </select></label
+        >
+        <label
+          ><span id="l4"></span
+          ><textarea name="details" maxlength="1200" required rows="3" aria-describedby="hint"></textarea>
+        </label>
+        <input name="website" hidden autocomplete="off" tabindex="-1" />
+        <p><small id="hint"></small></p>
+        <button id="send" disabled></button>
+      </form>
+      <section id="status" hidden>
+        <strong id="number"></strong>
+        <p id="save"></p>
+        <ol id="timeline" aria-live="polite"></ol>
+        <a id="fresh" href="/sos/"></a>
+      </section>
+      <section id="team" hidden>
+        <button id="claim">Fall übernehmen</button><button id="close">Als behoben markieren</button>
+        <p id="confirmed" role="status"></p>
+      </section>
+      <p id="error" role="alert"></p>
+      <footer>Peakforce GmbH · <a id="privacy" href="/privacy/"></a></footer>
+    </main>
+    <script src="sos.js"></script>
+  </body>
+</html>

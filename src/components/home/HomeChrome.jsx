@@ -102,6 +102,10 @@ export function HomeNav({
             </a>
           </div>
 
+          <a href="/sos/" aria-label="SOS IT · Urgent technical support"
+            className="shrink-0 rounded-full bg-orange-50 px-3 py-2 text-sm font-bold text-orange-900 ring-1 ring-orange-300 hover:bg-orange-100">
+            SOS IT
+          </a>
           <button
             onClick={() => setOpen(!open)}
             aria-label={open ? 'Close menu' : 'Open menu'}
