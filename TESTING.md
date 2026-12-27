@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-27] KI-Hilfe vor SOS IT
+- [x] ✅ 27.12.2026 Codex, lokales Chromium, 375 und 1440 px. KI-Ausfall simuliert, WhatsApp und SOS verfügbar. Übernahme der Frage ohne Versand, anschliessend separater Formularversand mit Testantwort und Wiederholung ohne neue Fall-ID. Live-KI zur Zutrittskontrolle auf Deutsch geprüft.
+- [ ] Bei nächstem regulärem Supportfall internen Diagnoseabschnitt der E-Mail prüfen.
+
 ### [2026-12-27] SOS IT unter /sos/
 - [x] ✅ 27.12.2026, Codex, lokales Chromium mit 375 und 1440 px. SOS IT geöffnet, Sprache gewechselt, bei simuliertem Versandfehler WhatsApp sichtbar, erneuter Versand mit identischer Fall-ID. Live-API mit technischem Testfall ohne E-Mail auf Übernahme und Abschluss geprüft.
 - [ ] Testalarm mit beiden Empfängern koordinieren. Genau eine E-Mail an beide, Fall übernehmen und abschliessen. Status im Kundenbrowser kontrollieren.

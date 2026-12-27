@@ -31,15 +31,26 @@ function render() {
     ? 'SOS IT · Interne Bearbeitung'
     : ticket
       ? t('Deine Meldung', 'Your request')
-      : t('Steht dein Betrieb still?', 'Is your gym unable to operate?')
+      : t('Wie können wir helfen?', 'How can we help?')
   el('intro').textContent = staff
     ? 'Nur bestätigen, wenn du den Fall tatsächlich übernimmst oder das Problem behoben ist.'
     : ticket
       ? ''
       : t(
-          'Bei einer dringenden Störung alarmierst du hier direkt unser Team. Du brauchst kein Login.',
+          'Bei einer Betriebsstörung erreichst du unser Team direkt, auch ohne Login.',
           'For urgent disruptions, alert our team directly. No login required.',
         )
+  el('assist').hidden = el('skip').hidden = form.hidden
+  el('skip').textContent = t('Dringend? Direkt zu SOS IT ↓', 'Urgent? Go straight to SOS IT ↓')
+  el('urgent').textContent = t('SOS IT · Störung melden', 'SOS IT · Report an incident')
+  el('questionLabel').textContent = t('Prometheus KI · Deine Frage', 'Prometheus AI · Your question')
+  el('question').placeholder = t('Wo sehe ich abgelehnte Zutritte?', 'Where can I see denied entries?')
+  el('aiNote').textContent = t(
+    'Nur allgemeine Fragen zu Enterprise. Die KI von Anthropic sieht keine Studiokonten. Keine Namen, Passwörter oder Mitgliederdaten eingeben.',
+    'General Enterprise questions only. Anthropic AI has no account access. Omit names, passwords and member data.',
+  )
+  el('ask').textContent = t('KI fragen', 'Ask AI')
+  el('use').textContent = t('Frage ins SOS-Formular übernehmen', 'Copy question to SOS form')
   el('voice').textContent = t(
     'Du kannst uns auch eine Sprachnachricht per WhatsApp schicken. Diese Nummer ist nur für WhatsApp.',
     'Prefer a voice message? This number is for WhatsApp only.',
@@ -114,6 +125,47 @@ async function refresh() {
   }
   clearTimeout(timer)
   timer = setTimeout(refresh, 20000)
+}
+const question = el('question')
+let asked = ''
+question.oninput = () => {
+  el('use').hidden = true
+  el('answer').textContent = ''
+}
+el('questionForm').onsubmit = async (e) => {
+  e.preventDefault()
+  if (el('ask').disabled) return
+  asked = question.value.trim()
+  el('ask').disabled = question.disabled = true
+  el('answer').textContent = t('Antwort wird vorbereitet …', 'Preparing your answer …')
+  el('use').hidden = true
+  try {
+    const result = await api({ op: 'help', id: crypto.randomUUID(), lang: de ? 'de' : 'en', question: asked })
+    if (!result.answer) throw Error()
+    el('answer').textContent = result.answer.replaceAll('**', '')
+    el('use').hidden = false
+  } catch (err) {
+    el('answer').textContent =
+      err.message === '400'
+        ? t(
+            'Bitte stelle eine allgemeine Frage ohne persönliche Angaben.',
+            'Ask a general question without personal details.',
+          )
+        : t(
+            'KI gerade nicht verfügbar. WhatsApp und SOS IT bleiben erreichbar.',
+            'AI unavailable. You can still use WhatsApp and SOS IT.',
+          )
+  } finally {
+    el('ask').disabled = question.disabled = false
+  }
+}
+el('use').onclick = () => {
+  const details = form.elements.details
+  const next = [details.value.trim(), asked].filter(Boolean).join('\n')
+  if (next.length <= details.maxLength && !details.value.includes(asked)) details.value = next
+  el('use').hidden = true
+  form.scrollIntoView()
+  form.elements.studio.focus({ preventScroll: true })
 }
 form.onsubmit = async (e) => {
   e.preventDefault()

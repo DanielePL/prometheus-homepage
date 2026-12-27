@@ -122,6 +122,32 @@
         background: #eeeae4;
         margin-top: 12px;
       }
+      #skip {
+        display: inline-block;
+        color: #a63706;
+        font-weight: 700;
+        padding: 8px 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #answer {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      #assist label {
+        margin-top: 0;
+      }
+      #use {
+        background: #eeeae4;
+      }
+      #request {
+        scroll-margin-top: 14px;
+      }
+      h2 {
+        font-size: 22px;
+        margin-bottom: 8px;
+      }
     </style>
   </head>
   <body>
@@ -133,12 +159,33 @@
       <h1 id="title"></h1>
       <p id="intro"></p>
       <noscript>WhatsApp · <a href="https://wa.me/41798675705">+41 79 867 57 05</a></noscript>
+      <a id="skip" href="#request" hidden></a>
+      <section id="assist" hidden>
+        <form id="questionForm">
+          <label
+            ><span id="questionLabel"></span>
+            <textarea
+              id="question"
+              required
+              minlength="5"
+              maxlength="450"
+              rows="2"
+              aria-describedby="aiNote"
+            ></textarea>
+          </label>
+          <p><small id="aiNote"></small></p>
+          <button id="ask"></button>
+        </form>
+        <p id="answer" role="status"></p>
+        <button id="use" hidden></button>
+      </section>
       <aside id="direct">
         <strong>Daniele &amp; Thomas</strong>
         <p id="voice"></p>
         <a href="https://wa.me/41798675705">WhatsApp · +41 79 867 57 05 ↗</a>
       </aside>
       <form id="request" hidden>
+        <h2 id="urgent"></h2>
         <label
           ><span id="l1"></span><input name="studio" required maxlength="100" autocomplete="organization"
         /></label>
@@ -178,6 +225,6 @@
       <p id="error" role="alert"></p>
       <footer>Peakforce GmbH · <a id="privacy" href="/privacy/"></a></footer>
     </main>
-    <script src="sos.js"></script>
+    <script src="sos.js?v=2"></script>
   </body>
 </html>
