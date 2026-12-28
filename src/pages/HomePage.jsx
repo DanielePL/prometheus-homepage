@@ -6,10 +6,10 @@ import {
 import { Section, SectionHeader, Reveal } from '../components/site/Section'
 import { HomeNav, HomeFooter } from '../components/home/HomeChrome'
 import { FinalCta } from '../components/home/Closing'
-import PhotoHero from '../components/site/PhotoHero'
+import EnterpriseTour from '../components/home/EnterpriseTour'
 import PhotoBreak from '../components/site/PhotoBreak'
 import { Link } from 'react-router-dom'
-import { CONTACT, SOCIAL, SIGNUP, SIGNUP_STUDIO, SIGNUP_GYM, GYM_APP } from '../lib/links'
+import { SOCIAL, SIGNUP, SIGNUP_STUDIO, SIGNUP_GYM, GYM_APP } from '../lib/links'
 
 /* / — the gym product first (owner, 2026-10-04).
  *
@@ -45,13 +45,16 @@ import { CONTACT, SOCIAL, SIGNUP, SIGNUP_STUDIO, SIGNUP_GYM, GYM_APP } from '../
 
 /* The homepage nav points at the gym product; every other page keeps the
    default links in HomeChrome. */
+const comparison = 'mailto:management@prometheus.coach?subject=Personal%20software%20comparison&body=Hi%20Daniele%2C%0A%0AOur%20current%20software%3A%20%0AType%20of%20gym%20and%20country%3A%20%0ALocations%20and%20active%20members%3A%20%0A%0AWhat%20we%20would%20like%20to%20improve%3A%0A1.%20%0A2.%20%0A3.%20%0A%0APlease%20send%20me%20a%20short%20comparison%20video.%0A'
+
 const NAV = [
   { label: 'What it does', href: '/#included' },
   { label: 'Pricing', href: '/#pricing' },
-  { label: 'For coaches', href: '/coach/' },
+  { label: 'Support', href: '/#support' },
+  { label: 'Deutsch', href: '/de/' },
 ]
 
-const MAIL = `${CONTACT}?subject=Prometheus%20for%20my%20gym`
+
 
 /* In the order a gym owner meets them: the door and the desk, the floor, the
    money, the staff, the books — and the head office once there is a second
@@ -103,7 +106,7 @@ const plans = [
 ]
 
 const inEveryPlan = [
-  'Every feature in every plan — the price follows your members, never the features',
+  'All core studio features, with optional additional AI credits',
   'Unlimited staff accounts',
   'No setup fee, no migration fee, no minimum term',
   'Set up with you, personally',
@@ -166,15 +169,17 @@ export default function HomePage() {
     <>
       <Head>
         <html lang="en" />
-        <title>Gym management software from €149 a month | Prometheus</title>
+        <title>Gym management software with personal support | Prometheus</title>
         <meta
           name="description"
-          content="Software for gyms, PT studios and CrossFit boxes: check-in, desk, classes, memberships, point of sale, shifts and books. Every feature, from €149 a month."
+          content="Gym management software with personal support from Daniele and Thomas. Explore Enterprise, Studio Light and Coach or request a personal comparison video."
         />
         <link rel="canonical" href="https://prometheus.coach/" />
+        <link rel="alternate" hrefLang="de-CH" href="https://prometheus.coach/de/" />
+        <link rel="alternate" hrefLang="en" href="https://prometheus.coach/" />
         <meta property="og:site_name" content="Prometheus" />
         <meta property="og:locale" content="en_GB" />
-        <meta property="og:title" content="Gym management software — everything in it, from €149 a month" />
+        <meta property="og:title" content="Prometheus | Gym software with personal support" />
         <meta
           property="og:description"
           content="One system for the whole gym: check-in, reception desk, classes, memberships, point of sale, shifts and books. Every feature in every plan, set up with you personally."
@@ -189,72 +194,35 @@ export default function HomePage() {
       </Head>
 
       <div className="min-h-screen bg-paper text-ink font-body">
-        <HomeNav overDark links={NAV} login={GYM_APP} signup={SIGNUP_GYM} signupLabel="Book a call" />
+        <HomeNav overDark links={NAV} login={GYM_APP} signup={SIGNUP_GYM} signupLabel="Request a demo" />
 
-        {/* Dark zone one (2026-10-03): the opening-day hall carries on
-            behind the desk screenshot, who this is for and what is in it. */}
         <div className="zone-dark relative isolate">
-        {/* ── Hero ─────────────────────────────────────────────────────── */}
-          {/* Price and performance in the h1, the same argument as the coach
-              page (owner, 2026-10-03). The desk, not the HQ table, rises out
-              of the photo: the visitor who matters runs one gym. */}
-          <PhotoHero
-            photo="/images/gym/hall-opening.webp"
-            focus="60% center"
-            eyebrow="Gym management software"
-            title="Software for gyms, studios and boxes."
-            accent="Everything in it, from €149 a month."
-            body="Check-in at the door, reception desk, classes, memberships, point of sale, shifts and books — one system, every feature in every plan. The price follows your member count, never the features."
-            shot={
-              <img
-                src="/images/enterprise/desk.webp"
-                alt="The reception desk: cover gaps, member check-in, today's point-of-sale takings and facility checks on one screen (demo data)"
-                width="1600" height="1000"
-                className="w-full block"
-              />
-            }
-          >
-            <div className="mt-10 flex flex-col sm:flex-row gap-3">
-              <a href={SIGNUP_GYM} className="btn btn-primary btn-lg">
-                Book a call <ArrowRight size={18} />
-              </a>
-              <a href="#pricing" className="btn btn-ghost-light btn-lg">
-                See the prices
-              </a>
-            </div>
-            <p className="mt-5 text-sm text-white/60">
-              Rather talk first?{' '}
-              <a href={MAIL} className="underline underline-offset-4 hover:text-white">One email</a>,
-              answered by a person. We speak German and English.
-            </p>
-          </PhotoHero>
+          <EnterpriseTour signup={SIGNUP_GYM} />
 
           <div className="relative isolate">
             <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none fade-y" aria-hidden="true">
                 <img src="/images/gym/coaching-floor.webp" alt="" loading="lazy" className="w-full h-full object-cover object-[center_55%] opacity-[0.13]" />
               </div>
-        {/* ── Who this is for ──────────────────────────────────────────── */}
-            <Section tone="raised" width="narrow">
-              <SectionHeader
-                align="left"
-                eyebrow="Who this is for"
-                title="One gym or twenty,"
-                accent="one system from the door to the books."
-              />
-              <Reveal delay={0.06} className="mt-7 max-w-2xl space-y-5 text-lg text-muted leading-relaxed">
-                <p>
-                  A private gym, a personal-training studio, a CrossFit box — the door, the
-                  desk, the classes, the shop, the staff and the books usually live in five
-                  different tools, and the owner is the one who copies between them.
-                </p>
-                <p>
-                  Prometheus runs all of it in one place, and every member has one account
-                  across all of it. Open a second location and the same system gets a
-                  head-office layer on top: every site side by side, without a spreadsheet
-                  export on a Sunday.
-                </p>
-              </Reveal>
-            </Section>
+            <section id="support" className="pf-support">
+              <div>
+                <span>Personal support · Switzerland</span>
+                <h2>Talk to Daniele<br />and Thomas.</h2>
+                <p>A member can’t get through the door. Your reception team can report the issue without logging in and see when someone takes it on.</p>
+                <a href="/sos/">Open SOS IT ↗</a>
+              </div>
+              <div className="pf-steps">
+                <div><b>01</b><div><strong>Talk to us directly</strong><p>Call Daniele or send a WhatsApp voice message to Daniele and Thomas. Your team can use a registered reception email.</p></div></div>
+                <div><b>02</b><div><strong>Get help with everyday questions</strong><p>Ask Prometheus AI how to find a declined check-in. You can go straight to a person at any time.</p></div></div>
+                <div><b>03</b><div><strong>Tell us what’s missing</strong><p>We’ll explain what we can configure today and which changes we’d consider building for other gyms too.</p></div></div>
+              </div>
+            </section>
+            <section id="switch" className="pf-switch">
+              <span>Considering a switch?</span>
+              <h2>What would you change about your current software?</h2>
+              <p>Tell Daniele three things that slow you down. He’ll send a short video showing how Prometheus handles them, what’s missing and what switching would cost. No meeting required.</p>
+              <a href={comparison}>Request my comparison by email ↗</a>
+              <small>management@prometheus.coach</small>
+            </section>
 
             {/* ── What is in it ────────────────────────────────────────────── */}
             <Section id="included">
@@ -317,11 +285,15 @@ export default function HomePage() {
         <Section id="pricing" tone="raised">
           <SectionHeader
             eyebrow="Pricing"
-            title="From €149 a month."
-            accent="Every feature, every plan."
-            subline="You pay for how many members you have. Never for features — the smallest plan has everything the largest one has."
+            title="Enterprise from €149 a month."
+            accent="Choose by size and location."
+            subline="For gyms with a reception team or multiple locations. Prices below apply in Germany and Austria. In Switzerland the same figures apply in CHF."
           />
 
+          <p className="mt-5 text-center text-base">
+            One PT studio or CrossFit box? <Link className="underline" to="/studios/">Studio Light · $99/month</Link>
+            {' · '}<Link className="underline" to="/coach/">Independent coach · from $19/month</Link>
+          </p>
           <div className="mt-12 grid lg:grid-cols-3 gap-4">
             {plans.map((p, i) => (
               <Reveal
@@ -354,7 +326,7 @@ export default function HomePage() {
                   href={SIGNUP_GYM}
                   className={`btn mt-6 w-full text-sm ${p.popular ? 'btn-primary' : 'btn-secondary'}`}
                 >
-                  Book a call
+                  Request a demo
                 </a>
               </Reveal>
             ))}
@@ -374,7 +346,7 @@ export default function HomePage() {
 
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <a href={SIGNUP_GYM} className="btn btn-primary btn-lg">
-                Book a call <ArrowRight size={18} />
+                Request a demo <ArrowRight size={18} />
               </a>
             </div>
 
@@ -430,7 +402,7 @@ export default function HomePage() {
               <div className="relative h-48 overflow-hidden">
                 <img src="/images/gym/front-desk.webp" alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[center_45%]" />
                 <div className="absolute inset-0 photo-scrim-card" aria-hidden="true" />
-                <p className="absolute left-7 bottom-5 text-white text-xl font-semibold tracking-tight">A coach with a room: Studio Light</p>
+                <p className="absolute left-7 bottom-5 text-white text-xl font-semibold tracking-tight">Studio Light for PT studios and CrossFit boxes</p>
               </div>
               <div className="p-7 flex flex-col flex-1">
                 <p className="text-muted leading-relaxed flex-1">
@@ -466,12 +438,12 @@ export default function HomePage() {
             <SectionHeader
               align="left"
               eyebrow="How it starts"
-              title="Set it up yourself,"
-              accent="or with us next to you."
+              title="Bring your member list."
+              accent="We’ll help with the move."
             />
             <Reveal delay={0.06} className="mt-7 max-w-2xl space-y-5 text-lg text-muted leading-relaxed">
               <p>
-                Book a call, and we set up your gym with you: your memberships, your staff
+                We set up your gym with you: your memberships, your staff
                 and your member list, brought across from your old system.
               </p>
               <p>
@@ -481,17 +453,17 @@ export default function HomePage() {
             </Reveal>
             <Reveal delay={0.1} className="mt-9 flex flex-col sm:flex-row gap-3">
               <a href={SIGNUP_GYM} className="btn btn-primary btn-lg">
-                Book a call <ArrowRight size={18} />
+                Request a demo <ArrowRight size={18} />
               </a>
             </Reveal>
           </Section>
 
         </div>
         <FinalCta
-          title="Your gym, in one system."
-          body="Every feature from the first day, from €149 a month. We set it up with you, personally."
-          href={SIGNUP_GYM}
-          cta="Book a call"
+          title="Would switching make sense?"
+          body="Tell us what you use today and what you want to improve. Daniele will show you the differences in a personal video."
+          href={comparison}
+          cta="Request a comparison"
         />
         <HomeFooter />
       </div>

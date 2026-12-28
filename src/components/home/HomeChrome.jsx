@@ -65,7 +65,7 @@ export function HomeNav({
      /studios, and a full navigation does both without a scroll-restoration
      dance. */
   const item = (l, cls) =>
-    l.href.startsWith('/#') ? (
+    l.href.startsWith('/#') || l.href === '/de/' ? (
       <a key={l.href} href={l.href} className={cls} onClick={() => setOpen(false)}>{l.label}</a>
     ) : (
       <Link key={l.href} to={l.href} className={cls} onClick={() => setOpen(false)}>{l.label}</Link>

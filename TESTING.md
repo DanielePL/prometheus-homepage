@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-28] Startseiten DE und EN
+- [x] ✅ 28.12.2026 Codex, Chromium lokal, 320 bis 1440 px, Rollenwechsel, Zutritt und Vergleichslinks geprüft.
+- [ ] Vergleich auf einem Smartphone im eingerichteten Mailprogramm öffnen und Entwurf prüfen.
+
 ### [2026-12-28] SOS IT · Direktanruf
 - [x] ✅ 28.12.2026 Codex, lokales Chromium, 320/375/1440 px, DE/EN mit simulierter Kontaktprüfung. Ohne Freigabe und nach Kontaktwechsel kein Anrufziel. Nach Freigabe zeigt der Anruflink auf die separate Geschäftsnummer. Beide Ziele am 28.12.2026 mit getrennten Testnummern erneut geprüft.
 - [ ] Auf einem Smartphone nach erfolgreicher Prüfung «Daniele anrufen» antippen und die Nummer im Telefondialog prüfen. Kein Anruf nötig.
