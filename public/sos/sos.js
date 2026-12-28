@@ -21,37 +21,46 @@ async function api(data) {
 }
 const gate = el('gate')
 let contact = null
+let channel = 'incident'
+for (const id of ['incident', 'chat', 'wa'])
+  el(id).onclick = () => {
+    channel = id
+    render()
+  }
 function render() {
   document.documentElement.lang = de ? 'de' : 'en'
   el('lang').textContent = de ? 'EN' : 'DE'
   el('lang').hidden = !!staff
-  gate.hidden = !!ticket || !!staff
-  el('direct').hidden = gate.hidden || !contact
+  const ready = !!contact && !staff && !ticket
+  gate.hidden = !!ticket || !!staff || ready
+  el('choices').hidden = !ready
+  el('direct').hidden = !ready || channel !== 'wa'
+  el('assist').hidden = !ready || channel !== 'chat'
+  form.hidden = !ready || channel !== 'incident'
   el('team').hidden = !staff
   el('status').hidden = !ticket || !!staff
-  form.hidden = gate.hidden || !contact
   el('title').textContent = staff
-    ? 'SOS IT · Interne Bearbeitung'
+    ? 'Interne Bearbeitung'
     : ticket
       ? t('Deine Meldung', 'Your request')
-      : t('Wie können wir helfen?', 'How can we help?')
+      : ready
+        ? t('Wie können wir helfen?', 'How can we help?')
+        : t('Dein Studio bestätigen', 'Confirm your gym')
   el('intro').textContent = staff
     ? 'Nur bestätigen, wenn du den Fall tatsächlich übernimmst oder das Problem behoben ist.'
-    : ticket
+    : ticket || ready
       ? ''
       : t(
-          'Bei einer Betriebsstörung erreichst du unser Team direkt, auch ohne Login.',
-          'For urgent disruptions, alert our team directly. No login required.',
+          'Gib den Studionamen und eine bei Prometheus hinterlegte Firmenadresse ein. Auch die Adresse des Empfangs funktioniert.',
+          'Enter your gym name and a business email registered with Prometheus. Your reception email works too.',
         )
-  el('assist').hidden = el('skip').hidden = gate.hidden
-  el('skip').textContent = t('Dringend? Direkt zu SOS IT ↓', 'Urgent? Go straight to SOS IT ↓')
-  el('gateTitle').textContent = t('SOS IT und WhatsApp', 'SOS IT and WhatsApp')
-  el('gateNote').textContent = t(
-    'Gib den Studionamen und eine dir bekannte Firmenadresse ein, die bei Prometheus hinterlegt ist. Auch die Adresse des Empfangs ist möglich. Wir antworten an diese Adresse.',
-    'Enter your gym name and a business email registered with Prometheus. A reception address works too. We will reply to that address.',
-  )
-  el('verify').textContent = contact ? t('Angaben ändern', 'Change details') : t('Weiter', 'Continue')
-  el('fallback').textContent = t('Zugang klappt nicht? Kontakt aufnehmen', 'Having trouble? Contact us')
+  el('identity').textContent = contact?.studio || ''
+  el('incident').textContent = t('Störung', 'Incident')
+  el('chat').textContent = t('KI-Hilfe', 'AI help')
+  el('change').textContent = t('Ändern', 'Change')
+  for (const id of ['incident', 'chat', 'wa']) el(id).setAttribute('aria-pressed', String(channel === id))
+  el('verify').textContent = t('Weiter zum Support', 'Continue to support')
+  el('fallback').textContent = t('Probleme beim Zugang? Kontakt aufnehmen', 'Having trouble? Contact us')
   el('urgent').textContent = t('SOS IT · Störung melden', 'SOS IT · Report an incident')
   el('questionLabel').textContent = t('Prometheus KI · Deine Frage', 'Prometheus AI · Your question')
   el('question').placeholder = t('Wo sehe ich abgelehnte Zutritte?', 'Where can I see denied entries?')
@@ -144,17 +153,26 @@ question.oninput = () => {
 }
 el('questionForm').onsubmit = async (e) => {
   e.preventDefault()
-  if (el('ask').disabled) return
+  if (!contact || el('ask').disabled || el('assist').hidden) return
+  const current = contact
   asked = question.value.trim()
   el('ask').disabled = question.disabled = true
   el('answer').textContent = t('Antwort wird vorbereitet …', 'Preparing your answer …')
   el('use').hidden = true
   try {
-    const result = await api({ op: 'help', id: crypto.randomUUID(), lang: de ? 'de' : 'en', question: asked })
+    const result = await api({
+      ...current,
+      op: 'help',
+      id: crypto.randomUUID(),
+      lang: de ? 'de' : 'en',
+      question: asked,
+    })
+    if (current !== contact) return
     if (!result.answer) throw Error()
     el('answer').textContent = result.answer.replaceAll('**', '')
     el('use').hidden = false
   } catch (err) {
+    if (current !== contact) return
     el('answer').textContent =
       err.message === '400'
         ? t(
@@ -170,6 +188,9 @@ el('questionForm').onsubmit = async (e) => {
   }
 }
 el('use').onclick = () => {
+  if (!contact) return
+  channel = 'incident'
+  render()
   const details = form.elements.details
   const next = [details.value.trim(), asked].filter(Boolean).join('\n')
   if (next.length <= details.maxLength && !details.value.includes(asked)) details.value = next
@@ -179,10 +200,19 @@ el('use').onclick = () => {
 }
 function lock() {
   contact = null
+  channel = 'incident'
+  form.reset()
+  question.value = asked = ''
+  el('answer').textContent = ''
+  el('use').hidden = true
   gate.elements.studio.readOnly = gate.elements.email.readOnly = false
   el('whatsapp').removeAttribute('href')
   el('error').textContent = ''
   render()
+}
+el('change').onclick = () => {
+  lock()
+  gate.elements.studio.focus()
 }
 gate.onsubmit = async (e) => {
   e.preventDefault()
@@ -202,7 +232,8 @@ gate.onsubmit = async (e) => {
     contact = data
     el('whatsapp').href = 'https://wa.me/' + result.phone
     render()
-    el('direct').scrollIntoView()
+    el('incident').focus({ preventScroll: true })
+    window.scrollTo(0, 0)
   } catch {
     lock()
     el('denied').textContent = t(
@@ -230,7 +261,7 @@ form.onsubmit = async (e) => {
   e.preventDefault()
   if (!contact || el('send').disabled) return
   el('error').textContent = ''
-  el('send').disabled = el('verify').disabled = true
+  el('send').disabled = el('change').disabled = el('verify').disabled = true
   try {
     const fields = { ...contact, ...Object.fromEntries(new FormData(form)) }
     const body = JSON.stringify(fields)
@@ -252,7 +283,7 @@ form.onsubmit = async (e) => {
       'Alert not confirmed. Please message us on WhatsApp now.',
     )
   } finally {
-    el('send').disabled = el('verify').disabled = false
+    el('send').disabled = el('change').disabled = el('verify').disabled = false
   }
 }
 for (const op of ['claim', 'close'])
