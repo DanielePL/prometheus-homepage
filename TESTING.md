@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-28] SOS IT · Direktanruf
+- [x] ✅ 28.12.2026 Codex, lokales Chromium, 320/375/1440 px, DE/EN mit simulierter Kontaktprüfung. Ohne Freigabe und nach Kontaktwechsel kein Anrufziel. Nach Freigabe zeigt der Anruflink auf dieselbe E.164-Nummer wie WhatsApp.
+- [ ] Auf einem Smartphone nach erfolgreicher Prüfung «Daniele anrufen» antippen und die Nummer im Telefondialog prüfen. Kein Anruf nötig.
+
 ### [2026-12-28] SOS IT vor KI-Nutzung
 - [x] ✅ 28.12.2026 Codex, Chromium 375/1440 px, simulierte API. Beim Öffnen und bei falscher E-Mail keine KI-Anfrage. Nach erfolgreicher Prüfung öffnet die Störungsmeldung. KI nur über explizites Absenden. Beim Kontaktwechsel werden Frage, Antwort, Meldung und WhatsApp-Link entfernt. Live-API weist direkte KI-Anfrage ohne Kontakt ab.
 

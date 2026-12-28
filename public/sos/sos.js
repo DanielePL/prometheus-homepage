@@ -70,9 +70,10 @@ function render() {
   )
   el('ask').textContent = t('KI fragen', 'Ask AI')
   el('use').textContent = t('Frage ins SOS-Formular übernehmen', 'Copy question to SOS form')
+  el('callLabel').textContent = t('Daniele anrufen', 'Call Daniele')
   el('voice').textContent = t(
-    'Du kannst uns auch eine Sprachnachricht per WhatsApp schicken. Diese Nummer ist nur für WhatsApp.',
-    'Prefer a voice message? This number is for WhatsApp only.',
+    'Schick uns eine Nachricht oder erkläre dein Anliegen per Sprachnachricht.',
+    'Send us a message or describe the issue in a voice note.',
   )
   el('privacy').textContent = t('Datenschutz', 'Privacy')
   el('l1').textContent = t('Dein Studio', 'Your gym')
@@ -206,6 +207,8 @@ function lock() {
   el('answer').textContent = ''
   el('use').hidden = true
   gate.elements.studio.readOnly = gate.elements.email.readOnly = false
+  el('call').removeAttribute('href')
+  el('numberToCall').textContent = ''
   el('whatsapp').removeAttribute('href')
   el('error').textContent = ''
   render()
@@ -230,6 +233,9 @@ gate.onsubmit = async (e) => {
     const result = await api({ ...data, op: 'verify', id: crypto.randomUUID() })
     if (!/^\d{8,15}$/.test(result.phone)) throw Error()
     contact = data
+    el('call').href = 'tel:+' + result.phone
+    el('numberToCall').textContent =
+      '+' + result.phone.replace(/^(41)(\d{2})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5')
     el('whatsapp').href = 'https://wa.me/' + result.phone
     render()
     el('incident').focus({ preventScroll: true })

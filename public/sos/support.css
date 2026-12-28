@@ -241,3 +241,28 @@ li {
     font-size: 13px;
   }
 }
+
+#call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #f4cfb5;
+  border-radius: 12px;
+  background: #fff6ee;
+  color: #943500;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+#call:hover {
+  background: #ffe9d7;
+}
+#numberToCall {
+  white-space: nowrap;
+  font-weight: 450;
+}
