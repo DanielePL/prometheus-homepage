@@ -8,6 +8,7 @@ export const team = [
   },
   {
     name: 'Daniele Pauli',
+    portrait: '/images/team/daniele-pauli.png',
     role: 'Founder of Prometheus · Product',
     bio: 'Daniele has been in fitness since the 1990s. He ran a private gym in Zürich, competed in strength sports and spent 22 years coaching. He also trained and examined the next generation of fitness professionals.',
   },
@@ -18,11 +19,13 @@ export const team = [
   },
   {
     name: 'Thomas Bachmann',
+    portrait: '/images/team/thomas-bachmann.webp',
     role: 'Technology & gym infrastructure',
     bio: 'Thomas ran his own gym and helped equip dozens more. He knows both sides of a technical issue at reception, from the equipment on site to the software behind it.',
   },
   {
     name: 'Dr. Basil Achermann',
+    portrait: '/images/team/basil-achermann.webp',
     role: 'Sports science & IT',
     bio: 'Basil holds a PhD in sports science and is an IT specialist. His work connects how coaches measure performance with how software records and presents that data.',
   },
@@ -53,7 +56,14 @@ export default function PrometheusTeam({ about = false }) {
         <div className="pf-profiles">
           {team.map(person => (
             <article key={person.name}>
-              <h3>{person.name}</h3>
+              <div className="pf-identity">
+                {person.portrait ? (
+                  <img src={person.portrait} width="84" height="84" loading="lazy" alt="" />
+                ) : (
+                  <span aria-hidden="true">{person.name.split(' ').map(word => word[0]).join('')}</span>
+                )}
+                <h3>{person.name}</h3>
+              </div>
               <strong>{person.role}</strong>
               <p>{person.bio}</p>
             </article>

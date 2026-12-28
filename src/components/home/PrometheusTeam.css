@@ -45,3 +45,14 @@
   .pf-people li::before { top: 18px; left: -6px }
   .pf-profiles article { padding: 20px 0 }
 }
+
+.pf-identity { display: flex; align-items: center; gap: 16px; margin-bottom: 14px }
+.pf-identity :is(img,span) {
+  width: clamp(68px,6vw,84px); aspect-ratio: 1; height: auto; flex: none;
+  border-radius: 50%; object-fit: cover; object-position: center 26%;
+}
+.pf-identity img { filter: grayscale(1) }
+.pf-identity span {
+  display: grid; place-items: center; background: #e9e5dd; color: #544e44;
+  font-size: 22px; font-weight: 650; letter-spacing: -.04em;
+}

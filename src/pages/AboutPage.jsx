@@ -42,9 +42,9 @@ export default function AboutPage() {
         '@type': 'Person',
         name: person.name,
         description: person.bio,
+        ...(person.portrait && { image: 'https://prometheus.coach' + person.portrait }),
         ...(person.name === 'Daniele Pauli' && {
           jobTitle: 'Founder of Prometheus',
-          image: 'https://prometheus.coach/images/team/daniele-pauli.png',
           award: RECORD.map(([what, when]) => `${what} (${when})`),
           sameAs: ['https://www.openpowerlifting.org/u/danielepauli'],
         }),
@@ -118,8 +118,6 @@ export default function AboutPage() {
               </p>
             </Reveal>
             <Reveal delay={0.08}>
-              <img src="/images/team/daniele-pauli.png" alt="Daniele Pauli" width="670" height="566"
-                className="w-full max-w-xs rounded-2xl mb-6" loading="lazy" />
               <h3 className="text-lg font-semibold">On the coaching side</h3>
               <ul className="mt-4 space-y-3 text-ink/80 leading-relaxed">
                 {COACHING.map((c) => (
