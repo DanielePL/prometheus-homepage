@@ -45,7 +45,7 @@ import { SOCIAL, SIGNUP, SIGNUP_STUDIO, SIGNUP_GYM, GYM_APP } from '../lib/links
 
 /* The homepage nav points at the gym product; every other page keeps the
    default links in HomeChrome. */
-const comparison = 'mailto:management@prometheus.coach?subject=Personal%20software%20comparison&body=Hi%20Daniele%2C%0A%0AOur%20current%20software%3A%20%0AType%20of%20gym%20and%20country%3A%20%0ALocations%20and%20active%20members%3A%20%0A%0AWhat%20we%20would%20like%20to%20improve%3A%0A1.%20%0A2.%20%0A3.%20%0A%0APlease%20send%20me%20a%20short%20comparison%20video.%0A'
+const comparison = 'mailto:management@prometheus.coach?subject=Personal%20software%20comparison&body=Hi%20Prometheus%20team%2C%0A%0AOur%20current%20software%3A%20%0AType%20of%20gym%20and%20country%3A%20%0ALocations%20and%20active%20members%3A%20%0A%0AWhat%20we%20would%20like%20to%20improve%3A%0A1.%20%0A2.%20%0A3.%20%0A%0APlease%20send%20me%20a%20short%20comparison%20video.%0A'
 
 const NAV = [
   { label: 'What it does', href: '/#included' },
@@ -172,7 +172,7 @@ export default function HomePage() {
         <title>Gym management software with personal support | Prometheus</title>
         <meta
           name="description"
-          content="Gym management software with personal support from Daniele and Thomas. Explore Enterprise, Studio Light and Coach or request a personal comparison video."
+          content="Gym management software with personal support from the Prometheus team. Explore Enterprise, Studio Light and Coach or request a personal comparison video."
         />
         <link rel="canonical" href="https://prometheus.coach/" />
         <link rel="alternate" hrefLang="de-CH" href="https://prometheus.coach/de/" />
@@ -206,12 +206,12 @@ export default function HomePage() {
             <section id="support" className="pf-support">
               <div>
                 <span>Personal support · Switzerland</span>
-                <h2>Talk to Daniele<br />and Thomas.</h2>
+                <h2>Talk to the<br />Prometheus team.</h2>
                 <p>A member can’t get through the door. Your reception team can report the issue without logging in and see when someone takes it on.</p>
                 <a href="/sos/">Open SOS IT ↗</a>
               </div>
               <div className="pf-steps">
-                <div><b>01</b><div><strong>Talk to us directly</strong><p>Call Daniele or send a WhatsApp voice message to Daniele and Thomas. Your team can use a registered reception email.</p></div></div>
+                <div><b>01</b><div><strong>Talk to us directly</strong><p>Call us or send us a voice message on WhatsApp. Your team can use a registered reception email.</p></div></div>
                 <div><b>02</b><div><strong>Get help with everyday questions</strong><p>Ask Prometheus AI how to find a declined check-in. You can go straight to a person at any time.</p></div></div>
                 <div><b>03</b><div><strong>Tell us what’s missing</strong><p>We’ll explain what we can configure today and which changes we’d consider building for other gyms too.</p></div></div>
               </div>
@@ -219,7 +219,7 @@ export default function HomePage() {
             <section id="switch" className="pf-switch">
               <span>Considering a switch?</span>
               <h2>What would you change about your current software?</h2>
-              <p>Tell Daniele three things that slow you down. He’ll send a short video showing how Prometheus handles them, what’s missing and what switching would cost. No meeting required.</p>
+              <p>Tell us three things that slow you down. We’ll send a short video showing how Prometheus handles them, what’s missing and what switching would cost. No meeting required.</p>
               <a href={comparison}>Request my comparison by email ↗</a>
               <small>management@prometheus.coach</small>
             </section>
@@ -461,7 +461,7 @@ export default function HomePage() {
         </div>
         <FinalCta
           title="Would switching make sense?"
-          body="Tell us what you use today and what you want to improve. Daniele will show you the differences in a personal video."
+          body="Tell us what you use today and what you want to improve. We’ll show you the differences in a personal video."
           href={comparison}
           cta="Request a comparison"
         />

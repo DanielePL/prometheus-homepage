@@ -70,7 +70,8 @@ function render() {
   )
   el('ask').textContent = t('KI fragen', 'Ask AI')
   el('use').textContent = t('Frage ins SOS-Formular übernehmen', 'Copy question to SOS form')
-  el('callLabel').textContent = t('Daniele anrufen', 'Call Daniele')
+  el('teamLabel').textContent = t('Prometheus-Team', 'Prometheus team')
+  el('callLabel').textContent = t('Prometheus-Team anrufen', 'Call the Prometheus team')
   el('voice').textContent = t(
     'Schick uns eine Nachricht oder erkläre dein Anliegen per Sprachnachricht.',
     'Send us a message or describe the issue in a voice note.',

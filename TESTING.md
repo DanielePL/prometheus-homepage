@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-28] Prometheus-Team
+- [ ] Anruf und WhatsApp nach Studioprüfung auf dem Handy prüfen.
+
 ### [2026-12-28] Startseiten DE und EN
 - [x] ✅ 28.12.2026 Codex, Chromium lokal, 320 bis 1440 px, Rollenwechsel, Zutritt und Vergleichslinks geprüft.
 - [ ] Vergleich auf einem Smartphone im eingerichteten Mailprogramm öffnen und Entwurf prüfen.

@@ -73,7 +73,7 @@ export default function EnterpriseTour({signup,lang='en'}){
  return <section className="et" id="tour" lang={lang}>
  <div className="et-copy"><div className="et-eyebrow">Prometheus Enterprise</div>
  <h1>{de?'Dein Studio.':'Your gym.'}<br/>{de?'Vier Perspektiven.':'Four perspectives.'}<br/><em>{de?'Ein System.':'One system.'}</em></h1>
- <p>{de?'Verbinde Empfang, Training und Studioleitung. Vergleiche mehrere Standorte direkt im HQ.':'Manage check-ins, memberships, coaching and payments together. Get personal support from Daniele and Thomas, by phone or WhatsApp.'}</p>
+ <p>{de?'Verbinde Empfang, Training und Studioleitung. Vergleiche mehrere Standorte direkt im HQ.':'Manage check-ins, memberships, coaching and payments together. Get personal support from the Prometheus team by phone or WhatsApp.'}</p>
  <div className="et-actions"><a href={signup}>{de?'Demo anfragen':'Request a demo'} <ArrowRight size={17}/></a><a href="#switch">{de?'Ab CHF 149 / Monat':'Compare your software ↘'}</a></div>
  <div className="et-options"><a href="#pricing">Gym pricing</a><a href="/studios/">PT studios &amp; boxes</a><a href="/coach/">Coaches</a></div></div>
  <div ref={ref} className={'et-stage'+(playing&&visible?'':' et-paused')}>
