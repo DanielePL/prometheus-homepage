@@ -1,3 +1,4 @@
+import PrometheusTeam, { team } from '../components/home/PrometheusTeam'
 import { Head } from 'vite-react-ssg'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
@@ -6,26 +7,9 @@ import { HomeNav, HomeFooter } from '../components/home/HomeChrome'
 import { FinalCta } from '../components/home/Closing'
 import { SIGNUP_GYM } from '../lib/links'
 
-/* /about/ — who is behind Prometheus.
- *
- * Asked for by the SEO audit (Caitlin, Stage 1, Sept 2026): no page on the site
- * named a person, and the comparison and pricing pages make claims a reader
- * wants to see someone stand behind. The owner decided on 2026-10-02: Daniele
- * as founder, plus the team.
- *
- * This is the one page where the founder appears. The homepage still sells the
- * product without him on purpose (CLAUDE.md, "Kein Gründerkult"): the company
- * must not hang on one person, and a buyer asks who uses it, not who built it.
- *
- * Every sporting fact below is from "Daniele Pauli: Athletic and Coaching
- * Record" (2026-10-02), which cites OpenPowerlifting / OpenIPF, the 2023
- * European Masters results and the press features. Nothing rounded up.
- * The team section waits until names, roles and photos are confirmed.
- */
-
 const URL = 'https://prometheus.coach/about/'
-const TITLE = 'About Prometheus: built by a coach | Prometheus'
-const DESCRIPTION = 'Prometheus is gym and coaching software from Peakforce GmbH in Zollikon, Switzerland, founded by Daniele Pauli: IPF world champion and strength coach since 2007.'
+const TITLE = 'The team behind Prometheus | Gym management software'
+const DESCRIPTION = 'Meet the team behind Prometheus, from gym owners and coach educators to specialists in sports science, technology, consulting and sales.'
 
 const RECORD = [
   ['IPF World Classic Powerlifting Champion', '2018, Masters 1, −105 kg, Calgary'],
@@ -54,16 +38,17 @@ export default function AboutPage() {
         about: { '@id': 'https://prometheus.coach/#org' },
         inLanguage: 'en',
       },
-      {
+      ...team.map(person => ({
         '@type': 'Person',
-        '@id': `${URL}#daniele`,
-        name: 'Daniele Pauli',
-        jobTitle: 'Founder',
-        worksFor: { '@id': 'https://prometheus.coach/#org' },
-        image: 'https://prometheus.coach/images/team/daniele-pauli.png',
-        award: RECORD.map(([what, when]) => `${what} (${when})`),
-        sameAs: ['https://www.openpowerlifting.org/u/danielepauli'],
-      },
+        name: person.name,
+        description: person.bio,
+        ...(person.name === 'Daniele Pauli' && {
+          jobTitle: 'Founder of Prometheus',
+          image: 'https://prometheus.coach/images/team/daniele-pauli.png',
+          award: RECORD.map(([what, when]) => `${what} (${when})`),
+          sameAs: ['https://www.openpowerlifting.org/u/danielepauli'],
+        }),
+      })),
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -95,36 +80,7 @@ export default function AboutPage() {
       <div className="min-h-screen bg-paper text-ink font-body">
         <HomeNav />
 
-        <section className="relative pt-32 lg:pt-40 pb-16 px-5 sm:px-8 overflow-hidden">
-          <div className="hero-glow absolute inset-x-0 top-0 h-[60vh] pointer-events-none" aria-hidden="true" />
-          <div className="relative max-w-6xl mx-auto grid lg:grid-cols-[1.2fr_1fr] gap-12 lg:gap-16 items-center">
-            <div className="hero-rise">
-              <h1>
-                <span className="eyebrow">About Prometheus</span>
-                <span className="block display text-[2.6rem] leading-[1.02] sm:text-6xl">
-                  Built by a coach{' '}
-                  <span className="display-soft">who ran the floor.</span>
-                </span>
-              </h1>
-              <p className="mt-6 text-lg sm:text-xl text-muted leading-relaxed max-w-2xl">
-                Prometheus is software for gyms, studios and coaches: one system from a
-                member&apos;s first booking to the books. It was founded and is developed by Daniele Pauli, a strength
-                coach since 2007, and is sold and supported in Switzerland by Peakforce GmbH in Zollikon near Zürich.
-              </p>
-            </div>
-            {/* No Reveal here: above the fold it would hide the photo until the
-                bundle has loaded. */}
-            <div className="relative hero-rise">
-              <img
-                src="/images/team/daniele-pauli.png"
-                alt="Daniele Pauli, founder of Prometheus"
-                width="670"
-                height="566"
-                className="w-full max-w-md mx-auto rounded-2xl border border-line"
-              />
-            </div>
-          </div>
-        </section>
+        <PrometheusTeam about />
 
         <Section tone="raised">
           <SectionHeader align="left" eyebrow="Why it exists" title="One system" accent="instead of seven." />
@@ -144,7 +100,7 @@ export default function AboutPage() {
         </Section>
 
         <Section>
-          <SectionHeader align="left" eyebrow="The founder" title="Daniele Pauli." accent="Athlete and coach." />
+          <SectionHeader align="left" eyebrow="Founder of Prometheus" title="Daniele Pauli." accent="Athlete and coach." />
           <div className="mt-10 grid lg:grid-cols-2 gap-10 lg:gap-14">
             <Reveal delay={0.04}>
               <h3 className="text-lg font-semibold">On the platform</h3>
@@ -162,6 +118,8 @@ export default function AboutPage() {
               </p>
             </Reveal>
             <Reveal delay={0.08}>
+              <img src="/images/team/daniele-pauli.png" alt="Daniele Pauli" width="670" height="566"
+                className="w-full max-w-xs rounded-2xl mb-6" loading="lazy" />
               <h3 className="text-lg font-semibold">On the coaching side</h3>
               <ul className="mt-4 space-y-3 text-ink/80 leading-relaxed">
                 {COACHING.map((c) => (
@@ -179,8 +137,8 @@ export default function AboutPage() {
           <SectionHeader align="left" eyebrow="The company" title="Peakforce GmbH." accent="Zollikon, Switzerland." />
           <Reveal delay={0.06} className="mt-7 max-w-3xl text-lg text-muted leading-relaxed">
             <p>
-              Prometheus is sold and supported in Switzerland by Peakforce GmbH, Niederfelbenweg 4,
-              8702 Zollikon, under licence from its developer Daniele Pauli. The database runs in Zürich. Company details are in the{' '}
+              Peakforce GmbH provides sales and support for Prometheus in Switzerland from Niederfelbenweg 4,
+              8702 Zollikon. The database runs in Zürich. Company details are in the{' '}
               <Link to="/impressum/" className="text-accent-dark underline underline-offset-4">imprint</Link>.
             </p>
           </Reveal>

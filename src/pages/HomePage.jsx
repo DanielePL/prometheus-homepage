@@ -1,3 +1,4 @@
+import PrometheusTeam from '../components/home/PrometheusTeam'
 import { plans } from '../lib/gymPlans'
 import { Head } from 'vite-react-ssg'
 import {
@@ -52,6 +53,7 @@ const NAV = [
   { label: 'What it does', href: '/#included' },
   { label: 'Pricing', href: '/#pricing' },
   { label: 'Support', href: '/#support' },
+  { label: 'Team', href: '#team' },
   { label: 'Deutsch', href: '/de/' },
 ]
 
@@ -411,6 +413,8 @@ export default function HomePage() {
             </Reveal>
           </div>
         </Section>
+
+        <PrometheusTeam />
 
         {/* Dark zone two: the reception at dusk runs edge to edge into
             graphite; "How it starts" stands in it and hands straight over to

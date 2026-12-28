@@ -1,3 +1,4 @@
+import PrometheusTeam from '../../components/home/PrometheusTeam'
 import { useState } from 'react'
 import { Head } from 'vite-react-ssg'
 import { ArrowRight, CirclePlay } from 'lucide-react'
@@ -14,6 +15,7 @@ const links = [
   { label: 'Product', href: '#included' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'Support', href: '#support' },
+  { label: 'Team', href: '#team' },
   { label: 'Switching', href: '#switch' },
 ]
 const schema = {
@@ -135,6 +137,7 @@ Please send us a cost comparison and a short video.`
           <small>Enterprise · Demo data · View full screen ↗</small>
         </a>
       </section>
+      <PrometheusTeam />
       <section id="switch" className="mb-end">
         <div id="migration">
           <span className="mb-label">Moving from Mindbody</span>

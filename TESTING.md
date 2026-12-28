@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-28 · Prometheus-Team
+- ✅ 2026-12-28, Codex (Chrome, lokaler Produktionsbuild bei 360, 768, 1024 und 1440 px). Sechs Profile und Zeitachse auf /, /mindbody-alternative/ und /about/ geprüft. Team-Sprungziel auf beiden Produktseiten, mobile Navigation, Überschriften und sechs Personeneinträge auf /about/ geprüft.
+
 ### 2026-12-28 · Mindbody im hellen Design
 - ✅ 2026-12-28, Codex (Chrome, lokaler Produktionsbuild bei 360, 768, 1024 und 1280 px). Tour, Preislink, Tarifgrenzen 250/251 und 1000/1001, gleiche und höhere Kosten, CHF, lokale Preisanfrage, Canonical und unveränderte Startseite geprüft.
 
