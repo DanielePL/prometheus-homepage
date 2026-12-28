@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### [2026-12-28] Kundenprüfung vor WhatsApp und SOS IT
+- [x] ✅ 28.12.2026 Codex, lokales Chromium, 375 und 1440 px, simulierte API. Falsche Adresse bleibt gesperrt. Freigabe mit Empfangsadresse, Sprachwechsel, Änderung sperrt erneut, Testversand ohne externe Mail. Produktive Datenbank mit zwei aktiven Mitarbeitenden und einer unbekannten Adresse gleicher Domain geprüft.
+- [ ] Übergabe aus einer angemeldeten Enterprise-Sitzung am Empfang prüfen.
+
 ### [2026-12-27] KI-Hilfe vor SOS IT
 - [x] ✅ 27.12.2026 Codex, lokales Chromium, 375 und 1440 px. KI-Ausfall simuliert, WhatsApp und SOS verfügbar. Übernahme der Frage ohne Versand, anschliessend separater Formularversand mit Testantwort und Wiederholung ohne neue Fall-ID. Live-KI zur Zutrittskontrolle auf Deutsch geprüft.
 - [ ] Bei nächstem regulärem Supportfall internen Diagnoseabschnitt der E-Mail prüfen.

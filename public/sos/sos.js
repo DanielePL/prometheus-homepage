@@ -19,14 +19,17 @@ async function api(data) {
   if (!r.ok) throw Error(String(r.status))
   return r.json()
 }
+const gate = el('gate')
+let contact = null
 function render() {
   document.documentElement.lang = de ? 'de' : 'en'
   el('lang').textContent = de ? 'EN' : 'DE'
   el('lang').hidden = !!staff
-  el('direct').hidden = !!staff
+  gate.hidden = !!ticket || !!staff
+  el('direct').hidden = gate.hidden || !contact
   el('team').hidden = !staff
   el('status').hidden = !ticket || !!staff
-  form.hidden = !!ticket || !!staff
+  form.hidden = gate.hidden || !contact
   el('title').textContent = staff
     ? 'SOS IT · Interne Bearbeitung'
     : ticket
@@ -40,8 +43,15 @@ function render() {
           'Bei einer Betriebsstörung erreichst du unser Team direkt, auch ohne Login.',
           'For urgent disruptions, alert our team directly. No login required.',
         )
-  el('assist').hidden = el('skip').hidden = form.hidden
+  el('assist').hidden = el('skip').hidden = gate.hidden
   el('skip').textContent = t('Dringend? Direkt zu SOS IT ↓', 'Urgent? Go straight to SOS IT ↓')
+  el('gateTitle').textContent = t('SOS IT und WhatsApp', 'SOS IT and WhatsApp')
+  el('gateNote').textContent = t(
+    'Gib den Studionamen und eine dir bekannte Firmenadresse ein, die bei Prometheus hinterlegt ist. Auch die Adresse des Empfangs ist möglich. Wir antworten an diese Adresse.',
+    'Enter your gym name and a business email registered with Prometheus. A reception address works too. We will reply to that address.',
+  )
+  el('verify').textContent = contact ? t('Angaben ändern', 'Change details') : t('Weiter', 'Continue')
+  el('fallback').textContent = t('Zugang klappt nicht? Kontakt aufnehmen', 'Having trouble? Contact us')
   el('urgent').textContent = t('SOS IT · Störung melden', 'SOS IT · Report an incident')
   el('questionLabel').textContent = t('Prometheus KI · Deine Frage', 'Prometheus AI · Your question')
   el('question').placeholder = t('Wo sehe ich abgelehnte Zutritte?', 'Where can I see denied entries?')
@@ -56,8 +66,8 @@ function render() {
     'Prefer a voice message? This number is for WhatsApp only.',
   )
   el('privacy').textContent = t('Datenschutz', 'Privacy')
-  el('l1').textContent = t('Studio oder Firma', 'Gym or company')
-  el('l2').textContent = t('E-Mail für unsere Antwort', 'Email for our reply')
+  el('l1').textContent = t('Dein Studio', 'Your gym')
+  el('l2').textContent = t('Geschäftliche E-Mail-Adresse', 'Business email address')
   el('l3').textContent = t('Was ist betroffen?', 'What is affected?')
   const labels = de
     ? [
@@ -115,12 +125,12 @@ async function refresh() {
     el('timeline').replaceChildren(...list)
     el('error').textContent = list.length
       ? ''
-      : t('Versand nicht bestätigt. Bitte WhatsApp nutzen.', 'Alert unconfirmed. Please use WhatsApp.')
+      : t('Versand nicht bestätigt. Bitte öffne SOS IT erneut.', 'Alert unconfirmed. Please reopen SOS IT.')
     if (s.closed_at) return
   } catch {
     el('error').textContent = t(
-      'Status nicht abrufbar. Bitte nutze WhatsApp.',
-      'Status unavailable. Please use WhatsApp.',
+      'Status nicht abrufbar. Bitte öffne SOS IT erneut.',
+      'Status unavailable. Please reopen SOS IT.',
     )
   }
   clearTimeout(timer)
@@ -164,15 +174,65 @@ el('use').onclick = () => {
   const next = [details.value.trim(), asked].filter(Boolean).join('\n')
   if (next.length <= details.maxLength && !details.value.includes(asked)) details.value = next
   el('use').hidden = true
-  form.scrollIntoView()
-  form.elements.studio.focus({ preventScroll: true })
+  ;(contact ? form : gate).scrollIntoView()
+  ;(contact ? form.elements.issue : gate.elements.studio).focus({ preventScroll: true })
+}
+function lock() {
+  contact = null
+  gate.elements.studio.readOnly = gate.elements.email.readOnly = false
+  el('whatsapp').removeAttribute('href')
+  el('error').textContent = ''
+  render()
+}
+gate.onsubmit = async (e) => {
+  e.preventDefault()
+  if (contact) {
+    lock()
+    gate.elements.studio.focus()
+    return
+  }
+  if (el('verify').disabled) return
+  el('verify').disabled = true
+  el('denied').textContent = ''
+  const data = { studio: gate.elements.studio.value.trim(), email: gate.elements.email.value.trim() }
+  gate.elements.studio.readOnly = gate.elements.email.readOnly = true
+  try {
+    const result = await api({ ...data, op: 'verify', id: crypto.randomUUID() })
+    if (!/^\d{8,15}$/.test(result.phone)) throw Error()
+    contact = data
+    el('whatsapp').href = 'https://wa.me/' + result.phone
+    render()
+    el('direct').scrollIntoView()
+  } catch {
+    lock()
+    el('denied').textContent = t(
+      'Zugang nicht bestätigt. Bitte prüfe beide Angaben oder kontaktiere uns.',
+      'Access not confirmed. Check both details or contact us.',
+    )
+  } finally {
+    el('verify').disabled = false
+  }
+}
+if (location.hash === '#enterprise' && window.opener) {
+  const origin = 'https://enterprise.prometheus.coach'
+  const receive = (e) => {
+    if (e.origin !== origin || e.source !== window.opener || e.data?.type !== 'sos-contact') return
+    window.removeEventListener('message', receive)
+    if (gate.elements.studio.value || gate.elements.email.value) return
+    gate.elements.studio.value = e.data.studio || ''
+    gate.elements.email.value = e.data.email || ''
+    if (gate.checkValidity()) gate.requestSubmit()
+  }
+  window.addEventListener('message', receive)
+  window.opener.postMessage('sos-ready', origin)
 }
 form.onsubmit = async (e) => {
   e.preventDefault()
+  if (!contact || el('send').disabled) return
   el('error').textContent = ''
-  el('send').disabled = true
+  el('send').disabled = el('verify').disabled = true
   try {
-    const fields = Object.fromEntries(new FormData(form))
+    const fields = { ...contact, ...Object.fromEntries(new FormData(form)) }
     const body = JSON.stringify(fields)
     if (body !== lastBody) {
       requestId = crypto.randomUUID()
@@ -183,14 +243,16 @@ form.onsubmit = async (e) => {
     ticket = requestId
     history.replaceState(null, '', '#case=' + ticket)
     form.reset()
-    render()
+    gate.reset()
+    lock()
+    el('status').scrollIntoView()
   } catch {
     el('error').textContent = t(
       'Alarm nicht bestätigt. Bitte sende uns jetzt eine WhatsApp-Nachricht.',
       'Alert not confirmed. Please message us on WhatsApp now.',
     )
   } finally {
-    el('send').disabled = false
+    el('send').disabled = el('verify').disabled = false
   }
 }
 for (const op of ['claim', 'close'])
