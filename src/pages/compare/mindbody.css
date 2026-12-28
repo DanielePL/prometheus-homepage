@@ -1,0 +1,73 @@
+.mb-page {background:white;color:#141310;font-family:Geist,system-ui,sans-serif;--orange:#f64b09}
+.mb-page nav {background:white}
+.mb-page main {padding-top:72px}
+.mb-page main :is(section,[id]) {scroll-margin-top:78px}
+.mb-hero {background:#f9eee2 url('/images/gym/mb-floor.webp') center/cover}
+.mb-page .et {background:none;color:inherit;padding:5vw 4%;grid-template-columns:48% 48%;font-family:inherit}
+.mb-page .et-copy {padding-right:3%;max-width:none}
+.mb-page .et h1,.mb-page main h2 {font:750 clamp(42px,6vw,96px)/.99 Geist,system-ui,sans-serif;letter-spacing:-.069em;margin:24px 0}
+.mb-page .et h1 em,.mb-page main h2 em {color:var(--orange);font-style:normal}
+.mb-page .et-copy p {max-width:85%;color:#211d19;font-size:clamp(17px,1.5vw,24px);line-height:1.38}
+.mb-page .et-eyebrow,.mb-label {display:flex;align-items:center;gap:12px;color:#221c18;font-size:13px;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
+.mb-page .et-eyebrow:before,.mb-label:before {content:'';width:38px;height:4px;background:var(--orange)}
+.mb-page .et-actions {gap:24px}
+.mb-page .et-actions a {display:inline-flex;align-items:center;gap:8px}
+.mb-page .et-actions a:first-child,.mb-end a {display:inline-flex;align-items:center;gap:12px;background:#ff6925;color:#18110c;font-weight:700;border-radius:20px;padding:15px 22px}
+.mb-page .et-stage {background:#fffc;border-radius:24px;backdrop-filter:blur(16px);padding:10px;box-shadow:0 22px 65px #40230836}
+.mb-page .et-board {background:#faf9f7;box-shadow:none;min-height:385px}
+.mb-page .et-tabs button,.mb-page .et-comment button {color:#302720}
+.mb-page .et-tabs :is([aria-pressed=true],button:hover),.mb-page .et-comment button {background:#ffdfca}
+.mb-page .et-comment {margin:8px 10px 0;min-height:78px}
+.mb-page .et-comment b {color:#953608}
+.mb-page .et-comment p,.mb-page .et-stage>small {color:#3f352d}
+.mb-page .et-stage>small {margin:3px 10px}
+.mb-pair {max-width:1500px;margin:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:clamp(36px,5vw,84px) 4%;gap:6%}
+.mb-page main h2 {font-size:clamp(40px,5.3vw,82px);margin:18px 0 24px}
+.mb-pair p,.mb-end p {font-size:clamp(17px,1.45vw,22px);line-height:1.48;max-width:52ch;margin:15px 0}
+.mb-pair img {width:100%;height:auto;border-radius:24px}
+.mb-page #included {border-top:1px solid #eee6de}
+.mb-page #included img {box-shadow:0 8px 40px #63492920;border:1px solid #ede5db}
+.mb-page #included small {display:block;margin-top:12px}
+.mb-range {display:block;margin-top:19px;font-size:clamp(15px,1.4vw,20px);font-weight:550}
+.mb-range span {display:flex;justify-content:space-between;gap:8px}
+.mb-range input {width:100%;height:28px;accent-color:#ea510d;cursor:pointer}
+.mb-page select {font:inherit;border:1px solid #c8bfb6;border-radius:12px;padding:8px 12px;max-width:100%}
+.mb-result {padding:clamp(24px,4vw,60px);background:#fff3ea;border:1px solid #ffe0cc;border-radius:32px;font-size:clamp(17px,2vw,30px)}
+.mb-result strong {font-size:clamp(50px,7vw,106px);letter-spacing:-.07em;font-weight:750}
+.mb-result hr {margin:18px 0;border-color:#d6bbaa}
+.mb-result h3 {font-size:clamp(25px,3vw,44px);font-weight:700;color:#bb4000;letter-spacing:-.05em;line-height:1.1;margin-top:14px}
+.mb-result p {font-size:16px}
+.mb-link {display:inline-block;font-size:16px;font-weight:650;margin-top:8px;border-bottom:2px solid var(--orange)}
+.mb-end {padding:6% 5%;background:#faf6ef;text-align:center}
+.mb-end :is(.mb-label,p) {justify-content:center;margin-inline:auto}
+.mb-end a {margin:16px auto}
+.mb-end small {display:block;font-size:15px}
+.mb-page main a:hover {text-decoration:underline}
+@media(max-width:1023px){
+ .mb-page main {padding-top:64px}
+ .mb-page .et {grid-template-columns:1fr;gap:28px;padding-block:48px}
+ .mb-hero {background-position:63% center}
+ .mb-page .et-copy {background:#fffbf2ef;padding:26px;border-radius:22px;max-width:680px}
+ .mb-page .et-copy p {max-width:100%}
+ .mb-page .et h1 {font-size:clamp(34px,8vw,68px)}
+}
+@media(max-width:760px){
+ .mb-pair {grid-template-columns:1fr;gap:26px;padding-inline:5%}
+ .mb-page .et {padding:0 0 24px;gap:0}
+ .mb-hero {background-position:75% bottom;background-size:auto 65%;background-repeat:no-repeat}
+ .mb-page .et-copy {padding:36px 5% 110px;background:linear-gradient(#fff9f0 74%,transparent);border-radius:0;max-width:none}
+ .mb-page .et h1 {font-size:11.5vw;margin:16px 0}
+ .mb-page .et-stage {width:94%;padding:5px;background:#ffffffed}
+ .mb-page .et-actions {gap:14px}
+ .mb-page .et-comment {min-height:102px}
+ .mb-page .et-actions a:first-child {padding:12px 14px}
+ .mb-page .et-tabs button {font-size:11px}
+ .mb-page .et-eyebrow,.mb-label {font-size:11px}
+ .mb-result strong {font-size:13vw}
+ .mb-end {padding-block:52px}
+}
+
+.mb-page details {margin:16px auto 0;max-width:60ch}
+.mb-page summary {font-weight:650;cursor:pointer}
+.mb-page summary::marker {color:#1854a2}
+.mb-page details p {font-size:16px;line-height:1.55}
