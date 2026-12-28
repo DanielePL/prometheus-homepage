@@ -65,7 +65,7 @@ export function HomeNav({
      /studios, and a full navigation does both without a scroll-restoration
      dance. */
   const item = (l, cls) =>
-    l.href.startsWith('/#') || l.href === '/de/' ? (
+    l.href.startsWith('#') || l.href.startsWith('/#') || l.href === '/de/' ? (
       <a key={l.href} href={l.href} className={cls} onClick={() => setOpen(false)}>{l.label}</a>
     ) : (
       <Link key={l.href} to={l.href} className={cls} onClick={() => setOpen(false)}>{l.label}</Link>
@@ -162,9 +162,9 @@ const SHORT_FOOTER = {
   },
 }
 
-export function HomeFooter({ de = false, lang }) {
+export function HomeFooter({ de = false, lang, enterprise = false }) {
   const short = SHORT_FOOTER[lang]
-  const note = short ? short.note : de ? 'Software aus der Schweiz, für die Schweiz.' : 'Software from Switzerland, for Switzerland.'
+  const note = enterprise ? 'Prometheus Enterprise · Made in Switzerland' : short ? short.note : de ? 'Software aus der Schweiz, für die Schweiz.' : 'Software from Switzerland, for Switzerland.'
   return (
     <footer className="section-night border-t border-white/10 px-5 sm:px-8 py-14">
       <div className="max-w-7xl mx-auto">
@@ -175,7 +175,7 @@ export function HomeFooter({ de = false, lang }) {
           <div className="sm:col-span-2 md:col-span-1">
             <Logo dark className="mb-4" />
             <p className="text-sm text-white/55 max-w-xs leading-relaxed">
-              {short ? short.about : de
+              {enterprise ? 'Manage memberships, classes, check-ins and billing with Prometheus Enterprise.' : short ? short.about : de
                 ? 'Software für Fitnessstudios: Mitglieder, Verträge, Zahlungen, Kurse und Buchhaltung in einem System.'
                 : 'Software for gyms, studios and coaches: members, classes, payments, programming and the books in one system.'}
             </p>
@@ -222,11 +222,24 @@ export function HomeFooter({ de = false, lang }) {
           </>) : (<>
           <FooterColumn title="For gyms" links={[
             { to: '/', label: 'Gym software' },
-            { to: '/studios/', label: 'Studio software' },
-            { to: '/pricing/', label: 'Pricing' },
+            ...(enterprise ? [{ href: '#pricing', label: 'Pricing' }] : [
+              { to: '/studios/', label: 'Studio software' },
+              { to: '/pricing/', label: 'Pricing' },
+            ]),
             { href: GYM_APP, label: 'Gym log in' },
           ]} />
 
+          {enterprise ? <>
+            <FooterColumn title="Enterprise" links={[
+              { href: '#included', label: 'Features' },
+              { href: '#support', label: 'Support' },
+              { href: '/sos/', label: 'SOS IT' },
+            ]} />
+            <FooterColumn title="Switching" links={[
+              { href: '#switch', label: 'Compare costs' },
+              { href: '#migration', label: 'Moving your data' },
+            ]} />
+          </> : <>
           <FooterColumn title="For coaches" links={[
             { to: '/online-coaching-software/', label: 'Online coaching software' },
             { to: '/coach/', label: 'Coach software' },
@@ -244,6 +257,7 @@ export function HomeFooter({ de = false, lang }) {
             { to: '/truecoach-alternative/', label: 'From TrueCoach' },
           ]} />
 
+          </>}
           <FooterColumn title="Company" links={[
             { to: '/about/', label: 'About' },
             { to: '/contact/', label: 'Contact' },

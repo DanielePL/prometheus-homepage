@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-28 · Mindbody und Enterprise
+- ✅ 2026-12-28, Codex (Chrome, lokaler Produktionsbuild bei 360 und 1280 px). Enterprise-Tour, 300 aktive Mitglieder, EUR und CHF, Vergleichsmail, Preisanker und Canonical geprüft. Keine Studio-Light- oder Coach-Angebote auf der Vergleichsseite. Startseite zeigt Studio Light weiterhin.
+
 ### [2026-12-28] Prometheus-Team
 - [ ] Anruf und WhatsApp nach Studioprüfung auf dem Handy prüfen.
 

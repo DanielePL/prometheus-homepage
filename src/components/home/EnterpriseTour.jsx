@@ -48,7 +48,7 @@ function Board({role,t,done,check}){
  <div className="et-box"><b>{t[4]}</b>{line('09:00','Mia Keller','60 min')}{line('10:00','Mobility','45 min')}{line('11:00',t[6],'30 min')}{line('12:00','Strength','50 min')}</div></>}
  </div></div>
 }
-export default function EnterpriseTour({signup,lang='en'}){
+export default function EnterpriseTour({signup,lang='en',children}){
  const de=lang==='de'
  const [role,setRole]=useState(0),[tick,setTick]=useState(0),[playing,setPlaying]=useState(false)
  const [visible,setVisible]=useState(false),ref=useRef(null)
@@ -72,10 +72,12 @@ export default function EnterpriseTour({signup,lang='en'}){
  const toggle=playing?'Pause':de?'Abspielen':'Play'
  return <section className="et" id="tour" lang={lang}>
  <div className="et-copy"><div className="et-eyebrow">Prometheus Enterprise</div>
+ {children ?? <>
  <h1>{de?'Dein Studio.':'Your gym.'}<br/>{de?'Vier Perspektiven.':'Four perspectives.'}<br/><em>{de?'Ein System.':'One system.'}</em></h1>
  <p>{de?'Verbinde Empfang, Training und Studioleitung. Vergleiche mehrere Standorte direkt im HQ.':'Manage check-ins, memberships, coaching and payments together. Get personal support from the Prometheus team by phone or WhatsApp.'}</p>
  <div className="et-actions"><a href={signup}>{de?'Demo anfragen':'Request a demo'} <ArrowRight size={17}/></a><a href="#switch">{de?'Ab CHF 149 / Monat':'Compare your software ↘'}</a></div>
- <div className="et-options"><a href="#pricing">Gym pricing</a><a href="/studios/">PT studios &amp; boxes</a><a href="/coach/">Coaches</a></div></div>
+ <div className="et-options"><a href="#pricing">Gym pricing</a><a href="/studios/">PT studios &amp; boxes</a><a href="/coach/">Coaches</a></div>
+ </>}</div>
  <div ref={ref} className={'et-stage'+(playing&&visible?'':' et-paused')}>
  <div className="et-tabs">{roles.map((r,i)=><button key={r} aria-pressed={role===i} onClick={()=>go(i)}>{r}{role===i&&<i style={{width:tick/75*100+'%'}}/>}</button>)}
  <button aria-label={toggle} title={toggle} onClick={()=>setPlaying(!playing)}>{playing?<Pause/>:<Play/>}</button></div>

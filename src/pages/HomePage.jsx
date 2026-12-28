@@ -45,7 +45,7 @@ import { SOCIAL, SIGNUP, SIGNUP_STUDIO, SIGNUP_GYM, GYM_APP } from '../lib/links
 
 /* The homepage nav points at the gym product; every other page keeps the
    default links in HomeChrome. */
-const comparison = 'mailto:management@prometheus.coach?subject=Personal%20software%20comparison&body=Hi%20Prometheus%20team%2C%0A%0AOur%20current%20software%3A%20%0AType%20of%20gym%20and%20country%3A%20%0ALocations%20and%20active%20members%3A%20%0A%0AWhat%20we%20would%20like%20to%20improve%3A%0A1.%20%0A2.%20%0A3.%20%0A%0APlease%20send%20me%20a%20short%20comparison%20video.%0A'
+const defaultComparison = 'mailto:management@prometheus.coach?subject=Personal%20software%20comparison&body=Hi%20Prometheus%20team%2C%0A%0AOur%20current%20software%3A%20%0AType%20of%20gym%20and%20country%3A%20%0ALocations%20and%20active%20members%3A%20%0A%0AWhat%20we%20would%20like%20to%20improve%3A%0A1.%20%0A2.%20%0A3.%20%0A%0APlease%20send%20me%20a%20short%20comparison%20video.%0A'
 
 const NAV = [
   { label: 'What it does', href: '/#included' },
@@ -164,40 +164,48 @@ const LD = {
   ],
 }
 
-export default function HomePage() {
+export default function HomePage({ campaign } = {}) {
+  const comparison = campaign?.comparison ?? defaultComparison
+  const url = campaign?.url ?? 'https://prometheus.coach/'
+  const schema = campaign ? {
+    ...LD,
+    '@graph': LD['@graph'].map(item => item['@type'] === 'SoftwareApplication'
+      ? { ...item, name: 'Prometheus Enterprise', url, description: campaign.description }
+      : item),
+  } : LD
   return (
     <>
       <Head>
         <html lang="en" />
-        <title>Gym management software with personal support | Prometheus</title>
+        <title>{campaign?.title ?? 'Gym management software with personal support | Prometheus'}</title>
         <meta
           name="description"
-          content="Gym management software with personal support from the Prometheus team. Explore Enterprise, Studio Light and Coach or request a personal comparison video."
+          content={campaign?.description ?? 'Gym management software with personal support from the Prometheus team. Explore Enterprise, Studio Light and Coach or request a personal comparison video.'}
         />
-        <link rel="canonical" href="https://prometheus.coach/" />
-        <link rel="alternate" hrefLang="de-CH" href="https://prometheus.coach/de/" />
-        <link rel="alternate" hrefLang="en" href="https://prometheus.coach/" />
+        <link rel="canonical" href={url} />
+        {!campaign && <link rel="alternate" hrefLang="de-CH" href="https://prometheus.coach/de/" />}
+        <link rel="alternate" hrefLang="en" href={url} />
         <meta property="og:site_name" content="Prometheus" />
         <meta property="og:locale" content="en_GB" />
-        <meta property="og:title" content="Prometheus | Gym software with personal support" />
+        <meta property="og:title" content={campaign?.title ?? 'Prometheus | Gym software with personal support'} />
         <meta
           property="og:description"
-          content="One system for the whole gym: check-in, reception desk, classes, memberships, point of sale, shifts and books. Every feature in every plan, set up with you personally."
+          content={campaign?.description ?? 'One system for the whole gym: check-in, reception desk, classes, memberships, point of sale, shifts and books. Every feature in every plan, set up with you personally.'}
         />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://prometheus.coach/" />
+        <meta property="og:url" content={url} />
         <meta property="og:image" content="https://prometheus.coach/images/og/home.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
-        <script type="application/ld+json">{JSON.stringify(LD)}</script>
+        <script type="application/ld+json">{JSON.stringify(schema)}</script>
       </Head>
 
       <div className="min-h-screen bg-paper text-ink font-body">
-        <HomeNav overDark links={NAV} login={GYM_APP} signup={SIGNUP_GYM} signupLabel="Request a demo" />
+        <HomeNav overDark links={campaign?.links ?? NAV} login={GYM_APP} signup={campaign?.comparison ?? SIGNUP_GYM} signupLabel={campaign ? 'Compare costs' : 'Request a demo'} />
 
         <div className="zone-dark relative isolate">
-          <EnterpriseTour signup={SIGNUP_GYM} />
+          <EnterpriseTour signup={SIGNUP_GYM}>{campaign?.intro(plans.find(p => p.name === 'Studio').price)}</EnterpriseTour>
 
           <div className="relative isolate">
             <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none fade-y" aria-hidden="true">
@@ -217,10 +225,17 @@ export default function HomePage() {
               </div>
             </section>
             <section id="switch" className="pf-switch">
+              {campaign ? <>
+                <span>Mindbody cost comparison</span>
+                <h2>Paying $900 a month?</h2>
+                <p>That’s $10,800 a year. How much goes to software and how much goes to processing payments? We’ll compare both using your country, member count and payment volume. We’ll show any one-time migration costs separately.</p>
+                <p>Tell us what slows your team down. We’ll send a short video showing what works today and where there are gaps. No meeting required.</p>
+              </> : <>
               <span>Considering a switch?</span>
               <h2>What would you change about your current software?</h2>
               <p>Tell us three things that slow you down. We’ll send a short video showing how Prometheus handles them, what’s missing and what switching would cost. No meeting required.</p>
-              <a href={comparison}>Request my comparison by email ↗</a>
+              </>}
+              <a href={comparison}>{campaign ? 'Request a Mindbody comparison ↗' : 'Request my comparison by email ↗'}</a>
               <small>management@prometheus.coach</small>
             </section>
 
@@ -290,10 +305,10 @@ export default function HomePage() {
             subline="For gyms with a reception team or multiple locations. Prices below apply in Germany and Austria. In Switzerland the same figures apply in CHF."
           />
 
-          <p className="mt-5 text-center text-base">
+          {!campaign && <p className="mt-5 text-center text-base">
             One PT studio or CrossFit box? <Link className="underline" to="/studios/">Studio Light · $99/month</Link>
             {' · '}<Link className="underline" to="/coach/">Independent coach · from $19/month</Link>
-          </p>
+          </p>}
           <div className="mt-12 grid lg:grid-cols-3 gap-4">
             {plans.map((p, i) => (
               <Reveal
@@ -303,12 +318,12 @@ export default function HomePage() {
                 className={`rounded-3xl p-7 flex flex-col ${p.popular ? 'card-night' : 'card'}`}
               >
                 <div className="flex items-center justify-between">
-                  <p className="font-semibold">{p.name}</p>
+                  <p className="font-semibold">{campaign && p.popular ? 'Enterprise Studio' : p.name}</p>
                   {/* plans.ts marks Studio as the popular tier; with one gym
                       live, "most common" would be a claim we cannot back. */}
                   {p.popular && (
                     <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-accent-light">
-                      Established studios
+                      {campaign ? 'Fits 300 members' : 'Established studios'}
                     </span>
                   )}
                 </div>
@@ -372,7 +387,7 @@ export default function HomePage() {
         {/* Coaches have their own product. Studio Light is the room a coach
             runs on the side, bought inside the coach account; a gym with its
             own desk and staff is the product above. */}
-        <Section>
+        {!campaign && <Section>
           <SectionHeader
             align="left"
             eyebrow="Not a gym?"
@@ -417,7 +432,7 @@ export default function HomePage() {
               </div>
             </Reveal>
           </div>
-        </Section>
+        </Section>}
 
         {/* Dark zone two: the reception at dusk runs edge to edge into
             graphite; "How it starts" stands in it and hands straight over to
@@ -434,7 +449,7 @@ export default function HomePage() {
             <img src="/images/gym/front-desk.webp" alt="" loading="lazy" className="w-full h-full object-cover object-[center_45%] opacity-[0.12]" />
           </div>
         {/* ── How it starts ────────────────────────────────────────────── */}
-          <Section width="narrow">
+          <Section id={campaign ? "migration" : undefined} width="narrow">
             <SectionHeader
               align="left"
               eyebrow="How it starts"
@@ -465,7 +480,7 @@ export default function HomePage() {
           href={comparison}
           cta="Request a comparison"
         />
-        <HomeFooter />
+        <HomeFooter enterprise={!!campaign} />
       </div>
     </>
   )
