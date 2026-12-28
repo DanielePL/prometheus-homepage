@@ -207,6 +207,7 @@ function lock() {
   el('answer').textContent = ''
   el('use').hidden = true
   gate.elements.studio.readOnly = gate.elements.email.readOnly = false
+  el('call').hidden = true
   el('call').removeAttribute('href')
   el('numberToCall').textContent = ''
   el('whatsapp').removeAttribute('href')
@@ -233,9 +234,13 @@ gate.onsubmit = async (e) => {
     const result = await api({ ...data, op: 'verify', id: crypto.randomUUID() })
     if (!/^\d{8,15}$/.test(result.phone)) throw Error()
     contact = data
-    el('call').href = 'tel:+' + result.phone
-    el('numberToCall').textContent =
-      '+' + result.phone.replace(/^(41)(\d{2})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5')
+    const voice = result.voice
+    if (typeof voice === 'string' && /^\d{8,15}$/.test(voice) && voice !== result.phone) {
+      el('call').href = 'tel:+' + voice
+      el('numberToCall').textContent =
+        '+' + voice.replace(/^(41)(\d{2})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5')
+      el('call').hidden = false
+    }
     el('whatsapp').href = 'https://wa.me/' + result.phone
     render()
     el('incident').focus({ preventScroll: true })
