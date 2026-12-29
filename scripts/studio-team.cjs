@@ -130,7 +130,7 @@ w.fetch=async (url,options)=>{
  for(const option of Array.from(id('mailChoice').options)){
   id('mailChoice').value=option.value;id('mailChoice').onchange()
   assert.match(id('mailBody').value,/^Guten Tag\n/)
-  assert.doesNotMatch(id('mailSubject').value+id('mailBody').value,/\b(du|dir|dich|dein\w*|ihr|euch|eure?\w*)\b|\{Gym\}/)
+  assert.doesNotMatch(id('mailSubject').value+id('mailBody').value,/\b(du|dir|dich|dein\w*|ihr|euch|eure?\w*)\b|\{\w+\}/)
  }
  id('mailFirst').value='QA Muster';id('mailFirst').oninput()
  assert.match(id('mailBody').value,/^Guten Tag QA Muster\n/)
@@ -178,6 +178,49 @@ w.fetch=async (url,options)=>{
  id('nextWeek').click()
  assert.match(id('notes').elements.datum.value,/^\d{4}-\d{2}-\d{2}$/)
  id('talk').close()
+ // Demo needs a time and gives a calendar file in UTC.
+ const fire=(node,name)=>node.dispatchEvent(new w.Event(name,{bubbles:true}))
+ const set=(name,value)=>{const field=id('notes').elements[name];field.value=value;fire(field,'input');fire(field,'change')}
+ w.document.querySelector('.talkButton').click()
+ id('done').click()
+ id('phase').value='booked';fire(id('phase'),'change')
+ assert.equal(id('nextStep').value,'Demo durchführen')
+ set('datum','2030-07-05')
+ await submit()
+ assert.match(id('noteError').textContent,/Uhrzeit/)
+ assert(id('demoInvite').hidden)
+ set('zeit','14:30')
+ assert.equal(id('demoInvite').hidden,false)
+ w.TextEncoder=TextEncoder
+ let blob
+ w.Blob=class{constructor(parts){blob=parts.join('')}}
+ w.URL.createObjectURL=()=>'#';w.URL.revokeObjectURL=()=>{}
+ id('demoInvite').click()
+ assert.match(blob,/DTSTART:20300705T123000Z\r\nDTEND:20300705T124500Z/)
+ set('datum','2030-01-07');id('demoInvite').click()
+ assert.match(blob,/DTSTART:20300107T133000Z/)
+ await submit()
+ assert.equal(saved.at(-1).p_phase,'booked');assert.equal(saved.at(-1).p_daten.zeit,'14:30')
+ assert.match(id('list').textContent,/07\.01\.2030, 14:30 Uhr/)
+ w.document.querySelector('.compose').click()
+ assert.match(id('mailBody').value,/Demo am Montag, 7\. Januar 2030 um 14:30 Uhr\./)
+ id('mailBack').click()
+ // A trial needs an end, plans the closing talk before it and stays visible.
+ w.document.querySelector('.talkButton').click()
+ id('done').click()
+ id('phase').value='trial';fire(id('phase'),'change')
+ assert.equal(id('trialEnd').hidden,false)
+ set('testende','2030-02-10')
+ assert.equal(id('notes').elements.datum.value,'2030-02-01')
+ assert.equal(id('nextStep').value,'Entscheid vor Ablauf abholen')
+ set('datum','2030-02-11');await submit()
+ assert.match(id('noteError').textContent,/nach dem Testende/)
+ set('datum','2030-02-01');await submit()
+ assert.equal(saved.at(-1).p_phase,'trial');assert.equal(saved.at(-1).p_daten.testende,'2030-02-10')
+ assert.match(id('list').textContent,/Testphase endet · 10\.02\.2030/)
+ w.document.querySelector('.compose').click()
+ assert.match(id('mailBody').value,/endet am Sonntag, 10\. Februar 2030\./)
+ id('mailBack').click()
  tab(1)
  await ready()
  await w.document.querySelector('[aria-pressed=false].studio').onclick()

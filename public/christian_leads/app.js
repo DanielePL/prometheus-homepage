@@ -170,6 +170,15 @@ notes.onsubmit=async e=>{
    return
   }
  }
+ const problem=el('phase').value==='booked'&&!notes.elements.zeit.value?['zeit','Bitte die Uhrzeit der Demo eintragen.']:
+  el('phase').value!=='trial'?null:
+  !notes.elements.testende.value?['testende','Bitte das Ende der Testphase wählen.']:
+  notes.elements.datum.value>notes.elements.testende.value?['testende','Der nächste Schritt liegt nach dem Testende. Bitte früher planen, das Testende verlängern oder die Phase ändern.']:null
+ if(problem){
+  el('noteError').textContent=problem[1]
+  notes.elements[problem[0]].focus()
+  return
+ }
  const d=values(), sales=extras()
  d.preis=d.preis.replace(/[’'\s]/g,'').replace(',','.')
  const msg=el('noteError')
@@ -271,13 +280,14 @@ function card(r){
  contact()
  item.refreshContact=contact
  item.append(name,location)
- const task=(date,label)=>{
-  const line=make('p',[date&&date<day()?'Überfällig':date===day()?'Heute':'',label,swiss(date)].filter(Boolean).join(' · '))
+ const task=(date,label,at='')=>{
+  const line=make('p',[date&&date<day()?'Überfällig':date===day()?'Heute':'',label,swiss(date)+at].filter(Boolean).join(' · '))
   line.className=date&&date<day()?'task late':'task'
   item.append(line)
  }
  if(active(r)){
-  if(d.datum||d.aktion)task(d.datum,d.aktion||'Termin')
+  if(d.datum||d.aktion)task(d.datum,d.aktion||'Termin',time(r))
+  if(trialEnd(r))task(trialEnd(r),'Testphase endet')
   if(r[9]?.deadline)task(r[9].deadline,'Kündigungsfrist')
  }
  const last=r[9]?.log?.slice().reverse().find(e=>e.note)?.note||d.problem
@@ -335,6 +345,7 @@ const lanes=[
  ['Interesse',['interest'],'#2675cd'],
  ['Demo',['booked','demo'],'#774ec2'],
  ['Offerte',['offer'],'#b4661a'],
+ ['Testphase',['trial'],'#8a4b9e'],
  ['Entscheid',['decision'],'#13766a'],
  ['Gewonnen',['won'],'#14764b'],
  ['Verloren',['lost'],'#b93534'],
@@ -390,8 +401,14 @@ function pipeline(found){
    if(active(r)){
     const when=due(r)
     const stamp=make('time',!when?'Ohne Termin':when===day()?'Heute':(when<day()?'Überfällig · ':'')+swiss(when))
+    stamp.textContent+=time(r)
     if(when&&when<=day())stamp.className=when===day()?'dueToday':'overdue'
     line.append(stamp)
+    if(trialEnd(r)){
+     const end=make('time','Test bis '+swiss(trialEnd(r)))
+     if(trialEnd(r)<=day())end.className='overdue'
+     line.append(end)
+    }
    }
    if(r[9]?.monthly!=null)line.append(make('b',money(r[9].monthly)))
    b.append(line)
@@ -532,7 +549,7 @@ function clubCard(r){
  status.className=c.bestandskontakt?'existingClub':'reviewClub'
  item.append(status)
  if(r[5]&&active(r)){
-  const next=make('p',[r[7]?.aktion||'Nächsten Schritt wählen',swiss(due(r))||'Ohne Termin'].join(' · '))
+  const next=make('p',[r[7]?.aktion||'Nächsten Schritt wählen',due(r)?swiss(due(r))+time(r):'Ohne Termin',trialEnd(r)&&'Testphase bis '+swiss(trialEnd(r))].filter(Boolean).join(' · '))
   if(filters.due[1](r,day()))next.className='clubDue'
   item.append(next)
  }
@@ -838,7 +855,7 @@ async function resumeSession(){
  return signIn(previous.token)
 }
 
-const phases={'':'Persönlich bekannt',contact:'Kontaktiert',interest:'Interesse bestätigt',booked:'Demo vereinbart',demo:'Demo durchgeführt',offer:'Offerte erstellt',decision:'Entscheid ausstehend',won:'Gewonnen',lost:'Verloren',later:'Später kontaktieren'}
+const phases={'':'Persönlich bekannt',contact:'Kontaktiert',interest:'Interesse bestätigt',booked:'Demo vereinbart',demo:'Demo durchgeführt',offer:'Offerte erstellt',trial:'Testphase läuft',decision:'Entscheid ausstehend',won:'Gewonnen',lost:'Verloren',later:'Später kontaktieren'}
 const zurich=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich'})
 const day=()=>zurich.format(new Date())
 const swiss=date=>date?.split('-').reverse().join('.')||''
@@ -847,7 +864,10 @@ const stage=r=>r[9]?.phase??(r[6].includes('kontakt')?'contact':'')
 const active=r=>!['won','lost'].includes(stage(r))
 const due=r=>r[7]?.datum||''
 const urgent=r=>Number(r[7]?.offen)>=8 && Number(r[7]?.druck)>=8
-const firstDate=r=>[due(r),r[9]?.deadline].filter(Boolean).sort()[0]||''
+// The end of a free trial counts like a due task, so it cannot pass unnoticed.
+const trialEnd=r=>stage(r)==='trial'?r[7]?.testende||'':''
+const time=r=>due(r)&&r[7]?.zeit?', '+r[7].zeit+' Uhr':''
+const firstDate=r=>[due(r),r[9]?.deadline,trialEnd(r)].filter(Boolean).sort()[0]||''
 let filter='all'
 const filters={
  all:['Alle',()=>true],
@@ -855,6 +875,7 @@ const filters={
  hot:['Hoher Druck & Interesse',r=>active(r)&&urgent(r)],
  missing:['Ohne Termin',r=>active(r)&&!due(r)],
  deadline:['Kündigung in 90 Tagen',(r,t)=>active(r)&&r[9]?.deadline&&r[9].deadline>=t&&Date.parse(r[9].deadline)-Date.parse(t)<=90*86400000],
+ trials:['Testphase läuft',r=>stage(r)==='trial'],
  offers:['Offene Offerten',r=>['offer','decision'].includes(stage(r))]
 }
 el('stageFilter').add(new Option('Alle Verkaufsphasen','*'))
@@ -908,7 +929,7 @@ function showLog(log){
  el('historyTitle').textContent='Verlauf · '+log.length
  el('log').replaceChildren(...log.slice().reverse().map(e=>{
   const d=e.data||{}
-  return make('p',[e.at?new Date(e.at).toLocaleString('de-CH',{timeZone:'Europe/Zurich'}):'Bisheriger Stand',phases[e.phase],e.note,d.problem,d.software,d.preis&&'Bisher CHF '+d.preis+' / '+d.periode,d.offen&&'Wechsel '+d.offen+'/10',d.druck&&'Druck '+d.druck+'/10',d.entscheid,d.frist,d.aktion,swiss(d.datum),e.deadline&&'Kündigung '+swiss(e.deadline),e.monthly!=null&&money(e.monthly)+' / Monat'].filter(Boolean).join('\n'))
+  return make('p',[e.at?new Date(e.at).toLocaleString('de-CH',{timeZone:'Europe/Zurich'}):'Bisheriger Stand',phases[e.phase],e.note,d.problem,d.software,d.preis&&'Bisher CHF '+d.preis+' / '+d.periode,d.offen&&'Wechsel '+d.offen+'/10',d.druck&&'Druck '+d.druck+'/10',d.entscheid,d.frist,d.aktion,swiss(d.datum)+(d.datum&&d.zeit?', '+d.zeit+' Uhr':''),e.phase==='trial'&&d.testende&&'Testphase bis '+swiss(d.testende),e.deadline&&'Kündigung '+swiss(e.deadline),e.monthly!=null&&money(e.monthly)+' / Monat'].filter(Boolean).join('\n'))
  }))
 }
 
@@ -927,6 +948,8 @@ function installCalendar(){
  function refresh(){
   trigger.textContent=date.value?long.format(parse(date.value)):'Datum wählen'
   el('dateError').textContent=''
+  if(!date.value)notes.elements.zeit.value=''
+  refreshInvite()
   trigger.removeAttribute('aria-invalid')
  }
  function choose(value){
@@ -1000,9 +1023,10 @@ const suggestions={
  '':['Erstgespräch vereinbaren','Erstkontakt aufnehmen','Inhaberin oder Inhaber anrufen'],
  contact:['Nach drei Schwachstellen fragen','Zurückrufen','Entscheider erfragen'],
  interest:['Demo vereinbaren','Demo mit Daniele planen','Wechseltermin klären'],
- booked:['Demo vorbereiten','Termin bestätigen','Demo durchführen'],
+ booked:['Demo durchführen','Termin bestätigen','Demo vorbereiten'],
  demo:['Offerte erstellen','Offene Fragen klären','Feedback zur Demo einholen'],
  offer:['Offerte nachfassen','Rückfragen zur Offerte klären','Offerte besprechen'],
+ trial:['Entscheid vor Ablauf abholen','Zwischenstand einholen','Fragen aus der Testphase klären'],
  decision:['Entscheid abholen','Starttermin klären','Rückruf vereinbaren'],
  won:['Einführung planen','Starttermin bestätigen'],lost:[],
  later:['Erneut anrufen','Wechseltermin klären','Interesse nochmals prüfen']
@@ -1019,7 +1043,10 @@ function refreshSteps(){
  nextStep.add(new Option('Eigene Aufgabe …','__custom__'))
  nextStep.value=saved
  action.parentElement.hidden=true
- el('dateText').textContent=phase==='later'?'Wiedervorlage am':'Termin'
+ el('dateText').textContent=phase==='later'?'Wiedervorlage am':phase==='booked'?'Demo am':'Termin'
+ el('timeText').textContent=phase==='booked'?'Uhrzeit der Demo':'Uhrzeit (optional)'
+ el('trialEnd').hidden=phase!=='trial'
+ refreshInvite()
  refreshDate()
 }
 nextStep.onchange=()=>{
@@ -1030,9 +1057,64 @@ nextStep.onchange=()=>{
 }
 el('phase').addEventListener('change',()=>{
  const own=!action.parentElement.hidden
+ // The demo time belongs to the demo, not to the step after it.
+ if(current&&stage(current)==='booked'&&el('phase').value!=='booked'&&notes.elements.zeit.value===current[7]?.zeit)notes.elements.zeit.value=''
  refreshSteps()
  if(own){action.parentElement.hidden=false;nextStep.value='__custom__'}
+ // A booked demo has one obvious next step.
+ if(el('phase').value==='booked'&&!own&&!action.value){action.value='Demo durchführen';refreshSteps()}
 })
+// Choosing the end of a trial plans the closing talk one week earlier.
+notes.elements.testende.onchange=()=>{
+ const end=notes.elements.testende.value
+ if(!end||action.value||notes.elements.datum.value||!action.parentElement.hidden)return
+ const d=new Date(end+'T00:00:00Z')
+ d.setUTCDate(d.getUTCDate()-7)
+ while([0,6].includes(d.getUTCDay()))d.setUTCDate(d.getUTCDate()-1)
+ const wanted=d.toISOString().slice(0,10)
+ action.value='Entscheid vor Ablauf abholen'
+ notes.elements.datum.value=wanted>day()?wanted:day()
+ refreshSteps()
+}
+// Calendar file for the demo. Times are Swiss local time and stored as UTC.
+function utcStamp(date,at){
+ const guess=new Date(date+'T'+at+':00Z')
+ const shown=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich',dateStyle:'short',timeStyle:'medium'}).format(guess)
+ return new Date(2*guess-Date.parse(shown.replace(' ','T')+'Z'))
+}
+const demoMinutes=15
+function invite(){
+ const start=utcStamp(notes.elements.datum.value,notes.elements.zeit.value)
+ const stamp=d=>d.toISOString().replace(/[-:]|\.\d+/g,'')
+ const text=s=>s.replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,'\\n')
+ // Lines may hold 75 bytes, umlauts count twice.
+ const fold=line=>{
+  let out='',size=0
+  for(const c of line){
+   const n=new TextEncoder().encode(c).length
+   if(size+n>74){out+='\r\n ';size=1}
+   out+=c;size+=n
+  }
+  return out
+ }
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Peakforce GmbH//Prometheus Sales//DE','BEGIN:VEVENT',
+  'UID:demo-'+current[0]+'@prometheus.coach','SEQUENCE:'+Math.floor(Date.now()/60000)%1e9,'DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(start),
+  'DTEND:'+stamp(new Date(+start+demoMinutes*60000)),'SUMMARY:'+text('Demo Prometheus · '+current[1]),
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Demo','TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
+}
+function refreshInvite(){
+ el('demoInvite').hidden=el('phase').value!=='booked'||!notes.elements.datum.value||!notes.elements.zeit.value
+}
+notes.elements.zeit.oninput=refreshInvite
+el('demoInvite').onclick=()=>{
+ const link=make('a','')
+ link.download='Demo-Prometheus.ics'
+ link.href=URL.createObjectURL(new Blob([invite()],{type:'text/calendar;charset=utf-8'}))
+ document.body.append(link)
+ link.click()
+ link.remove()
+ setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+}
 notes.addEventListener('invalid',e=>{
  if(el('extra').contains(e.target))el('extra').open=true
 },true)
@@ -1074,7 +1156,7 @@ const templates=[
  ["Nach dem Telefonat", "Was kostet euch bei {Gym} am meisten Zeit?", "Danke für das Gespräch. Welcher Arbeitsschritt kostet euch im Moment am meisten Zeit? Mich interessiert vor allem, wie ihr euch heute dabei behelft.\n\nWenn du mir ein Beispiel aus eurem letzten Arbeitstag gibst, bereite ich genau diesen Ablauf für unsere Demo vor."],
  ["Demo vereinbaren", "Eure grösste Hürde in 15 Minuten anschauen", "Welches Problem würdet ihr bei {Gym} am liebsten zuerst lösen? Zum Beispiel, dass bei einem Trainerwechsel Informationen fehlen oder dass das Team Trainingspläne mehrfach anpassen muss.\n\nLass uns dafür 15 Minuten nehmen. Du zeigst mir kurz, wo es hakt, und ich zeige dir, wie derselbe Ablauf mit Prometheus aussehen könnte. Wann passt es dir?"],
  ['Demo vorbereiten','Eure Demo mit Prometheus',
-  'Ich freue mich auf unsere Demo. Gibt es einen konkreten Ablauf bei {Gym}, den du gerne sehen möchtest? Dann bereite ich das passende Beispiel vor.\n\nDu kannst die Einladung gerne an dein Trainerteam weiterleiten.'],
+  'Ich freue mich auf unsere Demo{Termin}. Gibt es einen konkreten Ablauf bei {Gym}, den du gerne sehen möchtest? Dann bereite ich das passende Beispiel vor.\n\nDu kannst die Einladung gerne an dein Trainerteam weiterleiten.'],
  ["Nach der Demo", "Welche Frage ist bei euch noch offen?", "Danke für eure Zeit bei der Demo. Welcher Schritt würde euch bei {Gym} im Alltag noch Mühe machen?\n\nEin Beispiel genügt. Ich kläre für euch, was heute mit Prometheus möglich ist und wo es noch Grenzen gibt."],
  ['Offerte nachfassen','Zur Offerte für {Gym}',
   'Konntest du unsere Offerte schon mit deinem Team anschauen? Falls noch Fragen zum Leistungsumfang oder zum Starttermin offen sind, können wir sie gerne kurz telefonisch klären.\n\nWann erreiche ich dich am besten?'],
@@ -1085,20 +1167,23 @@ const templates=[
  ['Absage beantworten','Danke für deine Rückmeldung',
   'Danke für deine klare Rückmeldung. Für unsere weitere Arbeit würde mich interessieren, was für euch ausschlaggebend war. Wenn du magst, schreib mir dazu gerne einen Satz.\n\nIch wünsche euch und dem Team von {Gym} alles Gute.'],
  ['Wieder Kontakt aufnehmen','Ist Prometheus für {Gym} wieder ein Thema?',
-  'Wir hatten das Thema Prometheus vor einiger Zeit zur Seite gelegt. Wie sieht es inzwischen bei euch aus?\n\nFalls der Zeitpunkt jetzt besser passt, können wir kurz besprechen, was ihr für den nächsten Schritt braucht.']
+  'Wir hatten das Thema Prometheus vor einiger Zeit zur Seite gelegt. Wie sieht es inzwischen bei euch aus?\n\nFalls der Zeitpunkt jetzt besser passt, können wir kurz besprechen, was ihr für den nächsten Schritt braucht.'],
+ ['Testphase abschliessen','Eure Testphase mit Prometheus',
+  'Eure Testphase bei {Gym} endet {Testende}. Was hat sich im Alltag bewährt und was fehlt euch noch für den Entscheid?\n\nLass uns den Start vorher kurz besprechen, damit ihr ohne Unterbruch weiterarbeiten könnt. Wann passt es dir?']
 ]
 // Formal versions of every template, keyed by the template name.
 const formal={
  'Erstkontakt':['Welche drei Dinge würden Sie an Ihrer Studiosoftware ändern?','Wenn Sie an die letzte Woche bei {Gym} denken, welche drei Dinge haben Sie oder Ihr Team an Ihrer Software am meisten gestört?\n\nVielleicht erfassen Sie Daten doppelt, brauchen zu lange für Trainingspläne oder merken zu spät, wenn ein Mitglied kaum noch trainiert.\n\nDrei Stichworte genügen. Ich melde mich mit einem konkreten Beispiel dazu, wo Prometheus Ihnen helfen könnte.'],
  'Nach dem Telefonat':['Was kostet Sie bei {Gym} am meisten Zeit?','Vielen Dank für das Gespräch. Welcher Arbeitsschritt kostet Sie im Moment am meisten Zeit? Mich interessiert vor allem, wie Sie sich heute dabei behelfen.\n\nWenn Sie mir ein Beispiel aus Ihrem letzten Arbeitstag geben, bereite ich genau diesen Ablauf für unsere Demo vor.'],
  'Demo vereinbaren':['Ihre grösste Hürde in 15 Minuten anschauen','Welches Problem würden Sie bei {Gym} am liebsten zuerst lösen? Zum Beispiel, dass bei einem Trainerwechsel Informationen fehlen oder dass das Team Trainingspläne mehrfach anpassen muss.\n\nGerne nehme ich mir dafür 15 Minuten Zeit. Sie zeigen mir kurz, wo es hakt, und ich zeige Ihnen, wie derselbe Ablauf mit Prometheus aussehen könnte. Wann passt es Ihnen?'],
- 'Demo vorbereiten':['Ihre Demo mit Prometheus','Ich freue mich auf unsere Demo. Gibt es einen konkreten Ablauf bei {Gym}, den Sie gerne sehen möchten? Dann bereite ich das passende Beispiel vor.\n\nSie können die Einladung gerne an Ihr Trainerteam weiterleiten.'],
+ 'Demo vorbereiten':['Ihre Demo mit Prometheus','Ich freue mich auf unsere Demo{Termin}. Gibt es einen konkreten Ablauf bei {Gym}, den Sie gerne sehen möchten? Dann bereite ich das passende Beispiel vor.\n\nSie können die Einladung gerne an Ihr Trainerteam weiterleiten.'],
  'Nach der Demo':['Welche Frage ist bei Ihnen noch offen?','Vielen Dank für Ihre Zeit bei der Demo. Welcher Schritt würde Ihnen bei {Gym} im Alltag noch Mühe machen?\n\nEin Beispiel genügt. Ich kläre für Sie, was heute mit Prometheus möglich ist und wo es noch Grenzen gibt.'],
  'Offerte nachfassen':['Zur Offerte für {Gym}','Konnten Sie unsere Offerte schon mit Ihrem Team anschauen? Falls noch Fragen zum Leistungsumfang oder zum Starttermin offen sind, können wir sie gerne kurz telefonisch klären.\n\nWann erreiche ich Sie am besten?'],
  'Entscheid abholen':['Wie geht es bei {Gym} weiter?','Wie haben Sie sich zu Prometheus entschieden? Falls Sie noch etwas Zeit brauchen, sagen Sie mir gerne, wann ich mich wieder melden darf.\n\nEine kurze Antwort genügt mir für die Planung.'],
  'Willkommen':['Willkommen bei Prometheus, {Gym}','Vielen Dank für Ihr Vertrauen. Als Nächstes planen wir gemeinsam den Start mit Ihrem Team.\n\nWer betreut bei Ihnen die Einrichtung und wann passt Ihnen ein erster Termin?'],
  'Absage beantworten':['Vielen Dank für Ihre Rückmeldung','Vielen Dank für Ihre klare Rückmeldung. Für unsere weitere Arbeit würde mich interessieren, was für Sie ausschlaggebend war. Wenn Sie mögen, schreiben Sie mir dazu gerne einen Satz.\n\nIch wünsche Ihnen und dem Team von {Gym} alles Gute.'],
  'Wieder Kontakt aufnehmen':['Ist Prometheus für {Gym} wieder ein Thema?','Wir hatten das Thema Prometheus vor einiger Zeit zur Seite gelegt. Wie sieht es inzwischen bei Ihnen aus?\n\nFalls der Zeitpunkt jetzt besser passt, können wir kurz besprechen, was Sie für den nächsten Schritt brauchen.'],
+ 'Testphase abschliessen':['Ihre Testphase mit Prometheus','Ihre Testphase bei {Gym} endet {Testende}. Was hat sich im Alltag bewährt und was fehlt Ihnen noch für den Entscheid?\n\nGerne bespreche ich den Start vorher kurz mit Ihnen, damit Sie ohne Unterbruch weiterarbeiten können. Wann passt es Ihnen?'],
  'Austausch':['Unser bisheriger Austausch mit {Gym}','Ich möchte an unseren Austausch zu Prometheus anknüpfen. Was hat sich seitdem bei Ihnen in der Trainingsplanung verändert?\n\nFalls Sie noch offene Punkte haben, nehme ich sie gerne mit Ihrem Staff auf.'],
  'Verein':['Wie stimmen Sie das Training bei {Gym} ab?','Wie entscheiden Sie nach einem Spiel, wer am nächsten Tag voll trainiert und wer weniger Belastung braucht?\n\nWo verlieren Sie beim Austausch zwischen Head Coach, Athletik und Betreuung aktuell am meisten Zeit?\n\nWenn Sie mir einen konkreten Ablauf nennen, zeige ich Ihnen gerne in 15 Minuten, wie Sie ihn mit Prometheus gemeinsam planen könnten.']
 }
@@ -1178,7 +1263,7 @@ function writeMail(r){
  if(clubs.has(r[0])&&!r[5])return
  const name=r[1]
  const phase=stage(r)
- const index=['','contact','interest','booked','demo','offer','decision','won','lost','later'].indexOf(phase)
+ const index=['','contact','interest','booked','demo','offer','decision','won','lost','later','trial'].indexOf(phase)
  const first=el('mailFirst'),body=el('mailBody'),choice=el('mailChoice'),tone=el('mailTone'),phone=el('mailPhone')
  el('mailName').textContent=name
  el('restoreMail').textContent=clubs.has(r[0])?'Vereinsadresse einsetzen':'Studioadresse einsetzen'
@@ -1197,6 +1282,11 @@ function writeMail(r){
  }
  choice.selectedIndex=club&&index<2?templates.length+(club.bestandskontakt?1:0):Math.max(0,index)
  const greeting=()=>tone.value==='sie'?['Guten Tag',first.value.trim()].filter(Boolean).join(' '):'Hoi '+(first.value.trim()||'zusammen')
+ // An open conversation may hold a newer date than the saved lead.
+ const plan=dialog.open&&current===r?{...values(),phase:el('phase').value}:{...r[7],phase}
+ const longDate=iso=>new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T00:00:00Z'))
+ const appointment=plan.phase==='booked'&&plan.datum&&plan.zeit?' am '+longDate(plan.datum)+' um '+plan.zeit+' Uhr':''
+ const ending=plan.phase==='trial'&&plan.testende?'am '+longDate(plan.testende):'bald'
  let filled='',sender=''
  // Update greeting or sender in place, so edits to the text stay.
  function swap(change){
@@ -1222,7 +1312,7 @@ function writeMail(r){
    templates[choice.selectedIndex]
   const [subject,text]=tone.value==='sie'?formal[picked[0]]:picked.slice(1)
   el('mailSubject').value=subject.replaceAll('{Gym}',()=>name)
-  body.value=greeting()+'\n\n'+text.replaceAll('{Gym}',()=>name)+(tone.value==='sie'?'\n\nFreundliche Grüsse\n\n':'\n\nBeste Grüsse\n\n')+(sender=signature())
+  body.value=greeting()+'\n\n'+text.replaceAll('{Gym}',()=>name).replaceAll('{Termin}',()=>appointment).replaceAll('{Testende}',()=>ending)+(tone.value==='sie'?'\n\nFreundliche Grüsse\n\n':'\n\nBeste Grüsse\n\n')+(sender=signature())
   filled=body.value
  }
  choice.onchange=fill
@@ -1257,7 +1347,7 @@ function askSent(){
  plan.replaceChildren()
  if(active(r)){
   // A step that is already planned stays the default.
-  if(r[7]?.aktion&&due(r)>day())plan.add(new Option('Geplant lassen: '+r[7].aktion+' am '+swiss(due(r)),''))
+  if(r[7]?.aktion&&due(r)>=day())plan.add(new Option('Geplant lassen: '+r[7].aktion+' am '+swiss(due(r)),''))
   plan.add(new Option('Nachfassen am '+swiss(date),date))
  }else plan.add(new Option('Nur im Verlauf festhalten',''))
  el('sentError').textContent=''
@@ -1271,7 +1361,7 @@ el('sentYes').onclick=async()=>{
  sending=true
  const before=r[7]||{},phaseBefore=stage(r)
  const phase=phaseBefore||'contact',date=el('mailFollow').value
- const data=date?{...before,aktion:phase==='offer'?'Offerte nachfassen':'Mail nachfassen',datum:date}:before
+ const data=date?{...before,aktion:phase==='offer'?'Offerte nachfassen':'Mail nachfassen',datum:date,zeit:''}:before
  const buttons=[el('sentYes'),el('sentNo'),el('mailBack')]
  buttons.forEach(b=>b.disabled=true)
  el('sentError').textContent='Speichert …'
@@ -1289,6 +1379,7 @@ el('sentYes').onclick=async()=>{
    if(f.aktion.value===(before.aktion||'')&&f.datum.value===(before.datum||'')){
     f.aktion.value=data.aktion||''
     f.datum.value=data.datum||''
+    if(date)f.zeit.value=''
    }
    if(el('phase').value===phaseBefore)el('phase').value=phase
    refreshSteps()

@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Sales Team · Testphase und Demo mit Uhrzeit
+- ✅ 2026-12-29, Claude im Auftrag von Daniele (Playwright Chromium, lokal, Testdaten, 320, 390, 1100 und 1400 px; dazu beide Prüfskripte). Demo speichert nur mit Uhrzeit, Kalenderdatei stimmt in Sommer- und Winterzeit. Testphase verlangt ein Ende und plant den Abschluss eine Woche vorher. Pipeline mit und ohne Teamkarten.
+- [ ] Severin am eigenen Handy: Demo mit Uhrzeit speichern und «Demo in den Kalender eintragen» öffnen.
+
 ### 2026-12-29 · Sales Team · Nächster Schritt, Mailversand und Signatur
 - ✅ 2026-12-29, Claude im Auftrag von Daniele (Playwright Chromium, lokal, Testdaten, 320, 390 und 1400 px; dazu beide Prüfskripte). Offener Lead speichert nur mit Schritt und Termin. Mail festhalten setzt Verlauf, Phase und Nachfassen. Alle Vorlagen in Du und Sie, Vereine starten mit Sie, Signatur vollständig.
 - [ ] Severin am eigenen Gerät: Telefonnummer eintragen, eine Mail im Mailprogramm öffnen und nach dem Versand «Ja, festhalten» tippen.

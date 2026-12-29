@@ -241,9 +241,10 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 .pipeline .lead .dueToday{background:#fff0d6;color:#894309}
 @media(min-width:1100px){
  body.pipeline{max-width:1640px;padding-inline:3%}
- .pipeline #list{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:13px}
- .pipeline .lane[hidden],.pipeline .lane{display:block!important;grid-column:span 3}
- .pipeline .lane:nth-child(n+6){grid-column:span 5;border-top:3px solid var(--tone)}
+ .pipeline #list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
+ .pipeline .lane[hidden],.pipeline .lane{display:block!important;grid-column:span 1}
+ .pipeline .lane h2{flex-wrap:wrap}
+ .pipeline .lane:nth-child(n+7){grid-column:span 2;border-top:3px solid var(--tone)}
  #lanePicker{display:none}
 }
 #clubTools{margin:16px 0 0;background:none;padding:0}
@@ -303,9 +304,10 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 .teamCard{border:1px solid #d5dfe9;background:white;border-radius:14px;display:grid;gap:8px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
 .teamCard time{font-weight:650;color:#1c4d6c}
 @media(min-width:1100px){
- .clubBoard.pipeline.withTeam #list{grid-template-columns:repeat(6,minmax(0,1fr))}
- .clubBoard.pipeline.withTeam .lane{grid-column:span 1}
- .clubBoard.pipeline.withTeam .lane:nth-child(n+7){grid-column:span 2}
+ .clubBoard.pipeline.withTeam #list{grid-template-columns:repeat(21,minmax(0,1fr))}
+ .clubBoard.pipeline.withTeam .lane{grid-column:span 3}
+ .clubBoard.pipeline.withTeam .lane:nth-child(7){grid-column:span 3}
+ .clubBoard.pipeline.withTeam .lane:nth-child(n+8){grid-column:span 7}
  .clubBoard.pipeline.withTeam .lane h2{flex-wrap:wrap}
 }
 #teamDialog{width:min(94vw,540px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:none;border-radius:20px;padding:clamp(16px,4vw,25px);color:#152237;overflow-wrap:anywhere}
@@ -324,6 +326,7 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 #mailSent #sentYes{background:#116448;color:white}
 #sentError:empty{display:none}
 #mailForm .row:not(.actions)>label:only-child{flex:1 1 100%}
+#notes #demoInvite{margin-top:10px}
 </style>
 <div id="photos" hidden aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
@@ -392,6 +395,9 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <input type="hidden" name="datum">
 <button type="button" id="dateButton" aria-haspopup="dialog" aria-describedby="dateError"></button>
 <p id="dateError" role="alert"></p>
+<label><span id="timeText">Uhrzeit (optional)</span><input type="time" name="zeit"></label>
+<button type="button" id="demoInvite" hidden>Demo in den Kalender eintragen</button>
+<label id="trialEnd" hidden>Ende der Testphase<input type="date" name="testende" min="2026-01-01" max="2099-12-31"></label>
 <button type="button" id="done">Aufgabe erledigt · Nächsten Schritt planen</button><label>Wie weit sind wir?<select id="phase"></select></label>
 <label>Wer entscheidet?<input name="entscheid" maxlength="200" placeholder="Name oder Funktion"></label>
 <details><summary id="historyTitle">Verlauf</summary><div id="log"></div></details>
@@ -440,5 +446,5 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 </section>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=mail881"></script>
+<script src="/christian_leads/app.js?v=trial892"></script>
 </html>
