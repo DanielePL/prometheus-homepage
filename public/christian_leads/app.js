@@ -9,7 +9,9 @@ const rotate=setInterval(()=>{
  next.src='/login/'+pictures[++slide%pictures.length]+'.jpg'
 },8000)
 const tabs=Array.from(document.querySelectorAll('nav button'))
+let isSeverin=false
 let salesReady=false
+if(new URLSearchParams(location.search).get('konto')==='severin')el('account').value='severin'
 let token='', rows=[], tab=0, limit=60, saving=false
 const fold=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const region=r=>/^(buchs sg|sargans|mels|grabs|sevelen|trubbach|flums|bad ragaz|walenstadt|gams|azmoos|vilters|wangs|heiligkreuz \(mels\)|flumserberg)$/.test(fold(r[2]))||(r[2]==='Buchs'&&r[3]==='SG')
@@ -34,12 +36,23 @@ function make(tag,text){
 async function save(r,params,tag){
  if(saving||!salesReady)return
  saving=true
+ refreshNumber++
  el('error').textContent=''
  count()
  el('logout').disabled=true
  el('list').inert=true
  try{
   const result=await api({p_token:token,p_id:r[0],...params},tag?'studio_bezug':'studio_web')
+  if(result?.belegt){
+   rows=rows.filter(row=>row[0]!==r[0])
+   render()
+   el('error').textContent='Dieses Studio ist bereits vergeben.'
+   return false
+  }
+  if(result?.verlauf){
+   el('error').textContent='Dieses Studio hat bereits Einträge und bleibt bei dir.'
+   return false
+  }
   if(!result?.ok){location.reload();return}
   if(tag)r[6]=result.bezug
   else {r[9]=null;r[5]=params.p_wahl;r[6]=result.bezug||[];r[7]=result.daten||{};r[8]=result.revision}
@@ -66,7 +79,7 @@ function profile(r){
   data.textContent='Wird geladen …'
   try{
    const d=await api({p_token:token,p_id:r[0]},'studio_profil')
-   if(!d){data.textContent='Bitte neu anmelden.';return}
+   if(!d){data.textContent='Kontakt nicht verfügbar.';return}
    data.replaceChildren()
    for(const [name,value] of [['Adresse',d.adresse],['Ansprechperson',d.person],['Fläche',d.flaeche],['Angebot',d.angebot],['Software laut Gespräch',r[7]?.software],['Software laut Recherche',d.software]]){
     if(name==='Software laut Gespräch'&&!value)continue
@@ -119,9 +132,11 @@ function edit(r){
  for(const key of Object.keys(values()))notes.querySelector('[name='+key+']').value=d[key]??(key==='periode'?'Monat':'')
  el('offen').refresh();el('druck').refresh()
  showSales(r)
+ refreshSteps()
  original=snapshot()
  el('noteError').textContent=''
  el('gymTitle').textContent=[d.entscheid,r[1]].filter(Boolean).join(' · ')
+ el('contactMail').onclick=()=>writeMail(r)
  dialog.showModal();dialog.scrollTop=0
 }
 function closeNotes(){
@@ -135,6 +150,11 @@ window.addEventListener('beforeunload',event=>{
 notes.onsubmit=async e=>{
  e.preventDefault()
  if(busy||!salesReady)return
+ if(el('phase').value==='later'&&!notes.elements.datum.value){
+  el('dateError').textContent='Bitte ein Datum für die Wiedervorlage wählen.'
+  el('dateButton').focus()
+  return
+ }
  const d=values(), sales=extras()
  d.preis=d.preis.replace(/[’'\s]/g,'').replace(',','.')
  const msg=el('noteError')
@@ -152,9 +172,10 @@ notes.onsubmit=async e=>{
    return
   }
   current[9]=result.sales;current[7]=d;current[8]=result.revision
+  selectedLane=laneOf(current)
   dialog.close()
   render()
-  document.getElementById('row-'+current[0])?.querySelector('.talkButton').focus({preventScroll:true})
+  document.getElementById('row-'+current[0])?.querySelector('.talkButton')?.focus({preventScroll:true})
   el('status').textContent='✓ '+current[1]+' gespeichert'+(active(current)&&d.datum?' · '+(d.aktion||'Termin')+' am '+swiss(d.datum):'')
   el('status').scrollIntoView?.({block:'nearest'})
  }catch{msg.textContent='Speichern unklar. Bitte Verbindung prüfen.'}
@@ -168,20 +189,21 @@ function card(r){
  button.className='studio'
  button.disabled=!salesReady&&!r[5]
  button.setAttribute('aria-pressed',String(r[5]))
- button.setAttribute('aria-label',r[1]+(r[5]?(tab>=2?' · Mehr Infos':' · Bekannt · Studio & Kontakt'):' · Kenne ich'))
+ button.setAttribute('aria-label',r[1]+(r[5]?(tab>=2?' · Mehr Infos':' · Übernommen · Studio & Kontakt'):' · Übernehmen'))
  title.append(make('small',[r[2]||'Ort fehlt',r[3]].filter(Boolean).join(' · ')))
  button.append(title)
  item.append(button)
- const info=profile(r)
+ const info=r[5]?profile(r):null
  const details=tab>=2?make('details',''):info
  button.onclick=async()=>{
   if(r[5]){details.open=!details.open;return}
   if(await save(r,{p_wahl:true})){
    render()
+   el('status').textContent=r[1]+' · In deinen Kontakten'
    loadContact(r)
   }
  }
- if(tab<2){item.append(info);return item}
+ if(tab<2){if(info)item.append(info);return item}
  const d=r[7]||{}
  const has=!!r[9]?.log?.length||Object.keys(d).some(k=>k!=='periode'&&d[k])
  item.className='person'
@@ -234,15 +256,19 @@ function card(r){
   details.append(b)
  }
  const remove=make('button','Aus Netzwerk entfernen')
- remove.hidden=!!r[9]?.log?.length||has
+ remove.hidden=!!r[9]?.log?.length||has||r[6].length>0
  remove.className='remove'
  remove.disabled=!salesReady
  remove.onclick=async()=>{
-  if(!confirm(r[1]+' aus deinem Netzwerk entfernen? Auch deine Angaben und Gesprächsnotizen werden gelöscht.'))return
+  if(!confirm(r[1]+' wieder für das Sales Team freigeben?'))return
   if(await save(r,{p_wahl:false}))render()
  }
  details.append(remove)
- item.append(info,details)
+ const compose=make('button','Mail verfassen')
+ compose.type='button'
+ compose.className='compose'
+ compose.onclick=()=>writeMail(r)
+ item.append(info,compose,details)
  return item
 }
 // Keep contact details in memory only for this session.
@@ -258,15 +284,69 @@ async function loadNetwork(){
  async function worker(){while(pending.length)await loadContact(pending.shift())}
  await Promise.all([worker(),worker(),worker()])
 }
+const lanes=[
+ ['Erstkontakt',['','contact'],'#637b99'],
+ ['Interesse',['interest'],'#2675cd'],
+ ['Demo',['booked','demo'],'#774ec2'],
+ ['Offerte',['offer'],'#b4661a'],
+ ['Entscheid',['decision'],'#13766a'],
+ ['Gewonnen',['won'],'#14764b'],
+ ['Verloren',['lost'],'#b93534'],
+ ['Auf Hold',['later'],'#5e6f84']
+]
+const laneOf=r=>lanes.findIndex(([,keys])=>keys.includes(stage(r)))
+let selectedLane=0,asList=true
+el('lanePicker').onchange=e=>{selectedLane=Number(e.target.value);render()}
+el('displayMode').onclick=()=>{asList=!asList;reset()}
+function pipeline(found){
+ const picker=el('lanePicker'),grid=el('list')
+ grid.replaceChildren()
+ picker.replaceChildren()
+ const deals=lanes.map(([,keys])=>found.filter(r=>keys.includes(stage(r))).sort((a,b)=>
+  (due(a)||'9999').localeCompare(due(b)||'9999')))
+ if(el('search').value.trim()&&!deals[selectedLane]?.length)selectedLane=Math.max(0,deals.findIndex(group=>group.length))
+ for(const [index,[name,keys,tone]] of lanes.entries()){
+  const leads=deals[index]
+  picker.add(new Option(name+' · '+leads.length,index))
+  const lane=make('section','')
+  lane.className='lane'
+  lane.style.setProperty('--tone',tone)
+  lane.hidden=index!==selectedLane
+  const heading=make('h2',name)
+  heading.append(make('span',String(leads.length)))
+  lane.append(heading,make('small',money(leads.reduce((sum,r)=>sum+(r[9]?.monthly||0),0))+' / Monat'))
+  for(const r of leads){
+   const b=make('button','')
+   b.className='lead'
+   b.id='row-'+r[0]
+   b.append(make('strong',r[1]),make('small',[r[2],phases[stage(r)]].filter(Boolean).join(' · ')))
+   if(active(r))b.append(make('span',r[7]?.aktion||'Nächsten Schritt wählen'))
+   const line=make('span','')
+   if(active(r)){
+    const when=due(r)
+    const stamp=make('time',!when?'Ohne Termin':when===day()?'Heute':(when<day()?'Überfällig · ':'')+swiss(when))
+    if(when&&when<=day())stamp.className=when===day()?'dueToday':'overdue'
+    line.append(stamp)
+   }
+   if(r[9]?.monthly!=null)line.append(make('b',money(r[9].monthly)))
+   b.append(line)
+   b.disabled=!salesReady
+   b.onclick=()=>edit(r)
+   lane.append(b)
+  }
+  grid.append(lane)
+ }
+ picker.value=selectedLane
+}
 function render(){
  const q=fold(el('search').value.trim())
  const network=rows.filter(r=>r[5])
  const mine=tab>=2
  const today=tab===3&&!q
- el('contract').hidden=tab!==4
+ el('contract').hidden=isSeverin||tab!==4
  el('work').hidden=tab!==4||!salesReady
  el('regions').hidden=mine
- el('heading').textContent=['Studios','Studios','Meine Kontakte','Hoi Christian','Übersicht'][tab]
+ el('heading').textContent=['Studios','Studios','Meine Kontakte',isSeverin?'Hoi Severin':'Hoi Christian','Übersicht'][tab]
  let found=mine?board(network):rows.filter(r=>q||tab===1||region(r))
  const upcoming=today?found.filter(r=>active(r)&&firstDate(r)>day()).sort((a,b)=>firstDate(a).localeCompare(firstDate(b))).slice(0,3):[]
  if(today)found=found.filter(r=>filters.due[1](r,day()))
@@ -281,6 +361,18 @@ function render(){
  el('search').placeholder=mine?'Name, Studio oder Ort suchen':'Studio oder Ort suchen'
  el('search').setAttribute('aria-label',el('search').placeholder)
  el('info').textContent=today?(found.length?'Heute und überfällig · '+found.length:'Heute ist nichts mehr fällig.'):(found.length?'Treffer · '+found.length:'Keine Treffer')
+ const kanban=tab===2&&!asList&&salesReady&&network.length>0
+ el('pipelineTools').hidden=tab!==2||!salesReady||!network.length
+ el('displayMode').textContent=kanban?'Liste anzeigen':'Pipeline anzeigen'
+ el('lanePicker').hidden=!kanban
+ document.body.classList.toggle('pipeline',kanban)
+ if(kanban){
+  el('heading').textContent='Sales Pipeline'
+  pipeline(found)
+  el('more').hidden=true
+  count()
+  return
+ }
  if(today&&!found.length){
   const next=make('button',network.length?'Alle Kontakte anzeigen':'Studios auswählen')
   next.onclick=()=>go(network.length?2:1)
@@ -294,7 +386,38 @@ function render(){
  count()
 }
 function reset(){limit=60;render();window.scrollTo(0,0)}
+// Der Server entscheidet bei der Übernahme. Freie Einträge werden beim
+// erneuten Öffnen der Studioliste und nach Rückkehr in den Tab abgeglichen.
+let refreshNumber=0
+async function syncStudios(){
+ if(!token||tab>1||saving||document.hidden||dialog.open||el('mailbox').open)return
+ const version=++refreshNumber
+ try{
+  const fresh=await api({p_token:token})
+  if(version!==refreshNumber||tab>1||saving||el('mailbox').open)return
+  if(!fresh?.token){location.reload();return}
+  if(!Array.isArray(fresh.liste))return
+  const own=new Map(rows.filter(r=>r[5]).map(r=>[r[0],r]))
+  const previous=new Map(rows.map(r=>[r[0],r]))
+  if(fresh.liste.length===rows.length&&fresh.liste.every(r=>{
+   const old=previous.get(r[0])
+   return old&&r[5]===old[5]&&r[8]===old[8]&&r[1]===old[1]&&r[2]===old[2]&&r[3]===old[3]
+  }))return
+  const sales=await api({p_token:token},'studio_sales')
+  if(!sales?.ok||version!==refreshNumber||tab>1||saving||el('mailbox').open)return
+  rows=fresh.liste.map(r=>{
+   if(r[5]){r[9]=sales.sales[r[0]];r.contact=own.get(r[0])?.contact}
+   return r
+  }).sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
+  render()
+  for(const row of rows)if(row[5]&&!own.has(row[0]))loadContact(row)
+ }catch{el('error').textContent='Studioliste konnte nicht aktualisiert werden.'}
+}
+document.addEventListener('visibilitychange',syncStudios)
+setInterval(syncStudios,60000)
 function go(i){
+ if(i<=1)queueMicrotask(syncStudios)
+ if(i===2&&!rows.some(r=>r[5]&&laneOf(r)===selectedLane))selectedLane=Math.max(0,...rows.filter(r=>r[5]).map(laneOf).slice(0,1))
  tab=i;filter='all';el('stageFilter').value='*';el('search').value='';reset()
 }
 tabs.forEach((b,i)=>b.onclick=()=>go([3,2,1,4][i]))
@@ -313,20 +436,23 @@ el('login').onsubmit=async e=>{
  const button=e.target.querySelector('button[type=submit]')
  button.disabled=true;el('loginerror').textContent='Liste wird geladen …'
  try{
-  const result=await api({p_pass:el('pw').value})
+  isSeverin=el('account').value==='severin'
+  asList=!isSeverin
+  el('account').disabled=true
+  const result=await api({p_pass:el('pw').value},isSeverin?'studio_severin':'studio_web')
   if(!result?.token){el('loginerror').textContent=result?.pause?'Zu viele Versuche. Bitte in zehn Minuten erneut versuchen.':'Bitte Passwort prüfen.';return}
   const sales=await api({p_token:result.token},'studio_sales').catch(()=>null)
   salesReady=!!sales?.ok
   if(salesReady){
-   for(const r of result.liste)if(r[5])r[9]=sales.sales[r[0]]
+   for(const r of result.liste||[])if(r[5])r[9]=sales.sales[r[0]]
   }else{
    el('error').textContent='Vertrieb nicht verfügbar. Liste nur zum Lesen. Bitte später neu anmelden.'
   }
-  tab=result.liste.some(r=>r[5])?3:1
-  clearInterval(rotate);el('photos').hidden=true;token=result.token;rows=result.liste.sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
+  tab=isSeverin?1:(result.liste||[]).some(r=>r[5])?3:1
+  clearInterval(rotate);el('photos').hidden=true;token=result.token;rows=(result.liste||[]).sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
   el('pw').value='';el('login').hidden=true;el('logout').hidden=false;el('app').hidden=false;render();loadNetwork()
  }catch{el('loginerror').textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.'}
- finally{button.disabled=false}
+ finally{button.disabled=false;el('account').disabled=false}
 }
 
 const phases={'':'Persönlich bekannt',contact:'Kontaktiert',interest:'Interesse bestätigt',booked:'Demo vereinbart',demo:'Demo durchgeführt',offer:'Offerte erstellt',decision:'Entscheid ausstehend',won:'Gewonnen',lost:'Verloren',later:'Später kontaktieren'}
@@ -398,11 +524,125 @@ function showSales(r){
  }))
 }
 
-for(const b of el('steps').children)b.onclick=()=>{notes.elements.aktion.value=b.textContent}
-Array.from(el('dates').children).forEach((b,i)=>b.onclick=()=>{
- const next=new Date(day()+'T12:00:00Z')
- next.setUTCDate(next.getUTCDate()+(i?7:1))
- notes.elements.datum.value=zurich.format(next)
+function addDays(n){
+ const d=new Date(day()+'T00:00:00Z')
+ d.setUTCDate(d.getUTCDate()+n)
+ return d.toISOString().slice(0,10)
+}
+function installCalendar(){
+ const date=notes.elements.datum,trigger=el('dateButton'),modal=el('calendar')
+ const parse=iso=>new Date(iso+'T00:00:00Z')
+ const iso=d=>d.toISOString().slice(0,10)
+ const long=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',weekday:'long',year:'numeric',month:'long',day:'numeric'})
+ const month=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',year:'numeric',month:'long'})
+ let cursor
+ function refresh(){
+  trigger.textContent=date.value?long.format(parse(date.value)):'Datum wählen'
+  el('dateError').textContent=''
+  trigger.removeAttribute('aria-invalid')
+ }
+ function choose(value){
+  date.value=value
+  date.dispatchEvent(new Event('change',{bubbles:true}))
+  modal.close()
+  trigger.focus()
+ }
+ function paint(){
+  const year=cursor.getUTCFullYear(),m=cursor.getUTCMonth()
+  const offset=(new Date(Date.UTC(year,m,1)).getUTCDay()+6)%7
+  const n=new Date(Date.UTC(year,m+1,0)).getUTCDate()
+  el('monthName').textContent=month.format(cursor)
+  const grid=el('days')
+  grid.replaceChildren()
+  for(let i=1;i<=n;i++){
+   const value=iso(new Date(Date.UTC(year,m,i)))
+   const b=document.createElement('button')
+   b.type='button'
+   b.textContent=i
+   b.dataset.iso=value
+   if(i===1)b.style.gridColumnStart=offset+1
+   b.setAttribute('aria-label',long.format(parse(value)))
+   b.setAttribute('aria-pressed',String(date.value===value))
+   if(value===day())b.setAttribute('aria-current','date')
+   b.tabIndex=i===cursor.getUTCDate()?0:-1
+   b.onclick=()=>choose(value)
+   grid.append(b)
+  }
+ }
+ function moveMonth(n){
+  const wanted=cursor.getUTCDate()
+  cursor.setUTCMonth(cursor.getUTCMonth()+n,1)
+  const last=new Date(Date.UTC(cursor.getUTCFullYear(),cursor.getUTCMonth()+1,0))
+  cursor.setUTCDate(Math.min(wanted,last.getUTCDate()))
+  paint()
+ }
+ el('days').onkeydown=e=>{
+  const col=(cursor.getUTCDay()+6)%7
+  const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-col,End:6-col}
+  if(Object.hasOwn(steps,e.key)){
+   cursor.setUTCDate(cursor.getUTCDate()+steps[e.key])
+   paint()
+  }else if(e.key==='PageUp'||e.key==='PageDown'){
+   moveMonth(e.key==='PageUp'?-1:1)
+  }else return
+  e.preventDefault()
+  el('days').querySelector('[tabindex="0"]').focus()
+ }
+ el('previousMonth').onclick=()=>moveMonth(-1)
+ el('followingMonth').onclick=()=>moveMonth(1)
+ el('calendarBack').onclick=()=>modal.close()
+ for(const [id,n] of [['sameDay',0],['tomorrow',1],['nextWeek',7]]){
+  el(id).onclick=()=>choose(addDays(n))
+ }
+ el('clearDate').onclick=()=>choose('')
+ date.onchange=refresh
+ trigger.onclick=()=>{
+  cursor=parse(date.value||day())
+  el('clearDate').hidden=date.required||!date.value
+  el('calendarTitle').textContent=el('dateText').textContent
+  paint()
+  modal.showModal()
+  el('days').querySelector('[tabindex="0"]').focus()
+ }
+ return refresh
+}
+const refreshDate=installCalendar()
+
+const suggestions={
+ '':['Erstgespräch vereinbaren','Erstkontakt aufnehmen','Inhaberin oder Inhaber anrufen'],
+ contact:['Nach drei Schwachstellen fragen','Zurückrufen','Entscheider erfragen'],
+ interest:['Demo vereinbaren','Demo mit Daniele planen','Wechseltermin klären'],
+ booked:['Demo vorbereiten','Termin bestätigen','Demo durchführen'],
+ demo:['Offerte erstellen','Offene Fragen klären','Feedback zur Demo einholen'],
+ offer:['Offerte nachfassen','Rückfragen zur Offerte klären','Offerte besprechen'],
+ decision:['Entscheid abholen','Starttermin klären','Rückruf vereinbaren'],
+ won:['Einführung planen','Starttermin bestätigen'],lost:[],
+ later:['Erneut anrufen','Wechseltermin klären','Interesse nochmals prüfen']
+}
+const nextStep=el('nextStep'),action=notes.elements.aktion
+function refreshSteps(){
+ const phase=el('phase').value
+ const list=suggestions[phase]||[]
+ const saved=action.value
+ nextStep.replaceChildren(new Option('Schritt wählen',''))
+ for(const label of list)nextStep.add(new Option(label,label))
+ if(saved&&!list.includes(saved))nextStep.add(new Option(saved,saved))
+ nextStep.add(new Option('Eigene Aufgabe …','__custom__'))
+ nextStep.value=saved
+ action.parentElement.hidden=true
+ el('dateText').textContent=phase==='later'?'Wiedervorlage am':'Termin'
+ refreshDate()
+}
+nextStep.onchange=()=>{
+ const own=nextStep.value==='__custom__'
+ action.parentElement.hidden=!own
+ action.value=own?'':nextStep.value
+ if(own)action.focus()
+}
+el('phase').addEventListener('change',()=>{
+ const own=!action.parentElement.hidden
+ refreshSteps()
+ if(own){action.parentElement.hidden=false;nextStep.value='__custom__'}
 })
 notes.addEventListener('invalid',e=>{
  if(el('extra').contains(e.target))el('extra').open=true
@@ -411,6 +651,7 @@ notes.addEventListener('invalid',e=>{
 el('done').onclick=()=>{
  notes.elements.aktion.value=''
  notes.elements.datum.value=''
+ refreshSteps()
 }
 
 // Only fetch the private document when Christian requests it.
@@ -436,4 +677,110 @@ el('download').onclick=async()=>{
  }catch{
   status.textContent='Download fehlgeschlagen. Bitte erneut versuchen.'
  }finally{el('download').disabled=false}
+}
+
+const templates=[
+ ["Erstkontakt", "Welche drei Dinge würdet ihr an eurer Studiosoftware ändern?", "Wenn du an die letzte Woche bei {Gym} denkst, welche drei Dinge haben dich oder dein Team an eurer Software am meisten gestört?\n\nVielleicht erfasst ihr Daten doppelt, braucht zu lange für Trainingspläne oder merkt zu spät, wenn ein Mitglied kaum noch trainiert.\n\nDrei Stichworte genügen. Ich melde mich mit einem konkreten Beispiel dazu, wo Prometheus euch helfen könnte."],
+ ["Nach dem Telefonat", "Was kostet euch bei {Gym} am meisten Zeit?", "Danke für das Gespräch. Welcher Arbeitsschritt kostet euch im Moment am meisten Zeit? Mich interessiert vor allem, wie ihr euch heute dabei behelft.\n\nWenn du mir ein Beispiel aus eurem letzten Arbeitstag gibst, bereite ich genau diesen Ablauf für unsere Demo vor."],
+ ["Demo vereinbaren", "Eure grösste Hürde in 15 Minuten anschauen", "Welches Problem würdet ihr bei {Gym} am liebsten zuerst lösen? Zum Beispiel, dass bei einem Trainerwechsel Informationen fehlen oder dass das Team Trainingspläne mehrfach anpassen muss.\n\nLass uns dafür 15 Minuten nehmen. Du zeigst mir kurz, wo es hakt, und ich zeige dir, wie derselbe Ablauf mit Prometheus aussehen könnte. Wann passt es dir?"],
+ ['Demo vorbereiten','Eure Demo mit Prometheus',
+  'Ich freue mich auf unsere Demo. Gibt es einen konkreten Ablauf bei {Gym}, den du gerne sehen möchtest? Dann bereite ich das passende Beispiel vor.\n\nDu kannst die Einladung gerne an dein Trainerteam weiterleiten.'],
+ ["Nach der Demo", "Welche Frage ist bei euch noch offen?", "Danke für eure Zeit bei der Demo. Welcher Schritt würde euch bei {Gym} im Alltag noch Mühe machen?\n\nEin Beispiel genügt. Ich kläre für euch, was heute mit Prometheus möglich ist und wo es noch Grenzen gibt."],
+ ['Offerte nachfassen','Zur Offerte für {Gym}',
+  'Konntest du unsere Offerte schon mit deinem Team anschauen? Falls noch Fragen zum Leistungsumfang oder zum Starttermin offen sind, können wir sie gerne kurz telefonisch klären.\n\nWann erreiche ich dich am besten?'],
+ ['Entscheid abholen','Wie geht es bei {Gym} weiter?',
+  'Wie habt ihr euch zu Prometheus entschieden? Falls ihr noch etwas Zeit braucht, sag mir gerne, wann ich mich wieder melden darf.\n\nEine kurze Antwort genügt mir für die Planung.'],
+ ['Willkommen','Willkommen bei Prometheus, {Gym}!',
+  'Danke für euer Vertrauen. Als Nächstes planen wir gemeinsam den Start mit eurem Team.\n\nWer betreut bei euch die Einrichtung und wann passt euch ein erster Termin?'],
+ ['Absage beantworten','Danke für deine Rückmeldung',
+  'Danke für deine klare Rückmeldung. Für unsere weitere Arbeit würde mich interessieren, was für euch ausschlaggebend war. Wenn du magst, schreib mir dazu gerne einen Satz.\n\nIch wünsche euch und dem Team von {Gym} alles Gute.'],
+ ['Wieder Kontakt aufnehmen','Ist Prometheus für {Gym} wieder ein Thema?',
+  'Wir hatten das Thema Prometheus vor einiger Zeit zur Seite gelegt. Wie sieht es inzwischen bei euch aus?\n\nFalls der Zeitpunkt jetzt besser passt, können wir kurz besprechen, was ihr für den nächsten Schritt braucht.']
+]
+templates.forEach(([label],i)=>el('mailChoice').add(new Option(label,i)))
+// Der persönliche Empfänger bleibt für den aktuellen Entwurf im Speicher.
+const recipients=new WeakMap()
+let mailVersion=0
+async function prepareAddress(r){
+ const version=++mailVersion
+ const to=el('mailTo'),source=el('mailSource'),reset=el('restoreMail')
+ let edited=recipients.has(r)
+ to.value=recipients.get(r)??''
+ to.oninput=()=>{edited=true;recipients.set(r,to.value)}
+ reset.hidden=true
+ source.textContent='Kontakt wird geladen …'
+ el('copyInfo').textContent=''
+ try{
+  const profile=r.contact||await api({p_token:token,p_id:r[0]},'studio_profil')
+  if(version!==mailVersion)return
+  if(!profile){source.textContent='Kontakt nicht verfügbar. Bitte erneut anmelden.';return}
+  r.contact=profile
+  const address=String(profile.mail||'').trim()
+  const valid=/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(address)
+  if(valid){
+   if(!edited&&!to.value)to.value=address
+   reset.onclick=()=>{to.value=address;to.dispatchEvent(new Event('input'))}
+   const track=to.oninput
+   function updateReset(){reset.hidden=to.value.trim()===address}
+   to.oninput=()=>{track();updateReset()}
+   updateReset()
+  }
+  source.replaceChildren(document.createTextNode(valid?'Studioadresse · ':'Adresse ergänzen · '))
+  try{
+   const url=new URL(profile.mail_quelle||profile.website||profile.quellen?.[0])
+   if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw Error()
+   const link=make('a',profile.mail_quelle?'Quelle öffnen':'Studio-Website öffnen')
+   link.href=url.href
+   link.target='_blank'
+   link.rel='noopener noreferrer'
+   source.append(link)
+  }catch{
+   source.textContent=valid?'Adresse aus dem Studioprofil':'Keine Adresse hinterlegt. '
+   if(!valid){
+    const find=make('a','Kontakt im Internet suchen')
+    find.target='_blank'
+    find.rel='noopener noreferrer'
+    find.href='https://www.google.ch/search?q='+encodeURIComponent([r[1],r[2],'Kontakt E-Mail'].join(' '))
+    source.append(find)
+   }
+  }
+ }catch{
+  if(version===mailVersion)source.textContent='Verbindung unterbrochen. Adresse direkt eingeben.'
+ }
+}
+el('copyMail').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText(el('mailBody').value)
+  el('copyInfo').textContent='Text kopiert'
+ }catch{
+  el('mailBody').select()
+  el('copyInfo').textContent='Text markiert. Im Menü «Kopieren» wählen.'
+ }
+}
+function writeMail(r){
+ const name=r[1]
+ const phase=stage(r)
+ const index=['','contact','interest','booked','demo','offer','decision','won','lost','later'].indexOf(phase)
+ const first=el('mailFirst'),body=el('mailBody'),choice=el('mailChoice')
+ el('mailName').textContent=name
+ prepareAddress(r)
+ first.value=''
+ choice.selectedIndex=Math.max(0,index)
+ const greeting=()=>'Hoi '+(first.value.trim()||'zusammen')
+ first.oninput=()=>{body.value=body.value.replace(/^Hoi [^\n]*/,greeting)}
+ function fill(){
+  const [,subject,text]=templates[choice.selectedIndex]
+  el('mailSubject').value=subject.replaceAll('{Gym}',()=>name)
+  body.value=greeting()+'\n\n'+text.replaceAll('{Gym}',()=>name)+'\n\nBeste Grüsse\n'+(isSeverin?'Severin':'Chris')+'\nPrometheus'
+ }
+ choice.onchange=fill
+ fill()
+ el('mailbox').showModal();el('mailbox').scrollTop=0
+}
+el('mailBack').onclick=()=>el('mailbox').close()
+el('mailForm').onsubmit=e=>{
+ e.preventDefault()
+ const recipient=encodeURIComponent(el('mailTo').value.trim()).replace('%40','@')
+ const body=el('mailBody').value.replace(/\n/g,'\r\n')
+ location.href='mailto:'+recipient+'?subject='+encodeURIComponent(el('mailSubject').value)+'&body='+encodeURIComponent(body)
 }

@@ -14,9 +14,9 @@ button,input{font:inherit;border:1px solid #bec9d6;border-radius:12px;min-height
 button{cursor:pointer;font-weight:650}button:disabled{opacity:.65}input{width:100%}form{max-width:420px;margin:12vh auto}#login button[type=submit],button[aria-current=true]{background:#182941;color:white}#login button{width:100%;margin-top:16px}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}aside{position:sticky;top:0;background:#f4f6f9;padding:10px 0;z-index:2}
 #list .studio{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;margin:0 0 8px;min-height:78px;overflow-wrap:anywhere}
-#list .studio:after{content:"Kenne ich";padding:7px 9px;border:1px solid #8091a6;border-radius:10px;font-size:1.0625rem;flex:none;text-align:center}
+#list .studio:after{content:"Übernehmen";padding:7px 9px;border:1px solid #8091a6;border-radius:10px;font-size:1.0625rem;flex:none;text-align:center}
 #list [aria-pressed=true]{background:#e2f6ec;border-color:#207956}
-#list .studio[aria-pressed=true]:after{background:#166448;color:white;content:"✓ Bekannt";border-color:#166448}
+#list .studio[aria-pressed=true]:after{background:#166448;color:white;content:"✓ Übernommen";border-color:#166448}
 small{display:block;color:#495c73;font-weight:450;font-size:1.125rem}output{display:block;font-size:1.125rem;margin-top:8px;color:#186446}#error,#loginerror{color:#982a16;font-weight:bold}#more{width:100%}
 
 nav button:last-child{grid-column:span 2}
@@ -141,10 +141,117 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 #contract{background:white;border-radius:12px;margin:12px 0}
 #contract button{margin:10px 0;background:#116448;color:white;text-align:center}
 #contract button:before{content:none}
+
+#account,#mailbox input,#mailbox select,#mailbox textarea{width:100%;font:inherit;font-size:1rem;padding:10px;border:1px solid #acbacb;border-radius:10px;background:white;color:#15263e}
+#account{margin-bottom:14px;min-height:48px}
+#mailbox{color:#15263e;width:min(95vw,600px);border:0;border-radius:16px;max-height:92dvh}
+#mailbox form{margin:0;max-width:none;font-size:1rem}
+#mailbox label{display:block;margin:10px 0}
+#mailbox button{margin:4px 0}
+#mailbox textarea{resize:vertical;line-height:1.45}
+#dateButton{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:8px;width:100%}
+#dateButton::after{content:'';display:block;width:16px;height:15px;border:2px solid currentColor;border-radius:4px;background:linear-gradient(currentColor,currentColor) center 3px/100% 2px no-repeat}
+#dateError{font-size:14px;color:#a42d26}
+#dateError:empty{display:none}
+#calendar{width:min(410px,96%);padding:20px}
+#calendar .month{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px;margin:14px 0}
+#calendar h3{display:block;font-size:17px}
+#calendar h3:before{display:none}
+#calendar .month button{font-size:24px;padding:0}
+#weekdays,#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+#weekdays{font-size:13px;font-weight:650;color:#5a6c85;margin-bottom:5px}
+#days button{min-height:44px;padding:0;border-color:transparent;font-weight:500;font-variant-numeric:tabular-nums}
+#days button:hover{background:#edf3fb}
+#days [aria-current=date]{border-color:#2d659d;color:#154674;font-weight:750}
+#days button[aria-pressed=true]{background:#193352;color:white}
+#days button:focus-visible{outline-offset:0;outline-width:2px}
+#shortcuts{margin-top:16px;border-top:1px solid #dfe6f0;padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#shortcuts button{font-size:14px;padding:8px 4px}
+#shortcuts button:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:500px){
+ #form,#message{gap:16px}
+ #outcomes{gap:8px}
+ #outcomes button{font-size:14px}
+ #calendar{padding:14px}
+ #days,#weekdays{gap:3px}
+ #days button{min-height:42px}
+ #notes select,#notes input{font-size:16px}
+ #mailForm .row:last-of-type{display:grid;grid-template-columns:1fr}
+}
+
+#calendar{border:0;border-radius:20px;max-height:94dvh;color:#152237;overflow:auto}
+#calendar::backdrop,#mailbox::backdrop{background:#101f36a8}
+#calendar button{min-height:44px;font-size:16px}
+#calendar .row,#mailForm .row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#calendar h2,#mailbox h2{flex:1;margin:0;font-size:1.2rem;overflow-wrap:anywhere}
+#notes #dateButton{margin-top:7px;padding:10px 12px;font-size:1.06rem}
+#notes #done{margin:12px 0 0}
+#notes footer .actions{gap:14px}
+#notes input[type=hidden]{display:none}
+#mailForm{display:grid;gap:16px;min-width:0}
+#mailForm label,#mailForm button{margin:0}
+#mailForm label{display:grid;gap:6px;min-width:0}
+#mailForm .row label{min-width:0;flex:1 1 190px}
+#mailForm .row button{flex:1 1 180px}
+#mailForm #mailBack,#mailForm #restoreMail{flex:none}
+#mailForm textarea{line-height:1.5;font-weight:400}
+#mailForm .actions{border-top:1px solid #d6deea;padding-top:16px}
+#mailForm #mailSource:empty,#mailForm #copyInfo:empty{display:none}
+#mailForm .actions button[type=submit]{background:#192d47;color:white}
+#mailForm input,#mailForm select,#mailForm textarea{min-width:0}
+#mailForm .row small{flex:1;overflow-wrap:anywhere}
+#account{color:#17283f}
+#list .compose{width:calc(100% - 24px);margin:14px 12px}
+#list .compose::after{content:none}
+#mailForm .row.actions{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+#mailForm .actions button{min-height:48px}
+#calendar #days button{min-width:0;padding:0}
+#mailbox form{gap:18px}
+#mailbox #mailFirst,#mailbox #mailTo{min-width:0}
+#mailbox #mailSource a{color:#174f79}
+@media(max-width:520px){
+ #mailForm .row.actions{grid-template-columns:1fr}
+ #mailbox{padding:14px}
+ #mailForm .row label{flex-basis:100%}
+}
+#mailForm .row:has(#mailSource){display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+#mailForm .row #mailSource{flex:1 1 200px;min-width:0}
+#mailForm .row #restoreMail{flex:0 1 auto;padding:10px 12px}
+#mailbox #mailSubject{font-size:1rem}
+#calendar #days button{font-size:1rem}
+@media(max-width:500px){
+ #mailForm .row:has(#mailSource){display:grid;grid-template-columns:1fr}
+ #mailForm .actions{display:grid;grid-template-columns:1fr}
+ #mailForm #mailBody{height:32dvh;min-height:180px}
+}
+#notes #contactMail{margin-top:16px}
+#pipelineTools{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+#pipelineTools select{flex:auto;min-width:0;background:white;min-height:44px;font:inherit;border:1px solid #bec9d6;border-radius:12px;padding:8px}
+.pipeline #list{display:block;font:16px/1.45 system-ui,sans-serif}
+.pipeline .lane{min-width:0;background:#e8edf4;border-radius:16px;padding:12px;margin-bottom:12px}
+.pipeline .lane h2{margin:0;display:flex;gap:8px;align-items:center;font-size:1rem}
+.pipeline .lane h2:before{content:'';border-radius:50%;height:10px;width:10px;background:var(--tone)}
+.pipeline .lane h2 span{margin-left:auto;background:white;border-radius:6px;padding:2px 6px}
+.pipeline .lane small{font-size:.92rem;margin:4px 0}
+.pipeline #list .lead{display:grid;gap:8px;background:white;padding:15px;margin-top:12px;width:100%;text-align:left;overflow-wrap:anywhere;box-shadow:0 2px 5px #1522370d;border-color:#dbe3ee;font-weight:450;font-size:1rem}
+.pipeline .lead small{margin:0 0 6px}
+.pipeline .lead>span:last-child{border-top:1px solid #dfe5ec;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px;padding-top:12px;font-size:.86rem}
+.pipeline .lead time{background:#edf1f8;padding:4px 7px;border-radius:7px}
+.pipeline .lead .overdue{background:#ffe5e2;color:#942721}
+.pipeline .lead .dueToday{background:#fff0d6;color:#894309}
+@media(min-width:1100px){
+ body.pipeline{max-width:1640px;padding-inline:3%}
+ .pipeline #list{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:13px}
+ .pipeline .lane[hidden],.pipeline .lane{display:block!important;grid-column:span 3}
+ .pipeline .lane:nth-child(n+6){grid-column:span 5;border-top:3px solid var(--tone)}
+ #lanePicker{display:none}
+}
 </style>
 <div id="photos" aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
-<form id="login"><img src="/christian_leads/coach-white.png" alt="Prometheus" width="600" height="110"><h1>Hoi Christian</h1>
+<form id="login"><img src="/christian_leads/coach-white.png" alt="Prometheus" width="600" height="110"><h1>Prometheus Sales</h1>
+<label for="account">Zugang</label>
+<select id="account" autocomplete="username"><option value="chris">Chris</option><option value="severin">Severin</option></select>
 <label for="pw">Passwort</label>
 <div class="field"><input type="password" id="pw" autocomplete="current-password" placeholder="••••••••" required>
 <button id="eye" type="button" aria-label="Passwort anzeigen" aria-pressed="false" aria-controls="pw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
@@ -167,16 +274,20 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <select id="stageFilter" aria-label="Nach Verkaufsphase filtern"></select>
 <details><summary>Vertriebsübersicht</summary><div id="report"></div></details>
 </section>
+<div hidden id="pipelineTools"><button id="displayMode">Pipeline anzeigen</button><select id="lanePicker" aria-label="Verkaufsphase wählen"></select></div>
 <p id="info"></p><div id="list"></div><button id="more">Weitere anzeigen</button>
 </main>
 <dialog id="talk" aria-labelledby="gymTitle">
 <form id="notes">
 <h2 id="gymTitle" tabindex="-1" autofocus></h2>
+<button id="contactMail" type="button">Mail verfassen</button>
 <label>Was wurde besprochen?<textarea id="entry" rows="2" maxlength="1200" placeholder="Kurze Notiz …"></textarea></label>
-<label>Nächster Schritt<input name="aktion" maxlength="200" placeholder="Eigene Aufgabe oder unten wählen"></label>
-<div class="quick" id="steps"><button type="button">Rückruf</button><button type="button">Demo mit Daniele</button><button type="button">Offerte senden</button><button type="button">Später melden</button></div>
-<label>Wann?<input type="date" name="datum"></label>
-<div class="quick" id="dates"><button type="button">Morgen</button><button type="button">In einer Woche</button></div>
+<label>Nächster Schritt<select id="nextStep"></select></label>
+<label hidden>Eigene Aufgabe<input name="aktion" maxlength="200" placeholder="Eigene Aufgabe oder unten wählen"></label>
+<label id="dateText" for="dateButton">Termin</label>
+<input type="hidden" name="datum">
+<button type="button" id="dateButton" aria-haspopup="dialog" aria-describedby="dateError"></button>
+<p id="dateError" role="alert"></p>
 <button type="button" id="done">Aufgabe erledigt · Termin löschen</button><label>Wie weit sind wir?<select id="phase"></select></label>
 <label>Wer entscheidet?<input name="entscheid" maxlength="200" placeholder="Name oder Funktion"></label>
 <details><summary id="historyTitle">Verlauf</summary><div id="log"></div></details>
@@ -198,5 +309,24 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 </details><footer><div role="alert" id="noteError"></div><div class="actions"><button type="button" id="cancel">Zurück</button><button type="submit">Speichern</button></div></footer>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=sales3"></script>
+<dialog id="calendar" aria-labelledby="calendarTitle">
+<div class="row"><h2 id="calendarTitle">Termin</h2><button type="button" id="calendarBack">Zurück</button></div>
+<div class="month"><button type="button" id="previousMonth" aria-label="Vorheriger Monat">‹</button><h3 id="monthName" aria-live="polite"></h3><button type="button" id="followingMonth" aria-label="Nächster Monat">›</button></div>
+<div id="weekdays" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+<div id="days" role="group" aria-labelledby="monthName"></div>
+<div id="shortcuts"><button id="sameDay">Heute</button><button id="tomorrow">Morgen</button><button id="nextWeek">In einer Woche</button><button id="clearDate">Termin entfernen</button></div>
+</dialog>
+<dialog id="mailbox">
+<form id="mailForm" autocomplete="off">
+<div class="row"><h2 id="mailName"></h2><button id="mailBack" type="button">Zurück</button></div>
+<label>Vorlage<select id="mailChoice"></select></label>
+<div class="row"><label>Vorname<input id="mailFirst" maxlength="60" placeholder="Optional"></label><label>E-Mail<input id="mailTo" autocomplete="off" placeholder="Direkte Adresse eingeben" required type="email"></label></div>
+<div class="row"><small id="mailSource" role="status"></small><button type="button" hidden id="restoreMail">Studioadresse einsetzen</button></div>
+<label>Betreff<input id="mailSubject" required maxlength="200"></label>
+<label>Nachricht<textarea id="mailBody" rows="11" required></textarea></label>
+<div class="row actions"><button type="button" id="copyMail">Text kopieren</button><button type="submit">Im Mailprogramm öffnen</button></div>
+<small role="status" id="copyInfo"></small>
+</form>
+</dialog>
+<script src="/christian_leads/app.js?v=sales869"></script>
 </html>

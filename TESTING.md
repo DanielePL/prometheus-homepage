@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Prometheus Sales Team
+- [ ] Mit beiden Konten «Studios» öffnen und dasselbe Teststudio übernehmen. Nur der erste Zugriff soll es unter «Kontakte» sehen, auch bei «Auf Hold». Gesprächsnotizen und der Vertriebsvertrag bleiben bei der zuständigen Person.
+- [ ] Unter «Kontakte» zwischen Liste und Pipeline wechseln. Nächsten Schritt, Wiedervorlage über Monatswechsel und selbst ergänzte E-Mail-Adresse beim Vorlagenwechsel prüfen. Das Mailprogramm mit einem Entwurf öffnen und den Entwurf schliessen. Automatisierte Vorprüfung mit `node scripts/studio-team.cjs` und `node scripts/christian-sales.cjs`.
+
 ### 2026-12-29 · Einheitliche Teamporträts
 - ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360 und 1440 px). Alle sieben WebP-Porträts laden auf den vier Sprachversionen, auf About und auf der Mindbody-Seite. Kein horizontaler Überlauf. Bildausschnitte am Desktop geprüft.
 

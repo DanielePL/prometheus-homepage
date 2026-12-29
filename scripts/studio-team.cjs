@@ -1,0 +1,70 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const { JSDOM } = require('jsdom')
+
+const read = file => fs.readFileSync('public/christian_leads/' + file, 'utf8')
+const {window: w} = new JSDOM(read('index.html'), {
+  url:'https://example.test/christian_leads/?konto=severin',runScripts:'outside-only'
+})
+const id = key => w.document.getElementById(key)
+const tab = i => w.document.querySelectorAll('nav button')[i].click()
+const ready = () => new Promise(resolve=>setImmediate(resolve))
+w.scrollTo=()=>{}
+w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
+w.HTMLDialogElement.prototype.close=function(){this.open=false}
+const list = [
+ ['1','Teststudio','Zürich','ZH',false,true,[],{},'v1'],
+ ['2','Fitness Test','Bern','BE',false,false,[]]
+]
+let loginMethod
+let completeProfile
+const contact = new Promise(resolve=>{completeProfile=resolve})
+w.fetch=async (url,options)=>{
+ const method=url.split('/').pop()
+ const params=JSON.parse(options.body)
+ let data
+ if(params.p_pass){
+  loginMethod=method
+  data={token:'qa',liste:list}
+ }else if(method==='studio_profil')data=await contact
+ else if(method==='studio_sales')data={ok:true,sales:{}}
+ else if(params.p_wahl)data={ok:false,belegt:true}
+ else data={token:'qa',liste:list}
+ return {ok:true,json:async()=>data}
+}
+;(async()=>{
+ w.eval(read('app.js'))
+ assert.equal(id('account').value,'severin')
+ id('pw').value='fixture'
+ await id('login').onsubmit({preventDefault(){},target:id('login')})
+ assert.equal(loginMethod,'studio_severin')
+ assert.equal(id('list').children.length,2)
+ tab(3)
+ assert(id('contract').hidden)
+ tab(1)
+ assert(w.document.querySelector('.lead'))
+ id('displayMode').click()
+ w.document.querySelector('.compose').click()
+ const to=id('mailTo')
+ to.value='leitung@example.org'
+ to.dispatchEvent(new w.Event('input'))
+ completeProfile({mail:'info@example.org',website:'https://example.org/'})
+ await ready()
+ assert.equal(to.value,'leitung@example.org')
+ id('restoreMail').click()
+ assert.equal(to.value,'info@example.org')
+ id('mailBack').click()
+ w.document.querySelector('.talkButton').click()
+ id('phase').value='later'
+ id('phase').dispatchEvent(new w.Event('change'))
+ id('dateButton').click()
+ id('nextWeek').click()
+ assert.match(id('notes').elements.datum.value,/^\d{4}-\d{2}-\d{2}$/)
+ id('talk').close()
+ tab(2)
+ await ready()
+ await w.document.querySelector('[aria-pressed=false].studio').onclick()
+ assert.equal(id('list').children.length,1)
+ assert.match(id('error').textContent,/vergeben/)
+ console.log('Studios · Anmeldung, Übernahme, Empfänger und Kalender OK')
+})().finally(()=>w.close())
