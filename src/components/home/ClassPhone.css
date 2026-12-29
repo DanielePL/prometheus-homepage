@@ -1,0 +1,31 @@
+.class-phone {
+  color-scheme:light; width:min(100%,328px); flex:none; margin:auto; box-sizing:border-box;
+  background:#f6f6f8; color:#1b1c21; border:6px solid #222328; border-radius:38px;
+  padding:0 12px; box-shadow:0 18px 38px #25180725; font:14px/1.3 var(--font-body);
+}
+.class-phone button { color:inherit; font-weight:600; border-radius:10px; cursor:pointer }
+.class-phone :focus-visible { outline:2px solid #1e59a7; outline-offset:1px }
+.cp-status,.cp-head,.cp-card div,.cp-card span { display:flex; align-items:center; gap:4px }
+.cp-status { height:36px; position:relative; padding:0 8px; font-size:12px; font-weight:700 }
+.cp-status i { margin-right:auto }
+.cp-status i:after { content:''; position:absolute; width:30%; height:21px; top:6px; left:35%; background:#222328; border-radius:15px }
+.cp-head,.cp-card div { justify-content:space-between }
+.cp-head { margin:6px 0 12px; color:#65666e }
+.cp-head strong { font-size:23px; letter-spacing:-.05em; color:#17181b }
+.cp-tabs,.cp-days { display:grid; grid-template-columns:repeat(2,1fr); gap:4px }
+.cp-tabs { background:#e8e8ed; border-radius:12px; padding:3px; font-size:13px }
+.cp-tabs button { min-height:36px }
+.cp-tabs button[aria-pressed=true] { background:white; box-shadow:0 1px 5px #0001 }
+.cp-days { grid-template-columns:repeat(5,1fr); margin-top:12px }
+.cp-days button { background:white; padding:7px 0; font-size:12px }
+.cp-days strong { display:block; font-size:19px }
+.cp-days button[aria-pressed=true],.cp-card button { background:#c64808; color:white }
+.cp-notice { padding:12px 0 6px; font-size:12px; font-weight:700; color:#98400e }
+.cp-list { height:clamp(265px,44vh,366px); overflow:auto; scrollbar-width:thin; padding:3px }
+.cp-card { background:white; border-radius:15px; padding:11px 12px; box-shadow:0 3px 8px #17263b09; margin-bottom:9px }
+.cp-card small { font-size:13px; color:#595962 }
+.cp-card strong { display:block; margin:2px 0; font-size:17px }
+.cp-card button { min-height:40px; padding:0 10px; font-size:13px }
+.cp-card button.cp-outline { color:#a03c08; border:1px solid #ed9e72; background:white }
+.cp-card span { font-size:13px; font-weight:600 }
+.cp-foot { text-align:center; font-size:11px; color:#54545b; padding:12px 0 15px }

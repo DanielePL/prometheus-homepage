@@ -1,3 +1,4 @@
+import ClassPhone from './ClassPhone'
 import { useState } from 'react'
 import { Fan } from '../enterprise/Demos'
 import { SIGNUP_STUDIO } from '../../lib/links'
@@ -7,7 +8,7 @@ import './StudioDay.css'
 const steps = [
   ['Class schedule', 'Six classes before lunch.', 'See which classes are filling up and where a second session might help. Each class has its own capacity, instructor and waiting list.', [
     ['06:00', 'Power yoga', '16 / 18'], ['06:30', 'Reformer', '10 / 10'], ['07:00', 'Strength', '12 / 16'], ['08:00', 'Reformer', '10 / 10'], ['09:00', 'Barre', '14 / 16'], ['10:30', 'Mat Pilates', '18 / 20']]],
-  ['Mobile booking', 'Mia books on her phone.', 'Members open your public schedule on their phone. They can book a place or join the waitlist when a class fills up. The client app also gives them their training plans on iPhone and Android.', [
+  ['Mobile booking', 'Book a group class on your phone.', 'Try Tuesday at 06:00. Book a spot in Power yoga or join the waitlist for Reformer at 06:30. Open My classes to see both.', [
     ['06:00', 'Power yoga', '2 places'], ['06:30', 'Reformer', 'Join waitlist'], ['07:00', 'Strength', '4 places']]],
   ['Front desk', 'Two letters bring up Mia.', 'Your receptionist can check Mia in, see her membership and spot an open balance while the instructor gets the room ready.', [
     ['06:18', 'Ella Chen', 'Checked in'], ['06:20', 'Mia Reed', 'Active pack'], ['06:21', 'Lara Diaz', 'Checked in']]],
@@ -59,17 +60,22 @@ export default function StudioDay() {
     </div>
     <section className="sd-day" id="studio-day" tabIndex={-1} aria-label="Interactive studio example">
       <div className="sd-tabs">{names.map((name,i) => <button key={name} aria-pressed={i===active} onClick={() => show(i)}>{name}</button>)}</div>
-      <div className="sd-grid">
+      {active!==1 && <div className="sd-grid">
         <div aria-live="polite">
           <span className="eyebrow">Studio Light · Example</span>
           <h2>{moved ? 'Mia gets the last spot.' : steps[active][1]}</h2>
           <p>{moved ? 'Mia moves onto the class list. Her pack now has two credits left. Anna moves to the front of the waitlist. The class is back to ten.' : steps[active][2]}</p>
           {active===3 && <button className="btn btn-primary" onClick={()=>move(!moved)}>{moved ? 'Reset example' : 'Simulate a cancellation'}</button>}
         </div>
-        <div className={'sd-panel'+(active===1?' sd-phone':'')}>
-          <Preview index={active} moved={moved}/>
-          {active===1 && <img src="/images/coach/app-mobile-training.webp" alt="Training plans in the Prometheus mobile app"/>}
+        <div className="sd-panel"><Preview index={active} moved={moved}/></div>
+      </div>}
+      <div className="sd-grid studio-pocket">
+        <div>
+          <span className="eyebrow">Mobile booking · iPhone and Android</span>
+          <h2>{steps[1][1]}</h2>
+          <p>{steps[1][2]}</p>
         </div>
+        <ClassPhone />
       </div>
     </section>
   </>

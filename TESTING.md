@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Mobile Gruppenbuchung
+- ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360, 768, 1024 und 1440 px). Helle englische Kursdemo, Tageswahl, Buchen, Warteliste, My classes und Stornieren geprüft.
+
 ### 2026-12-29 · Studio Light und Teamzugang
 - ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360, 768, 1024 und 1440 px). Vier Fächerkarten, Kursabsage und Zurücksetzen, mobile App-Bilder, Team, FAQ und Seitenbreite geprüft. Enterprise und Mindbody separat geprüft.
 

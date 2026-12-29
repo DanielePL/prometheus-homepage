@@ -208,15 +208,6 @@ export default function StudiosPage() {
           <HomeNav signup={SIGNUP_STUDIO} teamHref="#team" />
           <main className="studio-page">
           <StudioDay />
-          <section className="studio-pocket">
-            <img src="/images/coach/app-mobile-workout.webp" loading="lazy" alt="Workout in the Prometheus client app" />
-            <div>
-              <span className="eyebrow">On iPhone and Android</span>
-              <h2>Between classes, the plan goes home with them.</h2>
-              <p>Members can book from your public schedule on their phone. In the free client app, they can follow a workout you assigned and log each set before they see you again.</p>
-              <a href="#studio-day" className="btn btn-secondary">Explore the demo ↑</a>
-            </div>
-          </section>
               <Section id="included">
                 <SectionHeader
                   align="left"
