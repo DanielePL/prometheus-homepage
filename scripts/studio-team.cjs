@@ -20,6 +20,7 @@ const club = {sport:'Eishockey',land:'CH',prioritaet:1,ligen:['Testliga'],teams:
  personen:[{rolle:'Head Coach',name:'QA Muster',funktion:'Head Coach',team:'Testteam',quelle:'https://example.org/'}],
  quellen:['https://example.org/'], stand:'2026-12-29'}
 let loginMethod
+const saved=[]
 let completeProfile
 const contact = new Promise(resolve=>{completeProfile=resolve})
 w.fetch=async (url,options)=>{
@@ -34,6 +35,10 @@ w.fetch=async (url,options)=>{
  }else if(method==='studio_vereine')data={ok:true,vereine:{'3':club,'4':{...club,sport:'Fussball'}},
    team:[{id:'5',name:'QA Partner',phase:'waiting',leitung:'Testleitung',stand:'Noch offen',aktion:'Rückmeldung prüfen',produkt:'Enterprise'}]}
  else if(method==='studio_profil')data=await contact
+ else if(method==='studio_sales'&&params.p_id){
+  saved.push(params)
+  data={ok:true,revision:'v'+(saved.length+1),sales:{phase:params.p_phase,log:[{note:params.p_notiz,data:params.p_daten}]}}
+ }
  else if(method==='studio_sales')data={ok:true,sales:{'4':{phase:'demo'}}}
  else if(params.p_wahl&&params.p_id==='3')data={ok:true,revision:'verein',daten:{aktion:'Sportleitung anrufen',datum:'2027-01-08'}}
  else if(params.p_wahl)data={ok:false,belegt:true}
@@ -89,6 +94,11 @@ w.fetch=async (url,options)=>{
  assert.match(id('list').textContent,/Testclub/)
  assert.doesNotMatch(id('list').textContent,/Teststudio/)
  tab(1)
+ Array.from(w.document.querySelectorAll('.clubRecord button')).find(b=>b.textContent==='Mail verfassen').click()
+ assert.equal(id('mailTone').value,'sie')
+ assert.match(id('mailBody').value,/^Guten Tag\n/)
+ assert.equal(id('mailPeople').children.length,1)
+ id('mailBack').click()
  id('roleFilter').value='Athletik'
  id('roleFilter').onchange()
  assert.equal(id('list').children.length,0)
@@ -109,7 +119,58 @@ w.fetch=async (url,options)=>{
  assert.equal(to.value,'leitung@example.org')
  id('restoreMail').click()
  assert.equal(to.value,'info@example.org')
- id('mailBack').click()
+ // Studio: informal, full sender block, phone only from this device.
+ assert.equal(id('mailTone').value,'du')
+ assert.match(id('mailBody').value,/^Hoi zusammen\n/)
+ assert.match(id('mailBody').value,/Severin Blindenbacher\nLeitung Prometheus Teams\nPeakforce GmbH\n/)
+ id('mailPhone').value='+41 00 000 00 00'
+ id('mailPhone').oninput()
+ assert.match(id('mailBody').value,/8702 Zollikon\n\+41 00 000 00 00\nprometheus.coach$/)
+ id('mailTone').value='sie';id('mailTone').onchange()
+ for(const option of Array.from(id('mailChoice').options)){
+  id('mailChoice').value=option.value;id('mailChoice').onchange()
+  assert.match(id('mailBody').value,/^Guten Tag\n/)
+  assert.doesNotMatch(id('mailSubject').value+id('mailBody').value,/\b(du|dir|dich|dein\w*|ihr|euch|eure?\w*)\b|\{Gym\}/)
+ }
+ id('mailFirst').value='QA Muster';id('mailFirst').oninput()
+ assert.match(id('mailBody').value,/^Guten Tag QA Muster\n/)
+ // Edited text survives when the change of tone is declined.
+ id('mailBody').value+=' x';w.confirm=()=>false
+ id('mailTone').value='du';id('mailTone').onchange()
+ assert.equal(id('mailTone').value,'sie');assert.match(id('mailBody').value,/ x$/)
+ assert(id('mailSent').hidden)
+ await id('copyMail').onclick()
+ assert.equal(id('mailSent').hidden,false)
+ assert.equal(saved.length,0)
+ await id('sentYes').onclick()
+ assert.equal(saved[0].p_phase,'contact')
+ assert.match(saved[0].p_notiz,/^Mail gesendet: .+\nAn: info@example.org$/)
+ assert.equal(saved[0].p_daten.aktion,'Mail nachfassen')
+ assert(![0,6].includes(new Date(saved[0].p_daten.datum).getUTCDay()))
+ assert.equal(id('mailbox').open,false)
+ // An open lead cannot be saved without step and date.
+ w.document.querySelector('.talkButton').click()
+ id('done').click()
+ const submit=()=>id('notes').onsubmit({preventDefault(){}})
+ await submit()
+ assert.match(id('noteError').textContent,/nächsten Schritt/)
+ id('nextStep').value='Zurückrufen';id('nextStep').onchange()
+ await submit()
+ assert.match(id('dateError').textContent,/Datum/)
+ assert.equal(saved.length,1)
+ id('dateButton').click();id('tomorrow').click()
+ await submit()
+ assert.equal(saved.length,2);assert.equal(id('talk').open,false)
+ // Mail from an open conversation keeps the typed note and a planned step.
+ w.document.querySelector('.talkButton').click()
+ id('entry').value='Notiz'
+ id('contactMail').click()
+ await id('copyMail').onclick()
+ assert.match(id('mailFollow').selectedOptions[0].textContent,/Geplant lassen: Zurückrufen/)
+ await id('sentYes').onclick()
+ assert.equal(saved[2].p_daten.aktion,'Zurückrufen')
+ assert(id('talk').open);assert.equal(id('entry').value,'Notiz')
+ id('talk').close()
  w.document.querySelector('.talkButton').click()
  id('phase').value='later'
  id('phase').dispatchEvent(new w.Event('change'))

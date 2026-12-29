@@ -320,6 +320,10 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 #list button.teamCard:hover{border-color:#6588af}
 #list button.teamCard:focus-visible{outline:3px solid #2564b4;outline-offset:2px}
 #list button.teamCard>span:last-child{font-weight:650;color:#234e7e}
+#mailSent{display:grid;gap:12px;padding:16px;border-radius:12px;background:#e2f6ec}
+#mailSent #sentYes{background:#116448;color:white}
+#sentError:empty{display:none}
+#mailForm .row:not(.actions)>label:only-child{flex:1 1 100%}
 </style>
 <div id="photos" hidden aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
@@ -388,7 +392,7 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <input type="hidden" name="datum">
 <button type="button" id="dateButton" aria-haspopup="dialog" aria-describedby="dateError"></button>
 <p id="dateError" role="alert"></p>
-<button type="button" id="done">Aufgabe erledigt · Termin löschen</button><label>Wie weit sind wir?<select id="phase"></select></label>
+<button type="button" id="done">Aufgabe erledigt · Nächsten Schritt planen</button><label>Wie weit sind wir?<select id="phase"></select></label>
 <label>Wer entscheidet?<input name="entscheid" maxlength="200" placeholder="Name oder Funktion"></label>
 <details><summary id="historyTitle">Verlauf</summary><div id="log"></div></details>
 <details id="extra"><summary>Weitere Informationen</summary>
@@ -420,13 +424,21 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <form id="mailForm" autocomplete="off">
 <div class="row"><h2 id="mailName"></h2><button id="mailBack" type="button">Zurück</button></div>
 <label>Vorlage<select id="mailChoice"></select></label>
-<div class="row"><label>Vorname<input id="mailFirst" maxlength="60" placeholder="Optional"></label><label>E-Mail<input id="mailTo" autocomplete="off" placeholder="Direkte Adresse eingeben" required type="email"></label></div>
+<div class="row"><label>Ansprache<select id="mailTone"><option value="sie">Sie</option><option value="du">Du</option></select></label><label>Name in der Anrede<input id="mailFirst" list="mailPeople" autocomplete="off" maxlength="60" placeholder="Optional"></label><datalist id="mailPeople"></datalist></div>
+<div class="row"><label>E-Mail<input id="mailTo" autocomplete="off" placeholder="Direkte Adresse eingeben" required type="email"></label></div>
 <div class="row"><small id="mailSource" role="status"></small><button type="button" hidden id="restoreMail">Studioadresse einsetzen</button></div>
 <label>Betreff<input id="mailSubject" required maxlength="200"></label>
 <label>Nachricht<textarea id="mailBody" rows="11" required></textarea></label>
+<label>Deine Telefonnummer in der Signatur<input id="mailPhone" type="tel" maxlength="30" autocomplete="tel" placeholder="Bleibt auf diesem Gerät gespeichert"></label>
 <div class="row actions"><button type="button" id="copyMail">Text kopieren</button><button type="submit">Im Mailprogramm öffnen</button></div>
 <small role="status" id="copyInfo"></small>
+<section id="mailSent" aria-label="Versand festhalten" hidden>
+<strong>Hast du die Mail gesendet?</strong>
+<label>Wie geht es weiter?<select id="mailFollow"></select></label>
+<div class="row"><button type="button" id="sentNo">Nicht gesendet</button><button type="button" id="sentYes">Ja, festhalten</button></div>
+<small role="alert" id="sentError"></small>
+</section>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=session880"></script>
+<script src="/christian_leads/app.js?v=mail881"></script>
 </html>

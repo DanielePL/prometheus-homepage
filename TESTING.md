@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Sales Team · Nächster Schritt, Mailversand und Signatur
+- ✅ 2026-12-29, Claude im Auftrag von Daniele (Playwright Chromium, lokal, Testdaten, 320, 390 und 1400 px; dazu beide Prüfskripte). Offener Lead speichert nur mit Schritt und Termin. Mail festhalten setzt Verlauf, Phase und Nachfassen. Alle Vorlagen in Du und Sie, Vereine starten mit Sie, Signatur vollständig.
+- [ ] Severin am eigenen Gerät: Telefonnummer eintragen, eine Mail im Mailprogramm öffnen und nach dem Versand «Ja, festhalten» tippen.
+
 ### 2026-12-29 · Sales Team · Teamkarten öffnen
 - ✅ 2026-12-29, Codex (lokal, Testdaten). Karte auf Home und in der Liste öffnen, Zuständigkeit und nächsten Schritt prüfen, Dialog schliessen.
 

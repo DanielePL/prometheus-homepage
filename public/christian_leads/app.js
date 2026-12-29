@@ -156,10 +156,19 @@ window.addEventListener('beforeunload',event=>{
 notes.onsubmit=async e=>{
  e.preventDefault()
  if(busy||!salesReady)return
- if(el('phase').value==='later'&&!notes.elements.datum.value){
-  el('dateError').textContent='Bitte ein Datum für die Wiedervorlage wählen.'
-  el('dateButton').focus()
-  return
+ // An open lead without a next step and date would never show up under "Heute".
+ el('noteError').textContent=''
+ if(!['won','lost'].includes(el('phase').value)){
+  if(!notes.elements.aktion.value.trim()){
+   el('noteError').textContent='Bitte den nächsten Schritt wählen.'
+   ;(nextStep.value==='__custom__'?action:nextStep).focus()
+   return
+  }
+  if(!notes.elements.datum.value){
+   el('dateError').textContent=el('phase').value==='later'?'Bitte ein Datum für die Wiedervorlage wählen.':'Bitte ein Datum für den nächsten Schritt wählen.'
+   el('dateButton').focus()
+   return
+  }
  }
  const d=values(), sales=extras()
  d.preis=d.preis.replace(/[’'\s]/g,'').replace(',','.')
@@ -892,8 +901,11 @@ function showSales(r){
  el('phase').value=stage(r)
  el('deadline').value=s.deadline||''
  el('monthly').value=s.monthly??''
- el('historyTitle').textContent='Verlauf · '+log.length
  el('log').parentElement.open=false
+ showLog(log)
+}
+function showLog(log){
+ el('historyTitle').textContent='Verlauf · '+log.length
  el('log').replaceChildren(...log.slice().reverse().map(e=>{
   const d=e.data||{}
   return make('p',[e.at?new Date(e.at).toLocaleString('de-CH',{timeZone:'Europe/Zurich'}):'Bisheriger Stand',phases[e.phase],e.note,d.problem,d.software,d.preis&&'Bisher CHF '+d.preis+' / '+d.periode,d.offen&&'Wechsel '+d.offen+'/10',d.druck&&'Druck '+d.druck+'/10',d.entscheid,d.frist,d.aktion,swiss(d.datum),e.deadline&&'Kündigung '+swiss(e.deadline),e.monthly!=null&&money(e.monthly)+' / Monat'].filter(Boolean).join('\n'))
@@ -1029,6 +1041,7 @@ el('done').onclick=()=>{
  notes.elements.aktion.value=''
  notes.elements.datum.value=''
  refreshSteps()
+ nextStep.focus()
 }
 
 // Only fetch the private document when Christian requests it.
@@ -1074,6 +1087,31 @@ const templates=[
  ['Wieder Kontakt aufnehmen','Ist Prometheus für {Gym} wieder ein Thema?',
   'Wir hatten das Thema Prometheus vor einiger Zeit zur Seite gelegt. Wie sieht es inzwischen bei euch aus?\n\nFalls der Zeitpunkt jetzt besser passt, können wir kurz besprechen, was ihr für den nächsten Schritt braucht.']
 ]
+// Formal versions of every template, keyed by the template name.
+const formal={
+ 'Erstkontakt':['Welche drei Dinge würden Sie an Ihrer Studiosoftware ändern?','Wenn Sie an die letzte Woche bei {Gym} denken, welche drei Dinge haben Sie oder Ihr Team an Ihrer Software am meisten gestört?\n\nVielleicht erfassen Sie Daten doppelt, brauchen zu lange für Trainingspläne oder merken zu spät, wenn ein Mitglied kaum noch trainiert.\n\nDrei Stichworte genügen. Ich melde mich mit einem konkreten Beispiel dazu, wo Prometheus Ihnen helfen könnte.'],
+ 'Nach dem Telefonat':['Was kostet Sie bei {Gym} am meisten Zeit?','Vielen Dank für das Gespräch. Welcher Arbeitsschritt kostet Sie im Moment am meisten Zeit? Mich interessiert vor allem, wie Sie sich heute dabei behelfen.\n\nWenn Sie mir ein Beispiel aus Ihrem letzten Arbeitstag geben, bereite ich genau diesen Ablauf für unsere Demo vor.'],
+ 'Demo vereinbaren':['Ihre grösste Hürde in 15 Minuten anschauen','Welches Problem würden Sie bei {Gym} am liebsten zuerst lösen? Zum Beispiel, dass bei einem Trainerwechsel Informationen fehlen oder dass das Team Trainingspläne mehrfach anpassen muss.\n\nGerne nehme ich mir dafür 15 Minuten Zeit. Sie zeigen mir kurz, wo es hakt, und ich zeige Ihnen, wie derselbe Ablauf mit Prometheus aussehen könnte. Wann passt es Ihnen?'],
+ 'Demo vorbereiten':['Ihre Demo mit Prometheus','Ich freue mich auf unsere Demo. Gibt es einen konkreten Ablauf bei {Gym}, den Sie gerne sehen möchten? Dann bereite ich das passende Beispiel vor.\n\nSie können die Einladung gerne an Ihr Trainerteam weiterleiten.'],
+ 'Nach der Demo':['Welche Frage ist bei Ihnen noch offen?','Vielen Dank für Ihre Zeit bei der Demo. Welcher Schritt würde Ihnen bei {Gym} im Alltag noch Mühe machen?\n\nEin Beispiel genügt. Ich kläre für Sie, was heute mit Prometheus möglich ist und wo es noch Grenzen gibt.'],
+ 'Offerte nachfassen':['Zur Offerte für {Gym}','Konnten Sie unsere Offerte schon mit Ihrem Team anschauen? Falls noch Fragen zum Leistungsumfang oder zum Starttermin offen sind, können wir sie gerne kurz telefonisch klären.\n\nWann erreiche ich Sie am besten?'],
+ 'Entscheid abholen':['Wie geht es bei {Gym} weiter?','Wie haben Sie sich zu Prometheus entschieden? Falls Sie noch etwas Zeit brauchen, sagen Sie mir gerne, wann ich mich wieder melden darf.\n\nEine kurze Antwort genügt mir für die Planung.'],
+ 'Willkommen':['Willkommen bei Prometheus, {Gym}','Vielen Dank für Ihr Vertrauen. Als Nächstes planen wir gemeinsam den Start mit Ihrem Team.\n\nWer betreut bei Ihnen die Einrichtung und wann passt Ihnen ein erster Termin?'],
+ 'Absage beantworten':['Vielen Dank für Ihre Rückmeldung','Vielen Dank für Ihre klare Rückmeldung. Für unsere weitere Arbeit würde mich interessieren, was für Sie ausschlaggebend war. Wenn Sie mögen, schreiben Sie mir dazu gerne einen Satz.\n\nIch wünsche Ihnen und dem Team von {Gym} alles Gute.'],
+ 'Wieder Kontakt aufnehmen':['Ist Prometheus für {Gym} wieder ein Thema?','Wir hatten das Thema Prometheus vor einiger Zeit zur Seite gelegt. Wie sieht es inzwischen bei Ihnen aus?\n\nFalls der Zeitpunkt jetzt besser passt, können wir kurz besprechen, was Sie für den nächsten Schritt brauchen.'],
+ 'Austausch':['Unser bisheriger Austausch mit {Gym}','Ich möchte an unseren Austausch zu Prometheus anknüpfen. Was hat sich seitdem bei Ihnen in der Trainingsplanung verändert?\n\nFalls Sie noch offene Punkte haben, nehme ich sie gerne mit Ihrem Staff auf.'],
+ 'Verein':['Wie stimmen Sie das Training bei {Gym} ab?','Wie entscheiden Sie nach einem Spiel, wer am nächsten Tag voll trainiert und wer weniger Belastung braucht?\n\nWo verlieren Sie beim Austausch zwischen Head Coach, Athletik und Betreuung aktuell am meisten Zeit?\n\nWenn Sie mir einen konkreten Ablauf nennen, zeige ich Ihnen gerne in 15 Minuten, wie Sie ihn mit Prometheus gemeinsam planen könnten.']
+}
+// Sender block. Company data as in the commercial register. The personal phone
+// number stays on the device and never becomes part of this public file.
+const phoneKey='prometheus.sales.phone.'
+function signature(){
+ const [name,role]=isSeverin?['Severin Blindenbacher','Leitung Prometheus Teams']:['Christian Billinger','Geschäftsentwicklung']
+ return [name,role,'Peakforce GmbH','Niederfelbenweg 4, 8702 Zollikon',el('mailPhone').value.trim(),'prometheus.coach'].filter(Boolean).join('\n')
+}
+function storedPhone(){
+ try{return localStorage.getItem(phoneKey+el('account').value)||''}catch{return ''}
+}
 templates.forEach(([label],i)=>el('mailChoice').add(new Option(label,i)))
 // Der persönliche Empfänger bleibt für den aktuellen Entwurf im Speicher.
 const recipients=new WeakMap()
@@ -1129,9 +1167,11 @@ el('copyMail').onclick=async()=>{
  try{
   await navigator.clipboard.writeText(el('mailBody').value)
   el('copyInfo').textContent='Text kopiert'
+  askSent()
  }catch{
   el('mailBody').select()
   el('copyInfo').textContent='Text markiert. Im Menü «Kopieren» wählen.'
+  askSent()
  }
 }
 function writeMail(r){
@@ -1139,11 +1179,16 @@ function writeMail(r){
  const name=r[1]
  const phase=stage(r)
  const index=['','contact','interest','booked','demo','offer','decision','won','lost','later'].indexOf(phase)
- const first=el('mailFirst'),body=el('mailBody'),choice=el('mailChoice')
+ const first=el('mailFirst'),body=el('mailBody'),choice=el('mailChoice'),tone=el('mailTone'),phone=el('mailPhone')
  el('mailName').textContent=name
  el('restoreMail').textContent=clubs.has(r[0])?'Vereinsadresse einsetzen':'Studioadresse einsetzen'
  prepareAddress(r)
  first.value=''
+ tone.value=clubs.has(r[0])?'sie':'du'
+ phone.value=storedPhone()
+ el('mailPeople').replaceChildren(...(clubs.get(r[0])?.personen||[]).map(p=>new Option(p.funktion,p.name)))
+ mailLead=r
+ el('mailSent').hidden=true
  while(choice.options.length>templates.length)choice.remove(choice.options.length-1)
  const club=clubs.get(r[0])
  if(club){
@@ -1151,20 +1196,42 @@ function writeMail(r){
   choice.add(new Option('Verein · Bestehender Austausch','Austausch'))
  }
  choice.selectedIndex=club&&index<2?templates.length+(club.bestandskontakt?1:0):Math.max(0,index)
- const greeting=()=>'Hoi '+(first.value.trim()||'zusammen')
- first.oninput=()=>{body.value=body.value.replace(/^Hoi [^\n]*/,greeting)}
+ const greeting=()=>tone.value==='sie'?['Guten Tag',first.value.trim()].filter(Boolean).join(' '):'Hoi '+(first.value.trim()||'zusammen')
+ let filled='',sender=''
+ // Update greeting or sender in place, so edits to the text stay.
+ function swap(change){
+  const untouched=body.value===filled
+  change()
+  if(untouched)filled=body.value
+ }
+ first.oninput=()=>swap(()=>{body.value=body.value.replace(/^(Hoi|Guten Tag)[^\n]*/,greeting)})
+ phone.oninput=()=>{
+  try{localStorage.setItem(phoneKey+el('account').value,phone.value.trim())}catch{}
+  swap(()=>{
+   const next=signature()
+   if(body.value.endsWith(sender)){body.value=body.value.slice(0,-sender.length)+next;sender=next}
+  })
+ }
  function fill(){
-  const [,subject,text]=choice.value==='Austausch'?
+  const picked=choice.value==='Austausch'?
    ['Austausch','Unser bisheriger Austausch mit {Gym}',
     'Ich möchte an unseren Austausch zu Prometheus anknüpfen. Was hat sich seitdem bei euch in der Trainingsplanung verändert?\n\nFalls ihr noch offene Punkte habt, nehme ich sie gerne mit eurem Staff auf.']:
    choice.value==='Verein'?
    ['Verein','Wie stimmt ihr das Training bei {Gym} ab?',
     'Wie entscheidet ihr nach einem Spiel, wer am nächsten Tag voll trainiert und wer weniger Belastung braucht?\n\nWo verliert ihr beim Austausch zwischen Head Coach, Athletik und Betreuung aktuell am meisten Zeit?\n\nWenn du mir einen konkreten Ablauf nennst, zeige ich dir gerne in 15 Minuten, wie ihr ihn mit Prometheus gemeinsam planen könnt.']:
    templates[choice.selectedIndex]
+  const [subject,text]=tone.value==='sie'?formal[picked[0]]:picked.slice(1)
   el('mailSubject').value=subject.replaceAll('{Gym}',()=>name)
-  body.value=greeting()+'\n\n'+text.replaceAll('{Gym}',()=>name)+'\n\nBeste Grüsse\n'+(isSeverin?'Severin':'Chris')+'\nPrometheus'
+  body.value=greeting()+'\n\n'+text.replaceAll('{Gym}',()=>name)+(tone.value==='sie'?'\n\nFreundliche Grüsse\n\n':'\n\nBeste Grüsse\n\n')+(sender=signature())
+  filled=body.value
  }
  choice.onchange=fill
+ let lastTone=tone.value
+ tone.onchange=()=>{
+  if(body.value!==filled&&!confirm('Die Vorlage wird neu eingesetzt. Deine Änderungen am Text gehen verloren.')){tone.value=lastTone;return}
+  lastTone=tone.value
+  fill()
+ }
  fill()
  el('mailbox').showModal();el('mailbox').scrollTop=0
 }
@@ -1174,6 +1241,67 @@ el('mailForm').onsubmit=e=>{
  const recipient=encodeURIComponent(el('mailTo').value.trim()).replace('%40','@')
  const body=el('mailBody').value.replace(/\n/g,'\r\n')
  location.href='mailto:'+recipient+'?subject='+encodeURIComponent(el('mailSubject').value)+'&body='+encodeURIComponent(body)
+ askSent()
+}
+// The mail leaves through the user's own program, so only they know whether it
+// was sent. One tap writes it to the history and plans the follow-up.
+let mailLead,sending=false
+function followUpDate(){
+ const d=new Date(addDays(5)+'T00:00:00Z'),weekday=d.getUTCDay()
+ return addDays(5+(weekday===6?2:weekday===0?1:0))
+}
+function askSent(){
+ const r=mailLead
+ if(!r?.[5]||!salesReady)return
+ const plan=el('mailFollow'),date=followUpDate()
+ plan.replaceChildren()
+ if(active(r)){
+  // A step that is already planned stays the default.
+  if(r[7]?.aktion&&due(r)>day())plan.add(new Option('Geplant lassen: '+r[7].aktion+' am '+swiss(due(r)),''))
+  plan.add(new Option('Nachfassen am '+swiss(date),date))
+ }else plan.add(new Option('Nur im Verlauf festhalten',''))
+ el('sentError').textContent=''
+ el('mailSent').hidden=false
+ el('mailSent').scrollIntoView?.({block:'nearest'})
+}
+el('sentNo').onclick=()=>{el('mailSent').hidden=true}
+el('sentYes').onclick=async()=>{
+ const r=mailLead
+ if(sending||!r)return
+ sending=true
+ const before=r[7]||{},phaseBefore=stage(r)
+ const phase=phaseBefore||'contact',date=el('mailFollow').value
+ const data=date?{...before,aktion:phase==='offer'?'Offerte nachfassen':'Mail nachfassen',datum:date}:before
+ const buttons=[el('sentYes'),el('sentNo'),el('mailBack')]
+ buttons.forEach(b=>b.disabled=true)
+ el('sentError').textContent='Speichert …'
+ try{
+  const result=await api({p_token:token,p_id:r[0],p_revision:r[8],p_daten:data,p_phase:phase,
+   p_notiz:'Mail gesendet: '+el('mailSubject').value.trim()+'\nAn: '+el('mailTo').value.trim().slice(0,254),
+   p_monat:r[9]?.monthly??null,p_frist:r[9]?.deadline||null},'studio_sales')
+  if(!result?.ok){
+   el('sentError').textContent=result?.conflict?'Zwischenzeitlich geändert. Bitte Seite neu laden und im Verlauf nachtragen.':result?.invalid?'Bitte Angaben prüfen.':'Sitzung abgelaufen. Bitte neu anmelden und im Verlauf nachtragen.'
+   return
+  }
+  // The mail can be opened from an unsaved conversation. Keep what was typed there.
+  if(dialog.open&&current===r){
+   const clean=original===snapshot(),f=notes.elements
+   if(f.aktion.value===(before.aktion||'')&&f.datum.value===(before.datum||'')){
+    f.aktion.value=data.aktion||''
+    f.datum.value=data.datum||''
+   }
+   if(el('phase').value===phaseBefore)el('phase').value=phase
+   refreshSteps()
+   showLog(result.sales.log||[])
+   if(clean)original=snapshot()
+  }
+  r[7]=data;r[8]=result.revision;r[9]=result.sales
+  selectedLane=laneOf(r)
+  el('mailbox').close()
+  render()
+  el('status').textContent='✓ Mail an '+r[1]+' festgehalten'+(date?' · Nachfassen am '+swiss(date):'')
+ }catch{el('sentError').textContent='Speichern unklar. Bitte Verbindung prüfen.'}
+ finally{sending=false;buttons.forEach(b=>b.disabled=false)}
 }
 
 resumeSession().finally(()=>{
