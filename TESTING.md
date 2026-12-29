@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Enterprise EN, DE, FR und IT
+- ✅ 2026-12-29, Codex (lokaler Produktionsbuild). npm run build und node scripts/check-enterprise.mjs prüfen HTML der vier Sprachseiten, Sprachverweise, Sitemap, Tarife, Team, alte Adressen und Mindbody.
+- ✅ 2026-12-29, Codex (Chrome). Layout jeder Sprache bei 360, 768, 1280 und 1440 px. Pro Sprache Fächerkarten, Rollenwechsel, Bildvergrösserung, Preisgrenzen, Kalenderfilter, Termin, Zutritt, Jahresabschluss, Teamlink und Sprachwechsel getestet. /enterprise/, /schweiz/ und /schweiz/#preise geprüft.
+
 ### 2026-12-28 · Porträts im Prometheus-Team
 - ✅ 2026-12-28, Codex (Chrome, lokaler Produktionsbuild bei 360, 768, 1024 und 1440 px). Alle drei Bilder dekodiert und drei Initialen auf /, /mindbody-alternative/ und /about/ geprüft. Teamlinks und mobile Navigation funktionieren.
 

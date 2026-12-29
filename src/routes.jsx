@@ -1,5 +1,4 @@
 import { Suspense, lazy } from 'react'
-import { Navigate } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 
 /* Routes as data, not JSX.
@@ -62,6 +61,9 @@ const wrap = (node) => (
 
 export const routes = [
   { path: '/', element: <HomePage /> },
+  { path: '/de', element: <HomePage lang="de" /> },
+  { path: '/fr', element: <HomePage lang="fr" /> },
+  { path: '/it', element: <HomePage lang="it" /> },
 
   /* The studio door. Lazy because a coach arriving on the homepage never needs
      it, but prerendered like the homepage — it has to rank on its own. */
@@ -72,7 +74,7 @@ export const routes = [
   { path: '/coach', element: wrap(<CoachPage />) },
   /* /enterprise is the homepage now (2026-10-04); the host answers it with a
      301 (render.yaml), this catches a stale in-app link. */
-  { path: '/enterprise', element: <Navigate to="/" replace /> },
+  { path: '/enterprise', element: <HomePage legacy /> },
 
   /* The whole price ladder on this domain, so the pricing query has a page a
      crawler can read. The app's own pricing page is behind the login domain. */
@@ -108,8 +110,8 @@ export const routes = [
   { path: '/growth', element: wrap(<GrowthPitch />) },
   /* The gym product for Swiss studios, German, CHF (public since 2026-10-16).
      /club is the same page as Anas shares it: one extra sentence, noindex,
-     canonical to /schweiz/. */
-  { path: '/schweiz', element: wrap(<SchweizPage />) },
+     canonical to /de/. */
+  { path: '/schweiz', element: <HomePage lang="de" legacy /> },
   { path: '/club', element: wrap(<SchweizPage club />) },
   /* The move to Prometheus as a service, German, public (2026-12-12). */
   { path: '/umzug', element: wrap(<UmzugPage />) },

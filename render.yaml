@@ -91,9 +91,21 @@ services:
       - type: rewrite
         source: /goodbye
         destination: /goodbye/index.html
-      - type: rewrite
+      - type: redirect
         source: /schweiz
-        destination: /schweiz/index.html
+        destination: /de/
+      - type: redirect
+        source: /schweiz/
+        destination: /de/
+      - type: rewrite
+        source: /de
+        destination: /de/index.html
+      - type: rewrite
+        source: /fr
+        destination: /fr/index.html
+      - type: rewrite
+        source: /it
+        destination: /it/index.html
       - type: rewrite
         source: /club
         destination: /club/index.html

@@ -1,11 +1,10 @@
 import PrometheusTeam from '../../components/home/PrometheusTeam'
-import { useState } from 'react'
+import Calculator from '../../components/enterprise/Calculator'
 import { Head } from 'vite-react-ssg'
 import { ArrowRight, CirclePlay } from 'lucide-react'
 import { HomeNav, HomeFooter } from '../../components/home/HomeChrome'
 import EnterpriseTour from '../../components/home/EnterpriseTour'
 import { GYM_APP } from '../../lib/links'
-import { plans } from '../../lib/gymPlans'
 import './mindbody.css'
 
 const title = 'Mindbody alternative for gyms | Prometheus Enterprise'
@@ -21,52 +20,6 @@ const links = [
 const schema = {
   '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url,
   publisher: { '@type': 'Organization', name: 'Peakforce GmbH' },
-}
-
-function Slider({ label, value, set, min, max, prefix = '' }) {
-  return <label className="mb-range">
-    <span>{label} <strong>{prefix}{value.toLocaleString('en-US')}{value === max && !prefix && '+'}</strong></span>
-    <input type="range" min={min} max={max} value={value}
-      aria-label={label} aria-valuetext={prefix + value}
-      onChange={event => set(Number(event.target.value))} />
-  </label>
-}
-
-function Calculator({ contact }) {
-  const [members, setMembers] = useState(300)
-  const [region, setRegion] = useState('EUR')
-  const [costs, setCosts] = useState({ EUR: 900, CHF: 900 })
-  const cost = costs[region] ?? 0
-  const plan = plans.find(p => members <= p.limit)
-  const difference = cost - plan.price
-  const prefix = region === 'EUR' ? '€' : 'CHF '
-  return <section id="pricing" className="mb-pair">
-    <div>
-      <span className="mb-label">Mindbody alternative</span>
-      <h2>What would<br />your gym pay?</h2>
-      <select aria-label="Gym location" value={region} onChange={e => setRegion(e.target.value)}>
-        <option value="EUR">Germany &amp; Austria · EUR</option>
-        <option value="CHF">Switzerland · CHF</option>
-        <option value="other">Another country</option>
-      </select>
-      <Slider label="Active members" value={members} set={setMembers} min={1} max={1500} />
-      {region !== 'other' && <Slider label="Your monthly software fee" prefix={prefix} value={cost} set={value => setCosts({ ...costs, [region]: value })} min={0} max={2000} />}
-    </div>
-    <div className="mb-result" aria-live="polite">
-      <b>Prometheus Enterprise · {plan.name}</b>
-      {region === 'other' ? <>
-        <h3>Let’s check local pricing.</h3>
-        <p>Tell us your country and how you collect membership fees. We’ll confirm availability, currency and costs.</p>
-        <a className="mb-link" href={contact}>Request local pricing ↗</a>
-      </> : <>
-        <div><strong>{prefix}{plan.price}</strong> / month</div>
-        <hr />
-        <h3>{difference === 0 ? 'Same monthly cost' : prefix + Math.abs(difference).toLocaleString('en-US') + (difference > 0 ? ' less' : ' more') + ' per month'}</h3>
-        <p>One location · {plan.members}. Adjust the example to your own bill. Excludes payment processing, migration and optional extra AI credits.</p>
-        <a className="mb-link" href="#switch">Compare the full cost ↓</a>
-      </>}
-    </div>
-  </section>
 }
 
 export default function MindbodyAlternative() {
@@ -107,7 +60,7 @@ Please send us a cost comparison and a short video.`
           </div>
         </EnterpriseTour>
       </div>
-      <Calculator contact={contact} />
+      <Calculator mindbody contact={contact} />
       <section id="support" className="mb-pair">
         <div>
           <img src="/images/gym/mb-desk.webp" width="1448" height="1086" loading="lazy" alt="Gym reception with a blue punching bag by the window" />

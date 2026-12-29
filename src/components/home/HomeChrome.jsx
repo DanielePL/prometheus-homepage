@@ -206,8 +206,8 @@ export function HomeFooter({ de = false, lang, enterprise = false }) {
           ]} />
           ) : de ? (<>
           <FooterColumn title="Für Studios" links={[
-            { to: '/schweiz/', label: 'Fitnessstudio-Software Schweiz' },
-            { href: '/schweiz/#preise', label: 'Preise' },
+            { to: '/de/', label: 'Fitnessstudio-Software Schweiz' },
+            { href: '/de/#pricing', label: 'Preise' },
             { href: GYM_APP, label: 'Studio-Login' },
           ]} />
 

@@ -639,7 +639,7 @@ export default function SchweizPage({ club = false }) {
         <html lang="de-CH" />
         <title>Fitnessstudio-Software Schweiz, CHF 149 | Prometheus</title>
         <meta name="description" content="Fitnessstudio-Software für die Schweiz: Mitglieder, Verträge, Mahnwesen, Zutritt, Kasse, MWST und Buchhaltung. CHF 149, 249 oder 399, alles drin." />
-        <link rel="canonical" href="https://prometheus.coach/schweiz/" />
+        <link rel="canonical" href="https://prometheus.coach/de/" />
         {club && <meta name="robots" content="noindex, follow" />}
         <meta property="og:site_name" content="Prometheus" />
         <meta property="og:locale" content="de_CH" />

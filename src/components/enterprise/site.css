@@ -1,0 +1,1188 @@
+@font-face {
+  font-family: Archivo;
+  src: url(/de/assets/Archivo-VF.ttf);
+  font-display: swap;
+}
+:where(.pf-enterprise) * {
+  box-sizing: border-box;
+}
+.pf-enterprise {
+  --ink: #141619;
+  --accent: #e9510a;
+  --bg: #f6f6f3;
+  --line: 1px solid #dadbd9;
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+}
+.pf-enterprise {
+  margin: 0;
+  color: var(--ink);
+  font: 16px/1.45 Archivo,Arial,sans-serif;
+}
+:where(.pf-enterprise) .wrap {
+  width: 88%;
+  max-width: 1480px;
+  margin: auto;
+}
+:where(.pf-enterprise) .row,
+:where(.pf-enterprise) .brand,
+:where(.pf-enterprise) nav,
+:where(.pf-enterprise) .cta,
+:where(.pf-enterprise) .switch,
+:where(.pf-enterprise) .chips,
+:where(.pf-enterprise) .doors {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+:where(.pf-enterprise) .row {
+  justify-content: space-between;
+}
+:where(.pf-enterprise) a,
+:where(.pf-enterprise) button {
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 580;
+}
+:where(.pf-enterprise) button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+:where(.pf-enterprise) button:focus-visible,
+:where(.pf-enterprise) a:focus-visible {
+  outline: 3px solid #206ada;
+  outline-offset: 3px;
+}
+:where(.pf-enterprise) .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: #f6f6f3f5;
+  backdrop-filter: blur(12px);
+  border-bottom: var(--line);
+}
+:where(.pf-enterprise) .topbar > .row {
+  height: 78px;
+  font-size: 14px;
+}
+:where(.pf-enterprise) .brand {
+  font-size: 24px;
+  letter-spacing: -.05em;
+  gap: 8px;
+  font-weight: 730;
+}
+:where(.pf-enterprise) .brand img {
+  width: 25px;
+}
+:where(.pf-enterprise) nav {
+  gap: 2vw;
+}
+:where(.pf-enterprise) nav a:hover,
+:where(.pf-enterprise) .login:hover,
+:where(.pf-enterprise) .caption button:hover,
+:where(.pf-enterprise) footer a:hover,
+:where(.pf-enterprise) em {
+  color: var(--accent);
+  font-style: normal;
+}
+:where(.pf-enterprise) .cta {
+  background: var(--ink);
+  color: white;
+  padding: 14px 20px;
+  width: fit-content;
+  border-radius: 9px;
+  gap: 26px;
+  font-size: 15px;
+  transition: .2s;
+}
+:where(.pf-enterprise) .cta span {
+  font-size: 18px;
+  line-height: 1;
+}
+:where(.pf-enterprise) .cta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px #14161920;
+}
+:where(.pf-enterprise) .orange {
+  background: #f96219;
+  color: #160e09;
+  padding: 18px 23px;
+}
+:where(.pf-enterprise) .hero,
+:where(.pf-enterprise) .tint {
+  background: var(--bg);
+  overflow: hidden;
+}
+:where(.pf-enterprise) .split {
+  display: grid;
+  grid-template-columns: 44% 53%;
+  gap: 3%;
+  align-items: center;
+}
+:where(.pf-enterprise) .intro {
+  padding: 60px 0;
+  z-index: 1;
+  pointer-events: none;
+}
+:where(.pf-enterprise) .intro a {
+  pointer-events: auto;
+}
+:where(.pf-enterprise) small,
+:where(.pf-enterprise) .caption,
+:where(.pf-enterprise) .count,
+:where(.pf-enterprise) #folio {
+  font: 600 12px/1.5 ui-monospace,monospace;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+:where(.pf-enterprise) small {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+:where(.pf-enterprise) small:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+}
+:where(.pf-enterprise) small i {
+  display: none;
+}
+:where(.pf-enterprise) h1,
+:where(.pf-enterprise) h2,
+:where(.pf-enterprise) h3,
+:where(.pf-enterprise) p {
+  margin: 0;
+}
+:where(.pf-enterprise) h1,
+:where(.pf-enterprise) h2 {
+  font-weight: 645;
+  letter-spacing: -.067em;
+  line-height: 1.01;
+}
+:where(.pf-enterprise) h1 {
+  font-size: clamp(38px,5.5vw,93px);
+  margin: 32px 0 22px;
+}
+:where(.pf-enterprise) p {
+  font-size: clamp(18px,1.48vw,24px);
+  line-height: 1.43;
+  letter-spacing: -.024em;
+  color: #48494b;
+  margin: 18px 0 32px;
+  max-width: 38em;
+}
+:where(.pf-enterprise) .intro p {
+  max-width: 21em;
+}
+:where(.pf-enterprise) .visual {
+  position: relative;
+  height: clamp(570px,47vw,780px);
+  isolation: isolate;
+}
+:where(.pf-enterprise) #wave {
+  position: absolute;
+  inset: 0 -44% 0 -25%;
+  width: 169%;
+  height: 100%;
+  z-index: -1;
+  opacity: .6;
+}
+:where(.pf-enterprise) #stack {
+  position: absolute;
+  inset: 4% 0 4% 0;
+}
+:where(.pf-enterprise) .layer {
+  position: absolute;
+  top: calc(2% + var(--i)*14%);
+  left: calc(16% - var(--i)*4%);
+  width: 82%;
+  height: 54%;
+  background: white;
+  border: 1px solid #d7d4cd;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 #eae6df,0 10px 30px #351c0e24;
+  transition: transform .45s,box-shadow .4s;
+  animation: enterprise-float 6s ease-in-out infinite;
+  animation-delay: calc(-1s * var(--i));
+}
+:where(.pf-enterprise) .layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 14px;
+  display: block;
+}
+:where(.pf-enterprise) .layer b {
+  position: absolute;
+  left: 0;
+  top: 4%;
+  transform-origin: left top;
+  background: #17171b;
+  color: white;
+  padding: 7px 16px;
+  border-radius: 9px;
+  transform: none;
+  font-size: clamp(12px,1.1vw,17px);
+  letter-spacing: -.02em;
+}
+:where(.pf-enterprise) .layer:first-child b,
+:where(.pf-enterprise) .layer:hover b,
+:where(.pf-enterprise) .layer:focus-visible b {
+  background: #d84a06;
+}
+:where(.pf-enterprise) .layer:hover,
+:where(.pf-enterprise) .layer:focus-visible {
+  transform: translateY(-2%);
+  box-shadow: 0 6px 0 #fa681d,0 20px 55px #36180033;
+}
+@keyframes enterprise-float {
+  50% {
+    translate: 0 -2.8%;
+  }
+}
+:where(.pf-enterprise) #motion {
+  position: absolute;
+  right: 0;
+  bottom: 18px;
+  border: var(--line);
+  border-radius: 50%;
+  background: white;
+  width: 36px;
+  height: 36px;
+  text-align: center;
+}
+:where(.pf-enterprise) .paused .layer {
+  animation-play-state: paused;
+}
+:where(.pf-enterprise) section {
+  padding: clamp(64px,7vw,120px) 0;
+}
+:where(.pf-enterprise) h2 {
+  font-size: clamp(42px,5vw,86px);
+  margin: 20px 0 34px;
+}
+:where(.pf-enterprise) h3 {
+  font-size: clamp(21px,2vw,34px);
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+:where(.pf-enterprise) .roles {
+  grid-template-columns: 31% 65%;
+  gap: 4%;
+}
+:where(.pf-enterprise) .roles p {
+  margin-top: 0;
+  font-size: 18px;
+}
+:where(.pf-enterprise) #roleList button,
+:where(.pf-enterprise) #chapters button,
+:where(.pf-enterprise) summary {
+  display: block;
+  width: 100%;
+  border-top: var(--line);
+  padding: 18px 0;
+  font-size: 21px;
+  letter-spacing: -.03em;
+}
+:where(.pf-enterprise) #roleList b,
+:where(.pf-enterprise) #chapters b {
+  float: right;
+  font-weight: 500;
+}
+:where(.pf-enterprise) #roleList span {
+  font-weight: 420;
+  letter-spacing: 0;
+  display: block;
+  font-size: 16px;
+  margin-top: 9px;
+  color: #353637;
+}
+:where(.pf-enterprise) #roleList [aria-pressed=true],
+:where(.pf-enterprise) #chapters [aria-pressed=true],
+:where(.pf-enterprise) #roleList button:hover,
+:where(.pf-enterprise) #chapters button:hover {
+  color: #c24508;
+}
+:where(.pf-enterprise) .shot,
+:where(.pf-enterprise) #doc {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+:where(.pf-enterprise) .shot img,
+:where(.pf-enterprise) #doc img {
+  display: block;
+  width: 100%;
+  box-shadow: 0 18px 60px #27170715;
+  border: var(--line);
+  background: white;
+}
+:where(.pf-enterprise) .shot img {
+  aspect-ratio: 1.5;
+  object-fit: contain;
+  border-radius: 13px;
+}
+:where(.pf-enterprise) .shot span {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  background: white;
+  border: var(--line);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 22px;
+}
+:where(.pf-enterprise) .caption,
+:where(.pf-enterprise) .count {
+  margin-top: 20px;
+  font-size: 11px;
+  letter-spacing: .025em;
+  color: #58595c;
+  flex-wrap: wrap;
+}
+:where(.pf-enterprise) .planner {
+  background: white;
+  padding: 3%;
+  box-shadow: 0 14px 50px #3124070c;
+  border: var(--line);
+  border-radius: 18px;
+}
+:where(.pf-enterprise) .switch,
+:where(.pf-enterprise) .chips,
+:where(.pf-enterprise) .doors {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+:where(.pf-enterprise) .switch {
+  width: fit-content;
+  padding: 4px;
+  background: #eeefef;
+  border-radius: 10px;
+}
+:where(.pf-enterprise) .switch button,
+:where(.pf-enterprise) .chips button,
+:where(.pf-enterprise) .doors button {
+  padding: 10px 16px;
+  font-size: 14px;
+  border-radius: 8px;
+  transition: .18s;
+}
+:where(.pf-enterprise) .switch [aria-pressed=true],
+:where(.pf-enterprise) .chips [aria-pressed=true] {
+  background: var(--ink);
+  color: white;
+}
+:where(.pf-enterprise) .chips {
+  margin-top: 14px;
+}
+:where(.pf-enterprise) .chips button,
+:where(.pf-enterprise) .doors button {
+  border: var(--line);
+}
+:where(.pf-enterprise) .chips button:hover,
+:where(.pf-enterprise) .doors button:hover {
+  border-color: var(--accent);
+}
+:where(.pf-enterprise) .chips button:before {
+  display: inline-block;
+  content: "";
+  background: var(--c);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+:where(.pf-enterprise) #providers button:before {
+  display: none;
+}
+:where(.pf-enterprise) .scroll {
+  overflow: auto;
+  margin-top: 14px;
+}
+:where(.pf-enterprise) #grid {
+  display: grid;
+  min-width: 790px;
+  gap: 2px;
+  background: #f2f2ef;
+  grid-auto-rows: minmax(42px,auto);
+}
+:where(.pf-enterprise) #grid > div {
+  background: white;
+  padding: 8px 5px;
+  text-align: center;
+  font-size: 13px;
+  min-height: 52px;
+}
+:where(.pf-enterprise) #grid .slot {
+  padding: 0;
+}
+:where(.pf-enterprise) .slot button {
+  padding: 10px 7px;
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  font-size: 13px;
+  border-left: 3px solid var(--c);
+  background: color-mix(in srgb,var(--c) 17%,white);
+  border-radius: 4px;
+  animation: enterprise-in .34s both;
+}
+:where(.pf-enterprise) .slot button:hover {
+  box-shadow: inset 0 0 0 1px var(--c);
+}
+:where(.pf-enterprise) .slot span {
+  display: block;
+  font-size: 12px;
+  font-weight: 430;
+}
+@keyframes enterprise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+:where(.pf-enterprise) .doors {
+  margin-top: 18px;
+}
+:where(.pf-enterprise) .gate {
+  background: linear-gradient(130deg,#e2e4e1,#fafaf7);
+  height: 350px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10%;
+  border-radius: 15px;
+}
+:where(.pf-enterprise) .gate h3 {
+  margin: 14px 0;
+}
+:where(.pf-enterprise) .portal {
+  width: 22%;
+  aspect-ratio: .5;
+  background: #222527;
+  perspective: 620px;
+  border: 6px solid #383b3a;
+  box-shadow: 10px 9px 20px #0002;
+}
+:where(.pf-enterprise) .panel {
+  height: 100%;
+  background: linear-gradient(115deg,#f4f3ef,#b3b5b0);
+  transform-origin: left;
+  transition: .65s;
+  position: relative;
+}
+:where(.pf-enterprise) .panel:after {
+  content: "";
+  position: absolute;
+  right: 6%;
+  top: 42%;
+  background: #373834;
+  width: 12%;
+  height: 16%;
+  box-shadow: inset 0 5px #efa449;
+}
+:where(.pf-enterprise) .allow .panel {
+  transform: rotateY(-62deg);
+}
+:where(.pf-enterprise) .allow .panel:after {
+  box-shadow: inset 0 5px #57e7a9;
+}
+:where(.pf-enterprise) .deny .panel:after {
+  box-shadow: inset 0 5px red;
+}
+:where(.pf-enterprise) .allow #permit {
+  color: #006946;
+}
+:where(.pf-enterprise) .deny #permit {
+  color: #ae270b;
+}
+:where(.pf-enterprise) .providers {
+  margin-top: 50px;
+}
+:where(.pf-enterprise) .providers p {
+  font-size: 18px;
+  min-height: 58px;
+  margin-bottom: 0;
+}
+:where(.pf-enterprise) #abschluss {
+  grid-template-columns: 47% 43%;
+  gap: 10%;
+}
+:where(.pf-enterprise) #chapters {
+  margin-bottom: 26px;
+}
+:where(.pf-enterprise) #chapters button {
+  font-size: 17px;
+  padding: 13px 0;
+}
+:where(.pf-enterprise) .paper {
+  width: 95%;
+  margin: auto;
+}
+:where(.pf-enterprise) #doc img {
+  aspect-ratio: 210/297;
+  object-fit: contain;
+  box-shadow: 4px 5px white,5px 6px #ddd,9px 10px white,12px 24px 50px #0002;
+}
+:where(.pf-enterprise) .paper .row {
+  margin-top: 24px;
+}
+:where(.pf-enterprise) .paper .row button {
+  font-size: 27px;
+  padding: 4px 16px;
+}
+:where(.pf-enterprise) summary {
+  cursor: pointer;
+}
+:where(.pf-enterprise) summary:after {
+  content: '+';
+  float: right;
+}
+:where(.pf-enterprise) details[open] summary:after {
+  content: '−';
+}
+:where(.pf-enterprise) details p a {
+  text-decoration: underline;
+}
+:where(.pf-enterprise) footer {
+  background: #18191c;
+  color: white;
+  padding: 42px 0;
+  font-size: 14px;
+}
+:where(.pf-enterprise) footer .row {
+  flex-wrap: wrap;
+}
+:where(.pf-enterprise) dialog {
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  max-width: 95vw;
+  max-height: 93vh;
+}
+:where(.pf-enterprise) dialog::backdrop {
+  background: #121318bc;
+}
+:where(.pf-enterprise) dialog form {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 1;
+  text-align: right;
+}
+:where(.pf-enterprise) dialog button {
+  font-size: 26px;
+  width: 44px;
+  height: 44px;
+  text-align: center;
+  background: #171819;
+  border-radius: 50%;
+  color: white;
+  margin: 10px;
+}
+:where(.pf-enterprise) #detail img {
+  display: block;
+  width: min(1380px,94vw);
+  height: auto;
+  cursor: zoom-in;
+}
+:where(.pf-enterprise) #detail img.big {
+  width: 1550px;
+  cursor: zoom-out;
+}
+:where(.pf-enterprise) #detail article {
+  padding: 62px 36px 18px;
+  width: min(92vw,460px);
+}
+:where(.pf-enterprise) #menu {
+  display: none;
+}
+@media (max-width:1070px) {
+  :where(.pf-enterprise) nav {
+    display: none;
+  }
+  :where(.pf-enterprise) #menu {
+    display: block;
+    font-size: 21px;
+  }
+  :where(.pf-enterprise) nav.open {
+    display: grid;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: white;
+    padding: 24px 6%;
+    gap: 18px;
+    box-shadow: 0 14px 22px #0001;
+  }
+  :where(.pf-enterprise) .roles {
+    grid-template-columns: 36% 60%;
+  }
+  :where(.pf-enterprise) .visual {
+    height: 490px;
+  }
+  :where(.pf-enterprise) .split {
+    gap: 3%;
+  }
+  :where(.pf-enterprise) .layer {
+    height: 52%;
+  }
+}
+@media (max-width:830px) {
+  :where(.pf-enterprise) .wrap {
+    width: 90%;
+  }
+  :where(.pf-enterprise) .split,
+  :where(.pf-enterprise) #abschluss,
+  :where(.pf-enterprise) .roles {
+    grid-template-columns: 100%;
+    gap: 30px;
+  }
+  :where(.pf-enterprise) .hero .split {
+    gap: 0;
+  }
+  :where(.pf-enterprise) .intro {
+    padding: 46px 0 0;
+  }
+  :where(.pf-enterprise) .visual {
+    height: 83vw;
+    max-height: 640px;
+  }
+  :where(.pf-enterprise) h1 {
+    font-size: 10vw;
+    margin: 20px 0 16px;
+  }
+  :where(.pf-enterprise) .intro p {
+    margin: 0 0 22px;
+  }
+  :where(.pf-enterprise) .layer {
+    width: 80%;
+    height: 54%;
+  }
+  :where(.pf-enterprise) .layer b {
+    font-size: 12px;
+    padding: 4px 11px;
+  }
+  :where(.pf-enterprise) .plannerHead {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  :where(.pf-enterprise) .planner {
+    padding: 18px 12px;
+  }
+  :where(.pf-enterprise) .gate {
+    height: 270px;
+  }
+  :where(.pf-enterprise) .portal {
+    max-width: 105px;
+  }
+  :where(.pf-enterprise) #roleList button {
+    padding: 12px 0;
+    font-size: 18px;
+  }
+  :where(.pf-enterprise) .caption {
+    gap: 8px;
+  }
+  :where(.pf-enterprise) .paper {
+    max-width: 500px;
+  }
+}
+@media (max-width:560px) {
+  :where(.pf-enterprise) .topbar > .row {
+    height: 62px;
+  }
+  :where(.pf-enterprise) .brand {
+    font-size: 18px;
+    gap: 4px;
+  }
+  :where(.pf-enterprise) .brand img {
+    width: 19px;
+  }
+  :where(.pf-enterprise) .login {
+    display: none;
+  }
+  :where(.pf-enterprise) .row {
+    gap: 10px;
+  }
+  :where(.pf-enterprise) .topbar .cta {
+    padding: 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  :where(.pf-enterprise) .chips button,
+  :where(.pf-enterprise) .doors button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  :where(.pf-enterprise) h2 {
+    font-size: 39px;
+  }
+  :where(.pf-enterprise) .visual {
+    margin-top: 18px;
+    height: 91vw;
+  }
+  :where(.pf-enterprise) .orange {
+    padding: 14px 18px;
+  }
+  :where(.pf-enterprise) #motion {
+    bottom: 6px;
+  }
+  :where(.pf-enterprise) .caption,
+  :where(.pf-enterprise) .count {
+    font-size: 10px;
+  }
+  :where(.pf-enterprise) .gate {
+    gap: 6%;
+  }
+  :where(.pf-enterprise) .gate h3 {
+    font-size: 19px;
+  }
+  :where(.pf-enterprise) #permit {
+    font-size: 14px;
+  }
+  :where(.pf-enterprise) .gate > div:last-child {
+    width: 50%;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html:has(.pf-enterprise) {
+    scroll-behavior: auto;
+  }
+  :where(.pf-enterprise) *:not(.layer, #wave) {
+    animation: none!important;
+    transition: none!important;
+  }
+}
+:where(.pf-enterprise) #roleList [hidden] {
+  display: none;
+}
+:where(.pf-enterprise) #wave {
+  mask-image: linear-gradient(90deg,transparent,#000 24%,#000);
+}
+@media (max-width:560px) {
+  :where(.pf-enterprise) .layer b {
+    left: 3%;
+    top: 3%;
+  }
+}
+@media (max-width:830px) {
+  :where(.pf-enterprise) #grid > div:nth-child(8n+1) {
+    font-weight: 600;
+  }
+  :where(.pf-enterprise) .scroll {
+    scrollbar-width: thin;
+  }
+}
+
+/* Studio photography and editorial backgrounds */
+:where(.pf-enterprise) .topbar {
+  background: #fffcf8ed;
+  border-color: #38251219;
+}
+:where(.pf-enterprise) .hero {
+  position: relative;
+  isolation: isolate;
+  background: #fffaf4;
+}
+:where(.pf-enterprise) .hero:before,
+:where(.pf-enterprise) .hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+:where(.pf-enterprise) .hero:before {
+  background: url(/images/gym/mb-floor.webp) right center/cover no-repeat;
+  left: 0;
+}
+:where(.pf-enterprise) .hero:after {
+  background: linear-gradient(95deg,#fffdf977 35%,transparent 60%);
+}
+:where(.pf-enterprise) .intro small {
+  color: #7a3915;
+  letter-spacing: .14em;
+}
+:where(.pf-enterprise) .intro small:before {
+  border-radius: 100%;
+  box-shadow: 0 0 0 5px #ff691921;
+}
+:where(.pf-enterprise) .intro strong {
+  display: block;
+  font-weight: 660;
+  color: #24211f;
+  margin-bottom: 8px;
+}
+:where(.pf-enterprise) .intro strong + br {
+  display: none;
+}
+:where(.pf-enterprise) .intro p {
+  color: #49423d;
+  font-size: clamp(17px,1.35vw,23px);
+}
+:where(.pf-enterprise) h1 em {
+  background: linear-gradient(110deg,#db3e00,#fa7416 65%,#e65006);
+  background-clip: text;
+  color: transparent;
+}
+:where(.pf-enterprise) .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 23px;
+  align-items: center;
+  font-size: 15px;
+}
+:where(.pf-enterprise) .actions a:last-child {
+  padding: 6px 0;
+  border-bottom: 1px solid #37251c66;
+}
+:where(.pf-enterprise) .orange {
+  background: linear-gradient(110deg,#ff7025,#ff8e42);
+  box-shadow: 0 8px 24px #ed5f1826,inset 0 1px #ffb981;
+}
+:where(.pf-enterprise) .layer {
+  border: 1px solid #fff;
+  box-shadow: 0 0 0 4px #ffffff40,0 6px 0 #eaded3,0 15px 34px #24160845;
+}
+:where(.pf-enterprise) .layer b {
+  left: -3%;
+  font-weight: 650;
+  letter-spacing: 0;
+  box-shadow: 0 4px 12px #1b121024;
+}
+:where(.pf-enterprise) #wave {
+  opacity: .8;
+  mask-image: linear-gradient(90deg,transparent,#000 32%);
+  mix-blend-mode: screen;
+}
+:where(.pf-enterprise) #motion {
+  background: #ffffffed;
+  border: 0;
+}
+:where(.pf-enterprise) #rollen {
+  padding-top: clamp(56px,5vw,90px);
+}
+:where(.pf-enterprise) #rollen h2 {
+  max-width: 17em;
+  text-wrap: balance;
+}
+:where(.pf-enterprise) #rollen details {
+  margin-top: 40px;
+}
+:where(.pf-enterprise) .shot {
+  background: linear-gradient(135deg,#fff1dc,#f5c796 45%,#f88845);
+  padding: 4%;
+  border-radius: 18px;
+}
+:where(.pf-enterprise) .shot span {
+  bottom: 7%;
+  right: 7%;
+}
+:where(.pf-enterprise) .tint:has(#kalender) {
+  background: linear-gradient(140deg,#fffaf4,#ffe9d1 58%,#ffd8ba);
+}
+:where(.pf-enterprise) .planner {
+  box-shadow: 0 30px 75px #6a391314;
+}
+:where(.pf-enterprise) .gate {
+  background: linear-gradient(95deg,#1d222348,#0b1419e6 63%),url(/de/assets/front-desk.webp) center/cover;
+  color: white;
+}
+:where(.pf-enterprise) .gate #permit {
+  color: white;
+}
+:where(.pf-enterprise) .allow #permit {
+  color: #8bffd4;
+}
+:where(.pf-enterprise) .deny #permit {
+  color: #ffb198;
+}
+:where(.pf-enterprise) .tint:has(#abschluss) {
+  background: radial-gradient(ellipse at 80% 40%,#fbdebd,transparent 56%),#f7f5f0;
+}
+:where(.pf-enterprise) footer {
+  background: linear-gradient(#10141699,#101416de),url(/de/assets/coaching-floor.webp) center 52%/cover;
+  padding: 78px 0;
+}
+@media (max-width:830px) {
+  :where(.pf-enterprise) .hero:before {
+    inset: 30% 0 0;
+    background-position: center bottom;
+  }
+  :where(.pf-enterprise) .hero:after {
+    background: linear-gradient(#fffdf9 0%,#fff6eb 35%,#fff0dded 46%,#ffb06a33 70%,transparent 93%);
+  }
+  :where(.pf-enterprise) .visual {
+    margin-top: 22px;
+  }
+  :where(.pf-enterprise) .actions {
+    gap: 15px;
+    font-size: 13px;
+  }
+  :where(.pf-enterprise) .layer b {
+    left: -1%;
+  }
+}
+@media (max-width:560px) {
+  :where(.pf-enterprise) .hero:before {
+    inset: 46% 0 0;
+  }
+  :where(.pf-enterprise) .hero:after {
+    background: linear-gradient(#fffdf9 0%,#fff6eb 43%,#ffefde 50%,#ffddbb6b 68%,transparent 88%);
+  }
+  :where(.pf-enterprise) .actions .cta {
+    font-size: 13px;
+    gap: 9px;
+    padding: 15px 12px;
+  }
+  :where(.pf-enterprise) .actions {
+    gap: 12px;
+    font-size: 12px;
+  }
+  :where(.pf-enterprise) .intro p {
+    margin-bottom: 18px;
+  }
+}
+
+:where(.pf-enterprise) .sos {
+  border: 1px solid #edb898;
+  background: #fff2e8;
+  border-radius: 25px;
+  padding: 9px 13px;
+  color: #973d09;
+  white-space: nowrap;
+}
+.pf-enterprise {
+  background: white;
+  --orange: #f64b09;
+  overflow-wrap: break-word;
+}
+.pf-enterprise .topbar {
+  z-index: 45;
+}
+.pf-enterprise .topbar .wrap {
+  width: 94%;
+}
+.pf-enterprise .topbar .row,
+.pf-enterprise nav {
+  gap: clamp(10px,1.3vw,24px);
+}
+.pf-enterprise .topbar a {
+  white-space: nowrap;
+}
+.pf-enterprise .compact {
+  display: none;
+}
+.pf-enterprise .tools select {
+  cursor: pointer;
+  width: 55px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 8px 3px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.pf-enterprise .tools select option {
+  font-size: 16px;
+}
+.pf-enterprise section,
+.pf-enterprise footer {
+  scroll-margin-top: 80px;
+}
+.pf-enterprise .pf-people {
+  padding: clamp(44px,6vw,92px) 5%;
+}
+.pf-enterprise .pf-people p {
+  letter-spacing: normal;
+}
+.pf-enterprise .mb-pair,
+.pf-enterprise .mb-end {
+  font-family: var(--font-body);
+}
+.pf-enterprise .mb-pair h2 {
+  font-size: clamp(35px,4.35vw,72px);
+  text-wrap: balance;
+}
+.pf-enterprise .mb-pair select {
+  border: 1px solid #bbb;
+  border-radius: 12px;
+  padding: 8px 12px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.pf-enterprise .mb-pair summary,
+.pf-enterprise #rollen summary {
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 650;
+}
+.pf-enterprise details p {
+  font-size: 16px;
+  margin: 12px 0;
+}
+.pf-enterprise #pricing details {
+  margin-top: 16px;
+}
+.pf-enterprise #support {
+  border-top: 1px solid #eee;
+}
+.pf-enterprise #support img {
+  margin-bottom: 20px;
+}
+.pf-enterprise .mb-end {
+  background: #fff;
+  text-align: center;
+  padding: 6% 5%;
+}
+.pf-enterprise .mb-end small {
+  justify-content: center;
+}
+.pf-enterprise .mb-end p,
+.pf-enterprise .mb-end a {
+  margin: 24px auto;
+}
+.pf-enterprise .mb-end a {
+  max-width: 100%;
+}
+.pf-enterprise footer .row + .row {
+  margin-top: 34px;
+}
+.pf-enterprise h3 {
+  font-weight: 620;
+}
+.pf-enterprise dialog {
+  margin: auto;
+  overflow: auto;
+}
+.pf-enterprise #detail img {
+  max-width: none;
+}
+.pf-enterprise #detail .zoom-image {
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: none;
+}
+.pf-enterprise #detail article h2 {
+  font-size: 36px;
+}
+.pf-enterprise .gate {
+  padding: 20px;
+}
+.pf-enterprise .gate > div:last-child {
+  width: 52%;
+}
+.pf-enterprise .scroll {
+  overflow-x: auto;
+}
+.pf-enterprise .slot button {
+  overflow-wrap: anywhere;
+}
+.pf-enterprise .planner {
+  min-width: 0;
+}
+.pf-enterprise .intro h1 {
+  font-family: Archivo,Arial,sans-serif;
+  font-size: clamp(36px,4.9vw,84px);
+}
+.pf-enterprise #wave {
+  animation: pf-wave 5s ease-in-out infinite alternate;
+}
+.pf-enterprise .paused #wave {
+  animation-play-state: paused;
+}
+@keyframes pf-wave {
+  from {
+    translate: 0 -3%;
+  }
+  to {
+    translate: 0 4%;
+  }
+}
+@media (min-width:831px) {
+  .pf-enterprise .intro p {
+    max-width: 95%;
+  }
+}
+@media (max-width:1380px) {
+  .pf-enterprise nav {
+    display: none;
+  }
+  .pf-enterprise #menu {
+    display: block;
+    font-size: 22px;
+  }
+  .pf-enterprise nav.open {
+    display: grid;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: white;
+    padding: 22px 6%;
+    gap: 16px;
+    box-shadow: 0 14px 22px #0001;
+    max-height: calc(100dvh - 78px);
+    overflow: auto;
+  }
+}
+@media (max-width:830px) {
+  .pf-enterprise .intro h1 {
+    font-size: clamp(36px,10.6vw,78px);
+  }
+  .pf-enterprise .hero:before {
+    background-position: 78% center;
+  }
+  .pf-enterprise .topbar .cta,
+  .pf-enterprise .login {
+    display: none;
+  }
+  .pf-enterprise .compact {
+    display: block;
+  }
+  .pf-enterprise .topbar .row {
+    gap: 8px;
+  }
+  .pf-enterprise .mb-end {
+    padding: 52px 5%;
+  }
+}
+@media (max-width:480px) {
+  .pf-enterprise .brand {
+    font-size: 16px;
+    gap: 3px;
+  }
+  .pf-enterprise .sos {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .pf-enterprise .tools select {
+    font-size: 13px;
+    width: 47px;
+  }
+  .pf-enterprise .layer b {
+    font-size: 11px;
+    padding: 3px 8px;
+    top: 1%;
+  }
+  .pf-enterprise .paper .row button {
+    padding: 4px 12px;
+  }
+  .pf-enterprise #chapters button {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-enterprise .visual:not(.playing) :is(.layer, #wave) { animation-play-state: paused; }
+}
