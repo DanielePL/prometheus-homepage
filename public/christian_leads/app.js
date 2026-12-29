@@ -192,7 +192,7 @@ notes.onsubmit=async e=>{
  try{
   const result=await api({p_token:token,p_id:current[0],p_revision:current[8],p_daten:d,...sales},'studio_sales')
   if(!result?.ok){
-   msg.textContent=result?.conflict?'Zwischenzeitlich geändert. Bitte Angaben kopieren und neu anmelden.':result?.invalid?'Bitte Angaben prüfen.':'Sitzung abgelaufen. Bitte Angaben kopieren und neu anmelden.'
+   msg.textContent=result?.belegt?'Zu dieser Zeit findet im Team bereits eine Demo statt. Bitte eine andere Zeit wählen.':result?.conflict?'Zwischenzeitlich geändert. Bitte Angaben kopieren und neu anmelden.':result?.invalid?'Bitte Angaben prüfen.':'Sitzung abgelaufen. Bitte Angaben kopieren und neu anmelden.'
    return
   }
   current[9]=result.sales;current[7]=d;current[8]=result.revision
@@ -1139,7 +1139,7 @@ function invite(){
  }
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Peakforce GmbH//Prometheus Sales//DE','BEGIN:VEVENT',
   'UID:demo-'+current[0]+'@prometheus.coach','SEQUENCE:'+Math.floor(Date.now()/60000)%1e9,'DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(start),
-  'DTEND:'+stamp(new Date(+start+demoMinutes*60000)),'SUMMARY:'+text('Demo Prometheus · '+current[1]),
+  'DTEND:'+stamp(new Date(+start+demoMinutes*60000)),'SUMMARY:'+text('Demo Prometheus (Videocall) · '+current[1]),
   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Demo','TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
 }
 function refreshInvite(){
@@ -1194,7 +1194,7 @@ el('download').onclick=async()=>{
 const templates=[
  ["Erstkontakt", "Welche drei Dinge würdet ihr an eurer Studiosoftware ändern?", "Wenn du an die letzte Woche bei {Gym} denkst, welche drei Dinge haben dich oder dein Team an eurer Software am meisten gestört?\n\nVielleicht erfasst ihr Daten doppelt, braucht zu lange für Trainingspläne oder merkt zu spät, wenn ein Mitglied kaum noch trainiert.\n\nDrei Stichworte genügen. Ich melde mich mit einem konkreten Beispiel dazu, wo Prometheus euch helfen könnte."],
  ["Nach dem Telefonat", "Was kostet euch bei {Gym} am meisten Zeit?", "Danke für das Gespräch. Welcher Arbeitsschritt kostet euch im Moment am meisten Zeit? Mich interessiert vor allem, wie ihr euch heute dabei behelft.\n\nWenn du mir ein Beispiel aus eurem letzten Arbeitstag gibst, bereite ich genau diesen Ablauf für unsere Demo vor."],
- ["Demo vereinbaren", "Eure grösste Hürde in 15 Minuten anschauen", "Welches Problem würdet ihr bei {Gym} am liebsten zuerst lösen? Zum Beispiel, dass bei einem Trainerwechsel Informationen fehlen oder dass das Team Trainingspläne mehrfach anpassen muss.\n\nLass uns dafür 15 Minuten nehmen. Du zeigst mir kurz, wo es hakt, und ich zeige dir, wie derselbe Ablauf mit Prometheus aussehen könnte. Wann passt es dir?"],
+ ["Demo vereinbaren", "Eure grösste Hürde in 15 Minuten anschauen", "Welches Problem würdet ihr bei {Gym} am liebsten zuerst lösen? Zum Beispiel, dass bei einem Trainerwechsel Informationen fehlen oder dass das Team Trainingspläne mehrfach anpassen muss.\n\nLass uns dafür 15 Minuten per Videocall nehmen. Du zeigst mir kurz, wo es hakt, und ich zeige dir, wie derselbe Ablauf mit Prometheus aussehen könnte. Wann passt es dir?"],
  ['Demo vorbereiten','Eure Demo mit Prometheus',
   'Ich freue mich auf unsere Demo{Termin}. Gibt es einen konkreten Ablauf bei {Gym}, den du gerne sehen möchtest? Dann bereite ich das passende Beispiel vor.\n\nDu kannst die Einladung gerne an dein Trainerteam weiterleiten.'],
  ["Nach der Demo", "Welche Frage ist bei euch noch offen?", "Danke für eure Zeit bei der Demo. Welcher Schritt würde euch bei {Gym} im Alltag noch Mühe machen?\n\nEin Beispiel genügt. Ich kläre für euch, was heute mit Prometheus möglich ist und wo es noch Grenzen gibt."],
@@ -1215,7 +1215,7 @@ const templates=[
 const formal={
  'Erstkontakt':['Welche drei Dinge würden Sie an Ihrer Studiosoftware ändern?','Wenn Sie an die letzte Woche bei {Gym} denken, welche drei Dinge haben Sie oder Ihr Team an Ihrer Software am meisten gestört?\n\nVielleicht erfassen Sie Daten doppelt, brauchen zu lange für Trainingspläne oder merken zu spät, wenn ein Mitglied kaum noch trainiert.\n\nDrei Stichworte genügen. Ich melde mich mit einem konkreten Beispiel dazu, wo Prometheus Ihnen helfen könnte.'],
  'Nach dem Telefonat':['Was kostet Sie bei {Gym} am meisten Zeit?','Vielen Dank für das Gespräch. Welcher Arbeitsschritt kostet Sie im Moment am meisten Zeit? Mich interessiert vor allem, wie Sie sich heute dabei behelfen.\n\nWenn Sie mir ein Beispiel aus Ihrem letzten Arbeitstag geben, bereite ich genau diesen Ablauf für unsere Demo vor.'],
- 'Demo vereinbaren':['Ihre grösste Hürde in 15 Minuten anschauen','Welches Problem würden Sie bei {Gym} am liebsten zuerst lösen? Zum Beispiel, dass bei einem Trainerwechsel Informationen fehlen oder dass das Team Trainingspläne mehrfach anpassen muss.\n\nGerne nehme ich mir dafür 15 Minuten Zeit. Sie zeigen mir kurz, wo es hakt, und ich zeige Ihnen, wie derselbe Ablauf mit Prometheus aussehen könnte. Wann passt es Ihnen?'],
+ 'Demo vereinbaren':['Ihre grösste Hürde in 15 Minuten anschauen','Welches Problem würden Sie bei {Gym} am liebsten zuerst lösen? Zum Beispiel, dass bei einem Trainerwechsel Informationen fehlen oder dass das Team Trainingspläne mehrfach anpassen muss.\n\nGerne nehme ich mir dafür 15 Minuten Zeit, per Videocall. Sie zeigen mir kurz, wo es hakt, und ich zeige Ihnen, wie derselbe Ablauf mit Prometheus aussehen könnte. Wann passt es Ihnen?'],
  'Demo vorbereiten':['Ihre Demo mit Prometheus','Ich freue mich auf unsere Demo{Termin}. Gibt es einen konkreten Ablauf bei {Gym}, den Sie gerne sehen möchten? Dann bereite ich das passende Beispiel vor.\n\nSie können die Einladung gerne an Ihr Trainerteam weiterleiten.'],
  'Nach der Demo':['Welche Frage ist bei Ihnen noch offen?','Vielen Dank für Ihre Zeit bei der Demo. Welcher Schritt würde Ihnen bei {Gym} im Alltag noch Mühe machen?\n\nEin Beispiel genügt. Ich kläre für Sie, was heute mit Prometheus möglich ist und wo es noch Grenzen gibt.'],
  'Offerte nachfassen':['Zur Offerte für {Gym}','Konnten Sie unsere Offerte schon mit Ihrem Team anschauen? Falls noch Fragen zum Leistungsumfang oder zum Starttermin offen sind, können wir sie gerne kurz telefonisch klären.\n\nWann erreiche ich Sie am besten?'],
@@ -1225,7 +1225,7 @@ const formal={
  'Wieder Kontakt aufnehmen':['Ist Prometheus für {Gym} wieder ein Thema?','Wir hatten das Thema Prometheus vor einiger Zeit zur Seite gelegt. Wie sieht es inzwischen bei Ihnen aus?\n\nFalls der Zeitpunkt jetzt besser passt, können wir kurz besprechen, was Sie für den nächsten Schritt brauchen.'],
  'Testphase abschliessen':['Ihre Testphase mit Prometheus','Ihre Testphase bei {Gym} endet {Testende}. Was hat sich im Alltag bewährt und was fehlt Ihnen noch für den Entscheid?\n\nGerne bespreche ich den Start vorher kurz mit Ihnen, damit Sie ohne Unterbruch weiterarbeiten können. Wann passt es Ihnen?'],
  'Austausch':['Unser bisheriger Austausch mit {Gym}','Ich möchte an unseren Austausch zu Prometheus anknüpfen. Was hat sich seitdem bei Ihnen in der Trainingsplanung verändert?\n\nFalls Sie noch offene Punkte haben, nehme ich sie gerne mit Ihrem Staff auf.'],
- 'Verein':['Wie stimmen Sie das Training bei {Gym} ab?','Wie entscheiden Sie nach einem Spiel, wer am nächsten Tag voll trainiert und wer weniger Belastung braucht?\n\nWo verlieren Sie beim Austausch zwischen Head Coach, Athletik und Betreuung aktuell am meisten Zeit?\n\nWenn Sie mir einen konkreten Ablauf nennen, zeige ich Ihnen gerne in 15 Minuten, wie Sie ihn mit Prometheus gemeinsam planen könnten.']
+ 'Verein':['Wie stimmen Sie das Training bei {Gym} ab?','Wie entscheiden Sie nach einem Spiel, wer am nächsten Tag voll trainiert und wer weniger Belastung braucht?\n\nWo verlieren Sie beim Austausch zwischen Head Coach, Athletik und Betreuung aktuell am meisten Zeit?\n\nWenn Sie mir einen konkreten Ablauf nennen, zeige ich Ihnen gerne in 15 Minuten per Videocall, wie Sie ihn mit Prometheus gemeinsam planen könnten.']
 }
 // Sender block. Company data as in the commercial register. The personal phone
 // number stays on the device and never becomes part of this public file.
@@ -1325,7 +1325,7 @@ function writeMail(r){
  // An open conversation may hold a newer date than the saved lead.
  const plan=dialog.open&&current===r?{...values(),phase:el('phase').value}:{...r[7],phase}
  const longDate=iso=>new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T00:00:00Z'))
- const appointment=plan.phase==='booked'&&plan.datum&&plan.zeit?' am '+longDate(plan.datum)+' um '+plan.zeit+' Uhr':''
+ const appointment=plan.phase==='booked'&&plan.datum&&plan.zeit?' am '+longDate(plan.datum)+' um '+plan.zeit+' Uhr per Videocall':''
  const ending=plan.phase==='trial'&&plan.testende?'am '+longDate(plan.testende):'bald'
  let filled='',sender='',demoLink=''
  const linkText=()=>demoLink?'\n\n'+(tone.value==='sie'?'Hier können Sie direkt einen Termin wählen:':'Hier könnt ihr direkt einen Termin wählen:')+'\n'+demoLink:''
@@ -1358,7 +1358,7 @@ function writeMail(r){
     'Ich möchte an unseren Austausch zu Prometheus anknüpfen. Was hat sich seitdem bei euch in der Trainingsplanung verändert?\n\nFalls ihr noch offene Punkte habt, nehme ich sie gerne mit eurem Staff auf.']:
    choice.value==='Verein'?
    ['Verein','Wie stimmt ihr das Training bei {Gym} ab?',
-    'Wie entscheidet ihr nach einem Spiel, wer am nächsten Tag voll trainiert und wer weniger Belastung braucht?\n\nWo verliert ihr beim Austausch zwischen Head Coach, Athletik und Betreuung aktuell am meisten Zeit?\n\nWenn du mir einen konkreten Ablauf nennst, zeige ich dir gerne in 15 Minuten, wie ihr ihn mit Prometheus gemeinsam planen könnt.']:
+    'Wie entscheidet ihr nach einem Spiel, wer am nächsten Tag voll trainiert und wer weniger Belastung braucht?\n\nWo verliert ihr beim Austausch zwischen Head Coach, Athletik und Betreuung aktuell am meisten Zeit?\n\nWenn du mir einen konkreten Ablauf nennst, zeige ich dir gerne in 15 Minuten per Videocall, wie ihr ihn mit Prometheus gemeinsam planen könnt.']:
    templates[choice.selectedIndex]
   const [subject,text]=tone.value==='sie'?formal[picked[0]]:picked.slice(1)
   el('mailSubject').value=subject.replaceAll('{Gym}',()=>name)
@@ -1424,7 +1424,7 @@ async function slotCall(r,params,done){
   const result=await api({p_token:token,p_id:r[0],...params},'studio_demo')
   if(mailLead!==r)return
   if(!result?.ok){
-   el('slotError').textContent=result?.gebucht?'Der Kunde hat bereits gebucht.':result?.invalid?'Bitte Zeiten in den nächsten 90 Tagen wählen.':'Sitzung abgelaufen. Bitte neu anmelden.'
+   el('slotError').textContent=result?.gebucht?'Der Kunde hat bereits gebucht.':result?.belegt?'Eine dieser Zeiten ist im Team schon mit einer Demo belegt.':result?.invalid?'Bitte Zeiten in den nächsten 90 Tagen wählen.':'Sitzung abgelaufen. Bitte neu anmelden.'
    return
   }
   el('slotError').textContent=''

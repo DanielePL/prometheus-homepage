@@ -31,7 +31,7 @@ function show(d){
   }
   booked=d
   el('title').textContent='Der Termin ist reserviert'
-  el('intro').textContent=label(d.gewaehlt.start)+' mit '+d.person+'. Passt es doch nicht, genügt eine kurze Antwort auf die Einladung.'
+  el('intro').textContent=label(d.gewaehlt.start)+' mit '+d.person+'. Der Link zum Videocall folgt per Mail. Passt es doch nicht, genügt eine kurze Antwort auf die Einladung.'
   el('calendar').hidden=false
   return
  }
@@ -40,7 +40,7 @@ function show(d){
   el('intro').textContent='Zurzeit ist kein vorgeschlagener Termin mehr frei. Bitte auf die Einladung antworten, dann folgen neue Vorschläge.'
   return
  }
- el('intro').textContent=minutes+' Minuten mit '+d.person+'. Bitte einen Termin wählen (Schweizer Zeit).'
+ el('intro').textContent=minutes+' Minuten Videocall mit '+d.person+'. Bitte einen Termin wählen (Schweizer Zeit).'
  el('slots').replaceChildren(...d.zeiten.map(({zeit,start})=>{
   const b=document.createElement('button')
   b.type='button'
@@ -76,7 +76,7 @@ el('calendar').onclick=()=>{
  const start=new Date(booked.gewaehlt.start)
  const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Peakforce GmbH//Prometheus//DE','BEGIN:VEVENT',
   'UID:demo-'+stamp(start)+'@prometheus.coach','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(start),
-  'DTEND:'+stamp(new Date(+start+minutes*60000)),'SUMMARY:Demo Prometheus','DESCRIPTION:Mit '+booked.person.replace(/[\\;,]/g,'\\$&'),
+  'DTEND:'+stamp(new Date(+start+minutes*60000)),'SUMMARY:Demo Prometheus (Videocall)','DESCRIPTION:Mit '+booked.person.replace(/[\\;,]/g,'\\$&'),
   'END:VEVENT','END:VCALENDAR',''].join('\r\n')
  const a=document.createElement('a')
  a.download='Demo-Prometheus.ics'

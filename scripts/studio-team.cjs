@@ -206,7 +206,7 @@ w.fetch=async (url,options)=>{
  assert.equal(saved.at(-1).p_phase,'booked');assert.equal(saved.at(-1).p_daten.zeit,'14:30')
  assert.match(id('list').textContent,/07\.01\.2030, 14:30 Uhr/)
  w.document.querySelector('.compose').click()
- assert.match(id('mailBody').value,/Demo am Montag, 7\. Januar 2030 um 14:30 Uhr\./)
+ assert.match(id('mailBody').value,/Demo am Montag, 7\. Januar 2030 um 14:30 Uhr per Videocall\./)
  id('mailBack').click()
  // A trial needs an end, plans the closing talk before it and stays visible.
  w.document.querySelector('.talkButton').click()

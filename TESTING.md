@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Sales Team · Demo als Videocall mit Teamsperre
+- ✅ 2026-12-29, Claude im Auftrag von Daniele (Playwright Chromium, lokal, Testdaten, 320, 390 und 1400 px; dazu beide Prüfskripte und SQL-Test). Mails, Kundenseite und Kalender nennen den Videocall, gleiche Zeiten sind für das ganze Team gesperrt.
+- [ ] Severin und Daniele: nach der ersten echten Buchung prüfen, ob beide die Mail mit Kalendereintrag erhalten.
+
 ### 2026-12-29 · Sales Team · Kunde wählt den Demotermin
 - ✅ 2026-12-29, Claude im Auftrag von Daniele (Playwright Chromium, lokal, Testdaten, 320, 390 und 1400 px, Browser in anderer Zeitzone; dazu beide Prüfskripte und SQL-Test). Zeiten vorschlagen, Link in der Mail, Wahl auf /termin/, Kalenderdatei, Anzeige in der Pipeline, ungültiger Link.
 - [ ] Severin oder Christian: Link an die eigene Adresse senden, am Handy öffnen und einen Termin bestätigen.
