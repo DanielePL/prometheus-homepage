@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Sales Team · Vereine
+- ✅ 2026-12-29, Codex (Chromium, lokal mit Testzugriff, 320, 390 und 1400 px). Suche nach Person, Sport, Rolle und Verlauf, Vereinsprofil, bewusste Übernahme, editierbare Vereinsadresse und getrennte Studioliste geprüft.
+- [ ] Mit dem Vertrieb den bisherigen Austausch vor der ersten Ansprache abgleichen.
+
 ### 2026-12-29 · Gruppenkalender v3
 - ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360, 768, 1024 und 1440 px). Neue Aufnahme aus Coach 29c0ab7d mit Kursauslastung, Bildwechsel und mobile Buchungsdemo geprüft.
 

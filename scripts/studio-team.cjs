@@ -16,6 +16,9 @@ const list = [
  ['1','Teststudio','Zürich','ZH',false,true,[],{},'v1'],
  ['2','Fitness Test','Bern','BE',false,false,[]]
 ]
+const club = {sport:'Eishockey',land:'CH',prioritaet:1,ligen:['Testliga'],teams:['Testteam'],
+ personen:[{rolle:'Head Coach',name:'QA Muster',funktion:'Head Coach',team:'Testteam',quelle:'https://example.org/'}],
+ quellen:['https://example.org/'], stand:'2026-12-29'}
 let loginMethod
 let completeProfile
 const contact = new Promise(resolve=>{completeProfile=resolve})
@@ -25,8 +28,10 @@ w.fetch=async (url,options)=>{
  let data
  if(params.p_pass){
   loginMethod=method
+  if(method==='studio_severin')list.push(['3','Testclub','Bern','BE',false,false,[]])
   data={token:'qa',liste:list}
- }else if(method==='studio_profil')data=await contact
+ }else if(method==='studio_vereine')data={ok:true,vereine:{'3':club}}
+ else if(method==='studio_profil')data=await contact
  else if(method==='studio_sales')data={ok:true,sales:{}}
  else if(params.p_wahl)data={ok:false,belegt:true}
  else data={token:'qa',liste:list}
@@ -38,6 +43,18 @@ w.fetch=async (url,options)=>{
  id('pw').value='fixture'
  await id('login').onsubmit({preventDefault(){},target:id('login')})
  assert.equal(loginMethod,'studio_severin')
+ assert.equal(id('clubsTab').hasAttribute('hidden'),false)
+ assert.match(id('info').textContent,/1 Eishockey/)
+ assert.equal(id('list').children.length,1)
+ assert.equal(id('list').querySelectorAll('button').length,1)
+ assert.equal(list.find(r=>r[0]==='3')[5],false)
+ id('search').value='muster'
+ id('search').oninput()
+ assert.match(id('list').textContent,/Testclub/)
+ id('roleFilter').value='Athletik'
+ id('roleFilter').onchange()
+ assert.equal(id('list').children.length,0)
+ tab(2)
  assert.equal(id('list').children.length,2)
  tab(3)
  assert(id('contract').hidden)

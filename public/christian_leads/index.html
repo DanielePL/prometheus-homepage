@@ -246,6 +246,37 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
  .pipeline .lane:nth-child(n+6){grid-column:span 5;border-top:3px solid var(--tone)}
  #lanePicker{display:none}
 }
+#clubsTab{margin:14px 0 4px;min-height:44px}
+#clubsTab[aria-current=true]{background:#172d47;color:white}
+#clubTools{margin:16px 0 0;background:none;padding:0}
+#clubTools>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#clubTools select{width:100%;min-width:0;font:inherit;font-size:1rem;border:1px solid #afbfce;border-radius:10px;min-height:46px;color:inherit;background:white;padding:8px}
+#clubTools small{margin-top:12px;line-height:1.55;font-size:.98rem}
+#list .clubRecord{background:white;border:1px solid #dfe6f1;margin:0 0 14px;padding:17px;border-radius:17px;font-size:1rem;overflow-wrap:anywhere}
+.clubRecord h2{font-size:1.3rem;line-height:1.25;margin:6px 0 12px}
+#list .clubRecord p{margin:7px 0;font-size:1rem}
+#list .clubRecord button{width:100%;min-height:48px;margin:12px 0 0;font-size:1rem}
+#list .clubRecord button:first-of-type{background:#1b324c;color:white}
+#list .clubRecord small,#list .clubFile small{display:block;font-size:.94rem}
+.clubFile{margin:14px 0 0;padding:0;border-top:1px solid #d9e2ed;background:white}
+.clubFile summary{padding:12px 2px;font:600 1rem system-ui;cursor:pointer}
+.clubFile a{color:#185287;overflow-wrap:anywhere;display:inline-block;padding:9px 0;margin-right:15px}
+.clubLinks{display:flex;flex-wrap:wrap}
+.clubRole{border-top:1px solid #dfe6ed;padding:12px 0 2px}
+.clubRole strong{display:block}
+.clubRecord .reviewClub,.clubRecord .existingClub{display:inline-block;margin-bottom:8px;border-radius:7px;padding:4px 9px;background:#edf2f8;color:#364f70;font-size:.91rem;font-weight:600}
+.clubRecord .existingClub{background:#ffefd6;color:#894309}
+@media(max-width:375px){#clubTools>div{grid-template-columns:1fr}}
+#list .clubRecord p strong{color:#415775;font-size:.95rem}
+#clubTools label{min-width:0}
+#clubsTab[aria-current="true"]::before{content:"✓ ";color:#a7e8ce}
+#clubTools select,#clubsTab{font-size:1rem}
+#clubTools>small{display:block;color:#40546c}
+#clubTools .badges{display:flex;gap:8px;flex-wrap:wrap}
+#app:has(#clubTools:not([hidden])) #list{min-width:0}
+.clubFile p{overflow-wrap:anywhere}
+.clubFile summary:focus-visible{outline:2px solid #185287}
+.clubFile a{max-width:100%}
 </style>
 <div id="photos" aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
@@ -258,6 +289,7 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <button type="submit">Anmelden</button><div id="loginerror" role="alert"></div></form>
 <main hidden id="app">
 <h1 id="heading"></h1>
+<button type="button" id="clubsTab" aria-current="false" hidden>Vereine</button>
 <input type="search" id="search">
 <div id="regions"><button>Region</button> <button>Schweiz</button></div>
 <nav aria-label="Bereiche"><button>Heute</button><button>Kontakte</button><button>Studios</button><button>Übersicht</button></nav>
@@ -275,6 +307,17 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <details><summary>Vertriebsübersicht</summary><div id="report"></div></details>
 </section>
 <div hidden id="pipelineTools"><button id="displayMode">Pipeline anzeigen</button><select id="lanePicker" aria-label="Verkaufsphase wählen"></select></div>
+<section id="clubTools" aria-label="Vereinsliste" hidden>
+<div>
+<select id="clubSport" aria-label="Sportart"><option value="">Beide Sportarten</option><option>Eishockey</option><option>Fussball</option></select>
+<select id="competition" aria-label="Liga"></select>
+<select id="roleFilter" aria-label="Ansprechperson"><option value="">Alle Funktionen</option>
+<option>Head Coach</option><option>Athletik</option><option>Sportleitung</option><option>Geschäftsleitung</option>
+<option>Teamleitung</option><option value="mail">Mit Vereinsmail</option></select>
+<select id="clubCheck" aria-label="Auswahl"><option value="">Schweiz · Alle</option><option value="priority">Spitzenligen</option><option value="history">Bestehender Kontakt</option><option value="check">Verlauf noch prüfen</option><option value="own">Meine Kontakte</option><option value="foreign">Gastclubs im Ausland</option></select>
+</div>
+<small>Vor der Ansprache bisherige Kontakte im Team abklären. Ein Profil zählt erst nach der Übernahme in der Pipeline.</small>
+</section>
 <p id="info"></p><div id="list"></div><button id="more">Weitere anzeigen</button>
 </main>
 <dialog id="talk" aria-labelledby="gymTitle">
@@ -328,5 +371,5 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <small role="status" id="copyInfo"></small>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=sales869"></script>
+<script src="/christian_leads/app.js?v=vereine873"></script>
 </html>
