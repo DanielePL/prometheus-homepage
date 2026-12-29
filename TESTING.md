@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Einheitliche Teamporträts
+- ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360 und 1440 px). Alle sieben WebP-Porträts laden auf den vier Sprachversionen, auf About und auf der Mindbody-Seite. Kein horizontaler Überlauf. Bildausschnitte am Desktop geprüft.
+
 ### 2026-12-29 · Supportbereich
 - ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360 und 1440 px). Alle vier Startseiten und Mindbody ohne Boxsack-Geschichte geprüft. Empfangsbild, SOS IT und sieben Teamprofile vorhanden.
 

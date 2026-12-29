@@ -5,7 +5,7 @@ function profiles(t) {
   return [
     {
       name: 'Christopher Linter',
-      portrait: '/images/team/christopher-linter.webp',
+      portrait: '/images/team/portraits/christopher-linter.webp',
       role: t(
         'Founder & Managing Director, Peakforce GmbH',
         'Gründer und Geschäftsführer der Peakforce GmbH',
@@ -21,7 +21,7 @@ function profiles(t) {
     },
     {
       name: 'Daniele Pauli',
-      portrait: '/images/team/daniele-pauli.png',
+      portrait: '/images/team/portraits/daniele-pauli.webp',
       role: t(
         'Founder of Prometheus · Product Strategy',
         'Gründer von Prometheus · Produktstrategie',
@@ -37,7 +37,7 @@ function profiles(t) {
     },
     {
       name: 'Christian Billinger',
-      portrait: '/images/team/christian-billinger.webp',
+      portrait: '/images/team/portraits/christian-billinger.webp',
       role: t(
         'Fitness Industry & Business Development',
         'Fitnessbranche und Geschäftsentwicklung',
@@ -53,7 +53,7 @@ function profiles(t) {
     },
     {
       name: 'Thomas Bachmann',
-      portrait: '/images/team/thomas-bachmann.webp',
+      portrait: '/images/team/portraits/thomas-bachmann.webp',
       role: t(
         'Technology & gym infrastructure',
         'Technik und Studioinfrastruktur',
@@ -69,7 +69,7 @@ function profiles(t) {
     },
     {
       name: 'Dr. Basil Achermann',
-      portrait: '/images/team/basil-achermann.webp',
+      portrait: '/images/team/portraits/basil-achermann.webp',
       role: t(
         'Sports science & IT',
         'Sportwissenschaft und IT',
@@ -85,7 +85,7 @@ function profiles(t) {
     },
     {
       name: 'Matt Lisowski',
-      portrait: '/images/team/matt-lisowski.webp',
+      portrait: '/images/team/portraits/matt-lisowski.webp',
       role: t('Sales & Strategic Partnerships', 'Vertrieb und strategische Partnerschaften', 'Ventes et partenariats stratégiques', 'Vendite e partnership strategiche'),
       bio: t(
         'Matt owns Tiger Fitness and equips gyms through LED Pro. His projects span dozens of commercial and military fitness facilities. He launched Street Barbell and built outdoor fitness parks in Miami.',
@@ -96,7 +96,7 @@ function profiles(t) {
     },
     {
       name: 'Severin Blindenbacher',
-      portrait: '/images/team/severin-blindenbacher.webp',
+      portrait: '/images/team/portraits/severin-blindenbacher.webp',
       role: t('Head of Prometheus Teams', 'Leitung Prometheus Teams', 'Responsable de Prometheus Teams', 'Responsabile di Prometheus Teams'),
       link: t('/ice-hockey/', '/eishockey/', '/hockey-sur-glace/', '/hockey-su-ghiaccio/'),
       bio: t(
