@@ -10,6 +10,11 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-30 · Sales · Kontaktliste links, weniger Klicks, Zugang für Daniele
+- [ ] Am Computer steht links die ganze Kontaktliste. Kontakt antippen klappt ihn auf, «+» oder Ziehen auf das Board übernimmt ihn ohne Fenster. In der Karte speichert ein Tipp auf «Was ist passiert?» sofort, «Rückgängig» stellt den alten Stand her. Das Datum auf der Karte lässt sich direkt ändern, «Gewonnen», «Später» und «Verloren» klappen als Spalte auf.
+- [ ] Daniele: «Mit Werchbank anmelden» öffnet das Board mit den Karten aller Personen und dem Filter nach Person.
+  Automatisch geprüft (jsdom und Chromium mit Testdaten, 320 bis 1728 Pixel). Offen: echte Anmeldung, echtes Handy.
+
 ### 2026-12-29 · Sales · Board mit Karten über die ganze Seite
 - [ ] Anmelden: Es öffnet das Board mit Neu, Kontakt, Interesse, Demo, Offerte und Testphase. Am Computer eine Karte in eine andere Spalte ziehen: nächster Schritt und Datum stehen, «Rückgängig» stellt den alten Stand her. Auf Demo, Testphase oder Verloren gezogen öffnet sich der Kontakt für Termin oder Grund. Am Handy Karte antippen und «Was ist passiert?» wählen.
   Automatisch geprüft (jsdom und Chromium mit Testdaten, 320 bis 1728 Pixel). Offen: echte Anmeldung von Severin und Christian, echtes Handy.

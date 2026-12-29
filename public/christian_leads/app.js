@@ -1,5 +1,5 @@
 'use strict'
-// Prometheus Sales. One board with cards, the address list and one lead panel.
+// Prometheus Sales. All contacts on the left, the board on the right, one card window.
 // All rules about ownership, phases and demo collisions live on the server.
 const el=id=>document.getElementById(id)
 const make=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
@@ -19,7 +19,7 @@ const weekend=iso=>[0,6].includes(new Date(iso+'T00:00:00Z').getUTCDay())||['01-
 const workday=(iso,dir=1)=>{while(weekend(iso))iso=shift(iso,dir);return iso}
 const ahead=n=>workday(shift(day(),n))
 const swiss=iso=>iso?.split('-').reverse().join('.')||''
-const words=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'})
+const words=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',day:'numeric',month:'short'})
 const long=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})
 const asDate=iso=>new Date(iso+'T00:00:00Z')
 const money=n=>'CHF '+n.toLocaleString('de-CH')
@@ -57,11 +57,15 @@ const choices={'':['none','interest','booked','later','lost'],contact:['none','i
  demo:['offer','trial','later','lost'],offer:['won','trial','open','lost'],decision:['won','trial','open','lost'],
  trial:['won','check','lost'],won:[],lost:['again'],later:['again','none','booked','lost']}
 
-let token='',account='',isSeverin=false,ready=false,saving=false
-let leads=[],clubs=new Map(),demos={},demosLoaded=false,view='pipeline',lane=0,limit=60,onlyDue=false,tray='',dragged=null
+let token='',account='',isSeverin=false,isLead=false,copyTo='',ready=false,saving=false
+let leads=[],clubs=new Map(),demos={},demosLoaded=false,view='pipeline',lane=0,limit=100,openId='',onlyDue=false,tray='',dragged=null
 const byId=id=>leads.find(l=>l.id===id)
 const phaseOf=l=>l.sales?.phase??(l.tags.includes('kontakt')?'contact':'')
-const mine=l=>l.own
+// The sales lead sees everybody's cards and can narrow them to one person.
+const led=l=>l.team&&!l.team.selbst?l.team.leitung:''
+const mine=l=>l.own&&(el('who').value?(led(l)||'Daniele')===el('who').value:!isLead||!led(l)||phaseOf(l)!=='')
+const canMail=l=>l.own&&(!l.team||isLead)
+const phoneOf=l=>((l.contact||l.club)?.telefon||'').trim()
 const active=l=>!['won','lost'].includes(phaseOf(l))
 const due=l=>l.data.datum||''
 const trialEnd=l=>phaseOf(l)==='trial'?l.data.testende||'':''
@@ -84,102 +88,78 @@ function headline(l){
  return l.data.aktion||(active(l)?'Nächsten Schritt festlegen':phases[phaseOf(l)])
 }
 
-/* Views */
-function row(l,extra){
- const box=make('div','','row'),open=button('',()=>openLead(l))
- open.append(make('strong',l.name),make('small',extra||[headline(l),phases[phaseOf(l)],l.team&&l.team.leitung].filter(Boolean).join(' · ')))
- if(l.own)open.append(stamp(nearest(l),nearest(l)===due(l)?l.data.zeit:''))
- open.id='lead-'+l.id
- box.append(open)
- const phone=l.own&&(l.contact?.telefon||'').trim()
- if(phone){
-  const call=make('a','Anrufen','button')
-  call.href='tel:'+phone.replace(/[^+0-9]/g,'')
-  call.setAttribute('aria-label',l.name+' anrufen')
-  box.append(call)
- }
- return box
-}
-function group(title,list,text){
- if(!list.length)return []
- const box=make('section','','group'),head=make('h3',title),rows=make('div','','rows')
- head.append(make('span',String(list.length)))
- box.append(head)
- if(text)box.append(make('p',text))
- rows.append(...list.map(l=>l instanceof Node?l:row(l)))
- box.append(rows)
- return [box]
-}
+/* Board */
 const order=(a,b)=>(nearest(a)||'9999').localeCompare(nearest(b)||'9999')||(a.data.zeit||'99').localeCompare(b.data.zeit||'99')||a.name.localeCompare(b.name,'de-CH')
-function takeRow(l,why){
- const box=row(l,why)
- const b=button('Übernehmen',()=>take(l))
- b.disabled=!ready
- b.setAttribute('aria-label',l.name+' übernehmen')
- box.append(b)
- return box
-}
-function suggestions(){
- const near=/^(buchs|sargans|mels|grabs|sevelen|trubbach|flums|bad ragaz|walenstadt|gams|azmoos|vilters|wangs|heiligkreuz|flumserberg)\b/
- const rank=l=>{
-  if(l.club){
-   if(l.club.land!=='CH'||l.club.teamLead||!l.club.mail&&!l.club.telefon)return 99
-   return l.club.bestandskontakt?0:1+l.club.prioritaet
-  }
-  return isSeverin?50:l.assigned?0:near.test(fold(l.ort))&&(l.kanton==='SG'||!l.kanton)?1:9
- }
- return leads.filter(l=>!mine(l)).map(l=>[rank(l),l]).filter(([n])=>n<50)
-  .sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name,'de-CH')).slice(0,5).map(([,l])=>l)
-}
 const undone='Letzten Eintrag zurückgenommen'
 const isDue=l=>l.own&&(active(l)||phaseOf(l)==='won')&&!!nearest(l)&&nearest(l)<=day()
-function card(l,free){
+function card(l){
  const b=make('div','','deal')
  b.id='lead-'+l.id;b.tabIndex=0;b.setAttribute('role','button')
  b.onclick=()=>openLead(l)
- b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLead(l)}}
- b.append(make('strong',l.name))
- if(free){
-  b.classList.add('free')
-  b.append(make('small',[kindOf(l),l.ort].filter(Boolean).join(' · ')))
- }else{
-  b.append(make('span',headline(l)))
-  const foot=make('div','','foot')
-  foot.append(stamp(nearest(l),nearest(l)===due(l)?l.data.zeit:''))
-  if(l.sales?.monthly!=null)foot.append(make('small',money(l.sales.monthly)))
-  if(l.team)foot.append(make('small',l.team.leitung))
-  b.append(foot)
-  const extra=['demo','decision'].includes(phaseOf(l))?phases[phaseOf(l)]:demoState(l)
-  if(extra)b.append(make('small',extra))
+ b.onkeydown=e=>{if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLead(l)}}
+ b.append(make('strong',l.name),make('span',headline(l)))
+ const foot=make('div','','foot'),phone=phoneOf(l)
+ foot.append(dateChip(l))
+ if(l.sales?.monthly!=null)foot.append(make('small',money(l.sales.monthly)))
+ if(led(l))foot.append(make('small',led(l)))
+ if(phone&&active(l)){
+  const call=link('Anrufen',callUrl(phone),'call')
+  call.draggable=false;call.setAttribute('aria-label',l.name+' anrufen');call.onclick=e=>e.stopPropagation()
+  foot.append(call)
  }
+ b.append(foot)
+ const extra=['demo','decision'].includes(phaseOf(l))?phases[phaseOf(l)]:demoState(l)
+ if(extra)b.append(make('small',extra))
+ grab(b,l)
+ return b
+}
+// The date on the card is the date picker. A demo needs its time, so it opens the card.
+function dateChip(l){
+ const phase=phaseOf(l),chip=stamp(nearest(l),nearest(l)===due(l)?l.data.zeit:'')
+ if(!ready||['booked','trial','lost'].includes(phase))return chip
+ const b=button(chip.textContent,e=>{e.stopPropagation();try{input.showPicker()}catch{input.focus()}},chip.className),input=make('input'),box=make('span','','chip')
+ b.setAttribute('aria-label','Datum ändern: '+chip.textContent)
+ input.type='date';input.min=day();input.max='2099-12-31';input.value=due(l);input.tabIndex=-1;input.setAttribute('aria-label',l.name+' Datum')
+ input.onclick=e=>e.stopPropagation()
+ input.onchange=()=>{if(input.value&&input.value!==due(l))quickSave(l,{...l.data,aktion:l.data.aktion||'Nachfassen',datum:input.value,zeit:''},phase,'Termin geändert')}
+ box.append(b,input)
+ return box
+}
+function grab(b,l){
  if(ready){
   b.draggable=true
   b.ondragstart=e=>{dragged=l;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',l.name);b.classList.add('moving');el('content').classList.add('dragging')}
   b.ondragend=()=>{dragged=null;b.classList.remove('moving');el('content').classList.remove('dragging')}
  }
- return b
 }
 // A column or tray that accepts cards. A card dropped where it already is stays.
 function target(box,keys,key){
- const fits=()=>dragged&&key&&!(dragged.own&&keys.includes(phaseOf(dragged)))
+ const fits=()=>dragged&&(dragged.own?key&&!keys.includes(phaseOf(dragged)):true)
  box.ondragover=e=>{if(fits()){e.preventDefault();box.classList.add('over')}}
  box.ondragleave=e=>{if(!box.contains(e.relatedTarget))box.classList.remove('over')}
  box.ondrop=e=>{e.preventDefault();box.classList.remove('over');if(fits())return move(dragged,key)}
 }
 async function move(l,key){
  if(!l.own&&!await claim(l))return
- // These need a date or a reason, so the panel opens with the choice made.
+ if(!key){taken(l);return}
+ // These need a date or a reason, so the card opens with the choice made.
  if(['booked','trial','lost'].includes(key)){render();openLead(l);pick(key);return}
- const o=outcomes[key],before=stateOf(l)
+ const o=outcomes[key]
+ return quickSave(l,{...l.data,aktion:o[2],datum:ahead(o[3]),zeit:''},o[1],key==='again'?'In Kontakt verschoben':o[0])
+}
+// Saves without a window. Undo is one tap away.
+async function quickSave(l,data,phase,note){
+ if(saving)return
+ const before=stateOf(l)
  saving=true
- const problem=await store(l,{...l.data,aktion:o[2],datum:ahead(o[3]),zeit:''},o[1],key==='again'?'In Kontakt verschoben':o[0],before.monthly,before.deadline)
+ const problem=await store(l,data,phase,note,before.monthly,before.deadline)
  saving=false
  if(problem==='expired'){expired();return}
  showLane(l);render()
- if(problem){el('notice').textContent=problem;return}
- el('notice').textContent=''
+ el('notice').textContent=problem
+ if(problem)return
  el('lead-'+l.id)?.focus({preventScroll:true})
- toast(l.name+': '+o[2]+' am '+swiss(l.data.datum),()=>restore(l,before))
+ toast(l.name+': '+data.aktion+' am '+swiss(data.datum),()=>restore(l,before))
 }
 const stateOf=l=>({data:l.data,phase:phaseOf(l),monthly:l.sales?.monthly??null,deadline:l.sales?.deadline})
 async function restore(l,before){
@@ -195,26 +175,14 @@ function showPipeline(){
  const all=leads.filter(mine),sum=list=>list.reduce((n,l)=>n+(l.sales?.monthly||0),0)
  const open=all.filter(l=>active(l)&&phaseOf(l)!=='later')
  el('stages').replaceChildren()
- if(tray){
-  const [name,key]=trays.find(([,k])=>k===tray),list=all.filter(l=>phaseOf(l)===key).sort(order),rows=make('div','','rows group')
-  el('heading').textContent=name;el('summary').textContent=String(list.length)
-  rows.append(...list.map(l=>row(l)))
-  el('content').replaceChildren(button('Zurück zur Pipeline',()=>{tray='';render()},'back'),list.length?rows:make('p','Noch keine Einträge.'))
-  return
- }
- el('heading').textContent='Pipeline'
  el('summary').textContent=open.length+' offen'+(sum(open)?' · '+money(sum(open))+' pro Monat':'')
- const board=make('div','','board')
- lanes.forEach(([name,keys,key],i)=>{
-  const list=open.filter(l=>keys.includes(phaseOf(l))&&(!onlyDue||isDue(l))).sort(order)
+ const board=make('div','','board'),shown=trays.find(([,k])=>k===tray)
+ ;[...lanes,...(shown?[[shown[0],[shown[1]],shown[1]]]:[])].forEach(([name,keys,key],i)=>{
+  const list=(i<lanes.length?open:all).filter(l=>keys.includes(phaseOf(l))&&(!onlyDue||isDue(l)||i>=lanes.length)).sort(order)
   const box=make('section','','lane'+(i===lane?' shown':'')),head=make('h3',name),cards=make('div','','cards')
   head.append(make('span',[list.length,sum(list)&&money(sum(list))].filter(Boolean).join(' · ')||'0'))
-  cards.append(...list.map(l=>card(l)))
-  if(!i&&!onlyDue){
-   const fresh=suggestions()
-   if(fresh.length)cards.append(make('small','Vorschläge','label'),...fresh.map(l=>card(l,true)))
-   cards.append(button('Alle Adressen',()=>go('directory'),'quiet'))
-  }
+  cards.append(...list.map(card))
+  if(!i&&!list.length)cards.append(make('small','Kontakt aus der Liste hierher ziehen.','label'))
   box.append(head,cards);target(box,keys,key);board.append(box)
   const b=button(name+' '+list.length,()=>{lane=i;render()})
   b.setAttribute('aria-pressed',String(i===lane))
@@ -223,66 +191,77 @@ function showPipeline(){
  const foot=make('div','','trays')
  for(const [name,key] of trays){
   const list=all.filter(l=>phaseOf(l)===key),late=list.filter(l=>key==='later'?due(l)&&due(l)<=day():isDue(l)).length
-  const b=button(name+' '+list.length,()=>{tray=key;render();window.scrollTo(0,0)})
+  const b=button(name+' '+list.length,()=>{tray=tray===key?'':key;lane=tray?lanes.length:firstLane(l=>mine(l)&&active(l));render();const board=el('content').querySelector('.board');if(tray)board.scrollLeft=board.scrollWidth})
+  b.setAttribute('aria-pressed',String(tray===key))
   if(late)b.append(make('span',late+' fällig','when late'))
   target(b,[key],key);foot.append(b)
  }
+ const old=el('content').querySelector('.board'),x=old?.scrollLeft||0,y=old?[...old.querySelectorAll('.cards')].map(c=>c.scrollTop):[]
  el('content').replaceChildren(board,foot)
+ board.scrollLeft=x;board.querySelectorAll('.cards').forEach((c,i)=>{c.scrollTop=y[i]||0})
 }
-function showDirectory(){
- const q=fold(el('search').value.trim()).split(/\s+/).filter(Boolean)
- const kind=el('kind').value,place=el('place').value,league=el('league').value
- el('league').hidden=!clubs.size||kind==='Studio'
+
+/* Contacts: every address, scrolls on its own and loads as it goes */
+function showList(){
+ const q=fold(el('search').value.trim()).split(/\s+/).filter(Boolean),kind=el('kind').value,place=el('place').value
  const found=leads.filter(l=>{
-  if(l.team)return false
-  if(kind==='mine'?!l.own:kind==='clubs'?!l.club:kind&&kindOf(l)!==kind)return false
+  if(l.club?.teamLead&&!l.team&&!l.own)return false // Shown once, as the shared card.
+  if(kind==='mine'?!l.own:kind==='clubs'?!l.club:kind==='Studio'?l.club:kind&&l.club?.sport!==kind)return false
   if(place==='abroad'?!l.club||l.club.land==='CH':place&&l.kanton!==place)return false
-  if(league&&!l.club?.ligen.includes(league))return false
   if(!q.length)return true
-  const text=fold([l.name,l.ort,l.kanton,l.data.entscheid,l.club?.mail,...(l.club?.ligen||[]),...(l.club?.teams||[]),...(l.club?.personen||[]).flatMap(p=>[p.name,p.funktion])].join(' '))
+  const c=l.contact||l.club||{},text=fold([l.name,l.ort,l.kanton,l.data.entscheid,led(l),c.person,c.mail,...(c.ligen||[]),...(c.teams||[]),...(c.personen||[]).flatMap(p=>[p.name,p.funktion])].join(' '))
   return q.every(w=>text.includes(w))
- }).sort((a,b)=>(a.club?a.club.prioritaet:9)-(b.club?b.club.prioritaet:9)||a.name.localeCompare(b.name,'de-CH'))
- el('heading').textContent='Adressen'
- el('summary').textContent=found.length.toLocaleString('de-CH')+(found.length===1?' Treffer':' Treffer')
- const rows=make('div','','rows group')
- for(const l of found.slice(0,limit)){
-  const info=[kindOf(l),l.club?.ligen[0],l.ort,l.kanton].filter(Boolean).join(' · ')
-  if(l.own)rows.append(row(l,info+' · '+phases[phaseOf(l)]))
-  else if(l.club?.teamLead)rows.append(row(l,info+' · geführt von '+l.club.teamLead.leitung))
-  else rows.append(takeRow(l,info))
+ }).sort((a,b)=>a.name.localeCompare(b.name,'de-CH'))
+ el('found').textContent=found.length.toLocaleString('de-CH')
+ el('people').replaceChildren(...found.slice(0,limit).map(entry))
+ if(!found.length)el('people').append(make('p','Kein Kontakt gefunden.','label'))
+ el('people').more=found.length>limit
+}
+function entry(l){
+ const box=make('div','','entry'),open=button('',()=>{
+  if(l.own){openLead(l);return}
+  openId=openId===l.id?'':l.id;showList()
+ })
+ const phase=l.own?phases[phaseOf(l)]+(led(l)?' · '+led(l):''):''
+ open.append(make('strong',l.name),make('small',[l.team?'':kindOf(l),l.club?.ligen?.[0],l.ort].filter(Boolean).join(' · ')))
+ if(phase)open.append(make('small',phase,'phase'))
+ box.id='p-'+l.id;box.append(open);grab(box,l)
+ if(!l.own){
+  const add=button('+',()=>take(l),'add')
+  add.disabled=!ready;add.setAttribute('aria-label',l.name+' in die Pipeline');add.title='In die Pipeline'
+  box.append(add)
+  open.setAttribute('aria-expanded',String(openId===l.id))
+  if(openId===l.id){const info=make('div','','info');info.append(profileOf(l));box.append(info)}
  }
- if(found.length)el('content').replaceChildren(rows)
- else{
-  const none=make('div','','empty')
-  none.append(make('strong','Keine Adresse gefunden'),make('br'),button('Filter zurücksetzen',()=>{for(const id of ['search','kind','place','league'])el(id).value='';render()}))
-  el('content').replaceChildren(none)
- }
- el('more').hidden=found.length<=limit
+ return box
+}
+el('people').onscroll=()=>{
+ const box=el('people')
+ if(box.more&&box.scrollTop+box.clientHeight>box.scrollHeight-600){box.more=false;limit+=100;const y=box.scrollTop;showList();box.scrollTop=y}
 }
 function render(){
+ // On a phone the two halves are tabs, on a computer both are visible.
+ document.body.dataset.view=view
  document.querySelectorAll('nav button').forEach(b=>b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
- const n=leads.filter(isDue).length
- document.body.classList.toggle('onBoard',view==='pipeline'&&!tray)
- el('due').hidden=view!=='pipeline'||!!tray||!n&&!onlyDue
+ const n=leads.filter(l=>mine(l)&&isDue(l)).length
+ el('due').hidden=!n&&!onlyDue
  el('due').textContent='Fällig '+n;el('due').setAttribute('aria-pressed',String(onlyDue))
- el('filters').hidden=view!=='directory'
- el('stages').hidden=view!=='pipeline'||!!tray
- el('more').hidden=true
- ;({pipeline:showPipeline,directory:showDirectory})[view]()
+ const y=el('people').scrollTop
+ showPipeline();showList()
+ el('people').scrollTop=y
 }
-el('due').onclick=()=>{onlyDue=!onlyDue;if(onlyDue)lane=firstLane(isDue);render()}
 // Phones show one column at a time: start where something waits.
 const firstLane=test=>Math.max(0,lanes.findIndex(([,keys])=>leads.some(l=>test(l)&&keys.includes(phaseOf(l)))))
-function go(next){view=next;tray='';el('notice').textContent='';limit=60;render();window.scrollTo(0,0);if(next==='directory')syncList()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.view))
-el('more').onclick=()=>{limit+=60;render()}
-for(const id of ['search','kind','place','league'])el(id).oninput=()=>{limit=60;render()}
+el('due').onclick=()=>{onlyDue=!onlyDue;if(onlyDue)lane=firstLane(l=>mine(l)&&isDue(l));render()}
+el('who').onchange=()=>{lane=firstLane(l=>mine(l)&&active(l));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.view;render();window.scrollTo(0,0)})
+for(const id of ['search','kind','place'])el(id).oninput=()=>{limit=100;openId='';showList();el('people').scrollTop=0}
 function fillFilters(){
  const add=(id,first,list)=>el(id).replaceChildren(...[['',first],...list].map(([v,t])=>new Option(t,v)))
- add('kind','Alle Arten',[['mine','Meine Pipeline'],...(clubs.size?[['clubs','Alle Vereine'],...[...new Set([...clubs.values()].map(c=>c.sport))].sort().map(s=>[s,s])]:[]),['Studio','Studios']])
- add('place','Ganze Schweiz',[...[...new Set(leads.map(l=>l.kanton).filter(k=>/^[A-Z]{2}$/.test(k)))].sort().map(k=>[k,k]),...(clubs.size?[['abroad','Clubs im Ausland']]:[])])
- add('league','Alle Ligen',[...new Set([...clubs.values()].flatMap(c=>c.ligen))].sort((a,b)=>a.localeCompare(b,'de-CH',{numeric:true})).map(s=>[s,s]))
- if(clubs.size)el('kind').value='clubs'
+ add('kind','Alle Kontakte',[['mine','In der Pipeline'],...(clubs.size?[['clubs','Vereine'],...[...new Set([...clubs.values()].map(c=>c.sport))].sort().map(s=>[s,s])]:[]),['Studio','Studios']])
+ add('place','Alle Orte',[...[...new Set(leads.map(l=>l.kanton).filter(k=>/^[A-Z]{2}$/.test(k)))].sort().map(k=>[k,k]),...(clubs.size?[['abroad','Ausland']]:[])])
+ add('who','Alle Personen',['Daniele',...new Set(leads.map(led).filter(Boolean))].map(n=>[n,n]))
+ el('who').hidden=!isLead
 }
 let room='' // Link to the video call, known only after signing in.
 let toastTimer
@@ -330,8 +309,15 @@ function pick(key){
  if(key==='trial'&&o){el('trial').value=shift(day(),30);planTrial()}
  if(key==='check'&&o)planTrial()
  refreshForm()
- if(o&&['booked','moved'].includes(key))el('date').focus()
+ if(!o)return
+ if(['booked','moved'].includes(key)){el('date').focus();return}
+ if(key==='lost'){el('reason').focus();return}
+ if(['trial','check'].includes(key)){el('trial').focus();return}
+ // Without an amount an offer is worth nothing in the pipeline, so ask once.
+ if(['offer','won'].includes(key)&&!el('monthly').value){el('monthly').focus();return}
+ return el('log').onsubmit({preventDefault(){}})
 }
+el('reason').onchange=()=>{if(outcome==='lost'&&el('reason').value)return el('log').onsubmit({preventDefault(){}})}
 // The closing talk belongs one week before a trial ends.
 function planTrial(){
  const end=el('trial').value
@@ -354,20 +340,20 @@ const callUrl=n=>'tel:'+n.replace(/[^+0-9]/g,'')
 function showContact(l){
  const c=l.contact||l.club||{},bar=el('contactBar')
  bar.replaceChildren()
- if(!l.own||l.team)return
+ if(!l.own)return
  if(c.telefon)bar.append(link('Anrufen',callUrl(c.telefon),'button'))
- bar.append(button('Mail',()=>writeMail(l)))
- if(active(l)&&['','contact','interest','later'].includes(phaseOf(l)))bar.append(button('Demo anbieten',()=>writeMail(l,true)))
+ if(canMail(l))bar.append(button('Mail',()=>writeMail(l)))
+ if(!l.team&&active(l)&&['','contact','interest','later'].includes(phaseOf(l)))bar.append(button('Demo anbieten',()=>writeMail(l,true)))
 }
-function showProfile(l){
- const c=l.contact||l.club,box=el('profile').lastElementChild
- box.replaceChildren()
- if(!c){box.append(make('p',l.own?'Kontakt wird geladen …':'Kontaktangaben erscheinen nach der Übernahme.'));return}
+function showProfile(l){el('profile').lastElementChild.replaceChildren(profileOf(l))}
+function profileOf(l){
+ const c=l.contact||l.club
+ if(!c)return make('p',l.team?'Keine Kontaktangaben.':l.own?'Kontakt wird geladen …':'Telefon und Mail erscheinen, sobald der Kontakt in der Pipeline ist.')
  const dl=make('dl')
  const add=(name,value)=>{if(!value)return;const dd=make('dd');dd.append(value);dl.append(make('dt',name),dd)}
  add('Ansprechperson',c.person)
  add('Telefon',c.telefon&&link(c.telefon,callUrl(c.telefon)))
- add('E-Mail',c.mail)
+ add('E-Mail',c.mail&&link(c.mail,'mailto:'+c.mail))
  add('Website',link('Öffnen',c.website))
  add('Team und Staff',link('Öffnen',c.staffSeite))
  add('Adresse',c.adresse)
@@ -389,7 +375,7 @@ function showProfile(l){
  for(const [i,u] of [c.mail_quelle,c.telefonQuelle,...(c.quellen||[])].filter(Boolean).entries()){const a=link(String(i+1),u);if(a)sources.append(a,' ')}
  add('Quellen',sources.childNodes.length&&sources)
  add('Stand',swiss(c.stand))
- box.append(dl.children.length?dl:make('p','Noch keine Angaben vorhanden.'))
+ return dl.children.length?dl:make('p','Noch keine Angaben vorhanden.')
 }
 function showHistory(l){
  const log=l.sales?.log||[]
@@ -432,8 +418,8 @@ function openLead(l,draft){
  el('deadline').value=l.sales?.deadline||'';el('phase').value=phase
  for(const n of factFields)fact(n).value=d[n]||(n==='periode'?'Monat':'')
  el('logError').textContent=''
- el('facts').open=false;el('history').open=false;el('profile').open=!l.own
- el('profile').hidden=!!l.team&&!l.club
+ el('facts').open=false
+ el('profile').hidden=!!l.team&&!l.club&&!l.contact
  el('remove').hidden=!l.own||!!l.team||!!l.sales?.log?.length||Object.values(d).some(Boolean)
  showContact(l);showProfile(l);showHistory(l)
  refreshForm()
@@ -478,22 +464,29 @@ async function claim(l){
  el('notice').textContent=problem
  return !problem
 }
-async function take(l){if(await claim(l)){showLane(l);render();openLead(l)}}
-el('take').onclick=()=>take(current)
-el('remove').onclick=async()=>{
- const l=current
+function taken(l){
+ showLane(l);render()
+ toast(l.name+' ist in der Pipeline',()=>release(l))
+}
+async function take(l){if(await claim(l))taken(l)}
+el('take').onclick=()=>{el('lead').close();return take(current)}
+async function release(l){
  if(saving)return
  saving=true
+ let problem=''
  try{
   const result=await api({p_id:l.id,p_wahl:false})
-  if(result?.verlauf){el('logError').textContent='Dieser Kontakt hat bereits einen Verlauf. Bitte «Kein Interesse» oder «Später wieder» wählen.';return}
-  if(!result?.ok){expired();return}
-  l.own=false;l.sales=null;l.data={};l.tags=[];l.rev=null
-  el('lead').close();render()
-  toast(l.name+' ist wieder frei',()=>take(l))
- }catch{el('logError').textContent='Verbindung unterbrochen. Bitte nochmals tippen.'}
+  if(result?.verlauf)problem='Dieser Kontakt hat bereits einen Verlauf. Bitte «Kein Interesse» oder «Später wieder» wählen.'
+  else if(!result?.ok){expired();return}
+  else{l.own=false;l.sales=null;l.data={};l.tags=[];l.rev=null;if(!l.club)l.contact=null}
+ }catch{problem='Verbindung unterbrochen. Bitte nochmals tippen.'}
  finally{saving=false}
+ if(problem){el(el('lead').open?'logError':'notice').textContent=problem;return}
+ if(el('lead').open)el('lead').close()
+ render()
+ toast(l.name+' ist wieder frei',()=>take(l))
 }
+el('remove').onclick=()=>release(current)
 // Every change goes through here. Returns '' or a message for the user.
 async function store(l,data,phase,note,monthly,deadline){
  try{
@@ -551,6 +544,11 @@ async function loadContact(l){
   if(el('lead').open&&current===l){showContact(l);showProfile(l)}
  }catch{if(el('lead').open&&current===l)el('profile').lastElementChild.replaceChildren(make('p','Kontakt konnte nicht geladen werden.'))}
 }
+async function loadContacts(){
+ for(const l of leads.filter(l=>l.own&&!l.contact&&!l.team))await loadContact(l)
+ if(!el('lead').open&&!dragged&&!saving)render()
+}
+
 /* Demo: calendar file, offered slots, bookings by the customer */
 const demoMinutes=15
 function invite(l){
@@ -601,23 +599,35 @@ async function syncDemos(){
    if(JSON.stringify(old)!==JSON.stringify(next)){demos[id]=next;changed=true}
   }
   demosLoaded=true
-  if(changed&&view!=='directory')render()
+  if(changed)render()
   if(news.length)toast('Demo gebucht: '+news.join(', '))
  }catch{} // The next round tries again.
 }
 // The address list is shared, so free entries are compared with the server.
+const usable=r=>!isLead||!r[4]||r[5] // The lead's own deals arrive as cards.
 async function syncList(){
- if(!token||!ready||view!=='directory'||document.hidden||saving||dragged||el('lead').open)return
+ const busy=()=>saving||dragged||el('lead').open||el('mail').open
+ if(!token||!ready||document.hidden||busy())return
  try{
-  const fresh=await api({})
+  const [fresh,all]=await Promise.all([api({}),isLead?api({},'studio_alle'):null])
   if(!fresh?.token){expired();return}
-  if(saving||el('lead').open||!Array.isArray(fresh.liste))return
-  const ids=new Set(fresh.liste.map(r=>r[0])),known=new Set(leads.map(l=>l.id)),size=leads.length
-  leads=leads.filter(l=>l.team||ids.has(l.id)).concat(fresh.liste.filter(r=>!known.has(r[0])&&!r[5]).map(fromRow).map(attachClub))
-  if(leads.length!==size||fresh.liste.some(r=>!known.has(r[0])))render()
+  if(busy()||!Array.isArray(fresh.liste))return
+  const rows=fresh.liste.filter(usable),ids=new Set(rows.map(r=>r[0])),known=new Set(leads.map(l=>l.id))
+  leads=leads.filter(l=>l.team?!all?.ok:ids.has(l.id)).concat(rows.filter(r=>!known.has(r[0])&&!r[5]).map(fromRow).map(attachClub))
+  if(all?.ok)addTeam(all.team)
+  render()
  }catch{}
 }
-for(const run of [syncDemos,syncList]){document.addEventListener('visibilitychange',run);setInterval(run,60000)}
+function addTeam(list){
+ for(const k of list||[]){
+  const club=clubs.get(k.verein)
+  if(club)club.teamLead=k
+  // Shared leads are edited like own ones, only through their own endpoint.
+  leads.push({id:'team-'+k.id,name:k.name,ort:k.ort||'',kanton:'',own:true,tags:[],data:k.daten,rev:k.revision,sales:k.sales,team:k,
+   club:club||(k.kontakt?.ligen?k.kontakt:undefined),contact:k.kontakt&&Object.keys(k.kontakt).length?k.kontakt:club})
+ }
+}
+for(const [run,every] of [[syncDemos,60000],[syncList,300000]]){document.addEventListener('visibilitychange',run);setInterval(run,every)}
 
 /* Mail */
 const templates=[
@@ -660,7 +670,7 @@ const formal={
 // number stays on the device and never becomes part of this public file.
 const phoneKey='prometheus.sales.phone.'
 function signature(){
- const [name,role]=isSeverin?['Severin Blindenbacher','Leitung Prometheus Teams']:['Christian Billinger','Geschäftsentwicklung und Sales']
+ const [name,role]=isLead?['Daniele Pauli','Gründer']:isSeverin?['Severin Blindenbacher','Leitung Prometheus Teams']:['Christian Billinger','Geschäftsentwicklung und Sales']
  return [name,role,'Peakforce GmbH','Niederfelbenweg 4, 8702 Zollikon',el('mailPhone').value.trim(),'prometheus.coach'].filter(Boolean).join('\n')
 }
 const informalClub={
@@ -685,11 +695,11 @@ async function prepareAddress(l){
  source.append(site||(valid?'':link('Im Internet suchen','https://www.google.ch/search?q='+encodeURIComponent([l.name,l.ort,'Kontakt E-Mail'].join(' ')))))
 }
 function writeMail(l,offerDemo){
- if(!l.own)return
+ if(!canMail(l))return
  mailLead=l
  const first=el('mailFirst'),body=el('mailBody'),choice=el('mailChoice'),tone=el('mailTone'),phone=el('mailPhone'),phase=phaseOf(l)
  el('mailName').textContent=l.name
- el('copyInfo').textContent='';el('mailSent').hidden=true
+ el('copyInfo').textContent=copyTo?'Kopie geht an Severin.':'';el('mailSent').hidden=true
  first.value='';tone.value=l.club?'sie':'du'
  try{phone.value=localStorage.getItem(phoneKey+account)||''}catch{phone.value=''}
  el('mailPeople').replaceChildren(...(l.club?.personen||[]).map(p=>new Option(p.funktion,p.name)))
@@ -751,7 +761,7 @@ el('copyMail').onclick=async()=>{
 }
 el('mailForm').onsubmit=e=>{
  e.preventDefault()
- location.href='mailto:'+encodeURIComponent(el('mailTo').value.trim()).replace('%40','@')+'?subject='+encodeURIComponent(el('mailSubject').value)+'&body='+encodeURIComponent(el('mailBody').value.replace(/\n/g,'\r\n'))
+ location.href='mailto:'+encodeURIComponent(el('mailTo').value.trim()).replace('%40','@')+'?subject='+encodeURIComponent(el('mailSubject').value)+(copyTo?'&cc='+encodeURIComponent(copyTo).replace('%40','@'):'')+'&body='+encodeURIComponent(el('mailBody').value.replace(/\n/g,'\r\n'))
  askSent()
 }
 // The mail leaves through the user's own program, so only they know whether it
@@ -805,7 +815,7 @@ function slotState(l){
  el('slotUndo').textContent=d?.zurueck?'Vorschläge wiederherstellen':'Vorschläge zurückziehen'
 }
 function showSlots(l,open){
- el('slotBox').hidden=!ready||!active(l)
+ el('slotBox').hidden=!ready||!active(l)||!!l.team
  el('slotBox').open=!!open
  el('slotError').textContent=''
  let next=shift(day(),1)
@@ -878,7 +888,7 @@ async function signIn(ticket){
  submit.disabled=true;say('')
  token=''
  try{
-  account=el('account').value;isSeverin=account==='severin'
+  account=el('account').value;isSeverin=account==='severin';isLead=account==='daniele'
   if(ticket)token=ticket
   const result=ticket?await api({}):await api({p_pass:el('pw').value},isSeverin?'studio_severin':'studio_web')
   if(!result?.token){
@@ -887,40 +897,54 @@ async function signIn(ticket){
    return
   }
   token=result.token
-  const [sales,directory]=await Promise.all([api({},'studio_sales').catch(()=>null),isSeverin?api({},'studio_vereine').catch(()=>null):null])
+  const [sales,directory,everyone]=await Promise.all([api({},'studio_sales').catch(()=>null),isSeverin||isLead?api({},'studio_vereine').catch(()=>null):null,isLead?api({},'studio_alle').catch(()=>null):null])
   ready=!!sales?.ok
   clubs=new Map(Object.entries(directory?.vereine||{}))
-  leads=(result.liste||[]).map(fromRow).map(attachClub)
+  leads=(result.liste||[]).filter(usable).map(fromRow).map(attachClub)
   for(const l of leads)if(l.own)l.sales=sales?.sales?.[l.id]||null
-  for(const k of directory?.team||[]){
-   const club=clubs.get(k.verein)
-   if(club)club.teamLead=k
-   // Shared leads are edited like own ones, only through their own endpoint.
-   leads.push({id:'team-'+k.id,name:k.name,ort:k.ort||'',kanton:'',own:true,tags:[],data:k.daten,rev:k.revision,sales:k.sales,team:k,club})
-  }
-  el('notice').textContent=!ready?'Der Vertrieb ist gerade nicht verfügbar. Du kannst nur lesen.':isSeverin&&!directory?.ok?'Die Vereine sind gerade nicht verfügbar. Bitte später neu laden.':''
+  copyTo=everyone?.kopie||''
+  addTeam(isLead?everyone?.team:directory?.team)
+  el('notice').textContent=!ready?'Der Vertrieb ist gerade nicht verfügbar. Du kannst nur lesen.':(isSeverin||isLead)&&!directory?.ok||isLead&&!everyone?.ok?'Ein Teil der Kontakte ist gerade nicht verfügbar. Bitte später neu laden.':''
   const page=new URL(location.href)
   if(page.searchParams.has('konto')&&page.searchParams.get('konto')!==account){page.searchParams.set('konto',account);history.replaceState(history.state,'',page)}
   keep(accessKey,{account,token})
-  el('who').textContent=isSeverin?'Severin':'Christian'
-  el('contract').hidden=isSeverin
+  el('user').textContent=isLead?'Daniele':isSeverin?'Severin':'Christian'
+  el('contract').hidden=isSeverin||isLead
   el('pw').value='';el('login').hidden=true;el('app').hidden=false
   fillFilters()
-  lane=firstLane(isDue)||firstLane(l=>l.own)
+  lane=firstLane(l=>mine(l)&&isDue(l))||firstLane(l=>mine(l)&&active(l))
   render()
   const draft=kept(draftKey)
   if(draft?.account===account&&byId(draft.id)?.own){openLead(byId(draft.id),draft);el('logError').textContent='Deine Eingaben sind noch da. Bitte nochmals speichern.'}
   keep(draftKey,null)
-  syncDemos()
+  syncDemos();loadContacts()
  }catch{token='';say('Verbindung fehlgeschlagen. Bitte erneut versuchen.')}
  finally{submit.disabled=false}
 }
-el('login').onsubmit=e=>{e.preventDefault();return signIn()}
+// The sales lead signs in with the Werchbank account, there is no second password.
+const viaOffice=()=>el('account').value==='daniele'
+el('account').onchange=()=>{
+ const office=viaOffice()
+ el('pwBox').hidden=office;el('pw').required=!office
+ el('login').querySelector('[type=submit]').textContent=office?'Mit Werchbank anmelden':'Anmelden'
+}
+el('login').onsubmit=e=>{
+ e.preventDefault()
+ if(viaOffice()){location.href='https://app.werchbank.ch/sales-board';return}
+ return signIn()
+}
 el('phase').replaceChildren(...Object.entries(phases).filter(([k])=>k!=='waiting').map(([k,n])=>new Option(n,k)))
 async function resume(){
  const wanted=new URLSearchParams(location.search).get('konto'),old=kept(accessKey)
- if(wanted==='severin')el('account').value='severin'
- if(typeof old?.token!=='string'||!old.token||!['chris','severin'].includes(old.account)||wanted&&wanted!==old.account)return
+ if(['severin','daniele'].includes(wanted))el('account').value=wanted
+ el('account').onchange()
+ const ticket=/^#zutritt=([0-9a-f]{64})$/.exec(location.hash)?.[1]
+ if(ticket){
+  history.replaceState(history.state,'','/christian_leads/?konto=daniele')
+  el('account').value='daniele'
+  return signIn(ticket)
+ }
+ if(typeof old?.token!=='string'||!old.token||!['chris','severin','daniele'].includes(old.account)||wanted&&wanted!==old.account)return
  el('account').value=old.account
  await signIn(old.token)
 }

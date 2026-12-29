@@ -51,25 +51,23 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  // Pipeline: six columns, shared lead under interest.
  go('pipeline');assert.deepEqual(all('.lane h3').map(h=>h.firstChild.textContent),['Neu','Kontakt','Interesse','Demo','Offerte','Testphase'])
  assert.match(all('.lane')[2].textContent,/QA Partner/);assert.match(all('.lane')[3].textContent,/Alter Verein/)
- // Addresses: search by person, take over, no script links.
- go('directory');await settle()
- id('search').value='muster testliga';id('search').oninput();assert.equal(all('.row').length,2)
- id('kind').value='Eishockey';id('kind').oninput();assert.equal(all('.row').length,1)
- press('Übernehmen');await settle()
- assert(id('lead').open);assert.equal(id('leadName').textContent,'Testclub');assert(!id('remove').hidden)
- assert.equal(all('#lead a[href^=javascript]').length,0);assert.match(id('profile').textContent,/QA Muster/)
+ // Contacts: search by person, open in place, take over without a window.
+ id('search').value='muster testliga';id('search').oninput();assert.equal(all('.entry').length,2)
+ id('kind').value='Eishockey';id('kind').oninput();assert.equal(all('.entry').length,1)
+ id('p-3').querySelector('button').click();assert(!id('lead').open);assert.match(id('p-3').textContent,/QA Muster/);assert.equal(all('a[href^=javascript]').length,0)
+ press('+');await settle();assert(!id('lead').open);assert.match(all('.lane')[0].textContent,/Testclub/)
  // Undone take-over is possible while nothing is recorded.
- await id('remove').onclick();assert(!id('lead').open);press('Rückgängig');await settle();assert(id('lead').open)
+ press('Rückgängig');await settle();assert(!id('lead-3'));press('Rückgängig');await settle();assert(id('lead-3'))
+ id('kind').value='';id('search').value='';id('search').oninput()
+ id('lead-3').click();assert.equal(id('leadName').textContent,'Testclub');assert(!id('remove').hidden);assert.match(id('profile').textContent,/QA Muster/)
  // One tap fills phase, step and date.
- press('Nicht erreicht');assert.equal(id('step').value,'Nochmals anrufen');assert(id('date').value>today)
- press('Nicht erreicht');assert.equal(id('step').value,'')
- await submit();assert.match(id('logError').textContent,/nächste Schritt/)
- press('Interesse geweckt');id('note').value='<i>Trainer</i>';await submit()
+ id('note').value='<i>Trainer</i>';await submit();assert.match(id('logError').textContent,/nächste Schritt/)
+ press('Interesse geweckt');await settle()
  assert.equal(saved[0].p_phase,'interest');assert.equal(saved[0].p_notiz,'Interesse geweckt\n<i>Trainer</i>');assert.equal(saved[0].p_daten.aktion,'Demo vereinbaren')
  assert(![0,6].includes(new Date(saved[0].p_daten.datum).getUTCDay()));assert(!id('lead').open)
  // Undo writes the earlier state back.
  press('Rückgängig');await settle();assert.equal(saved[1].p_phase,'');assert.equal(saved[1].p_daten.aktion,undefined)
- go('directory');id('lead-3').click();assert.equal(all('#history i').length,0);assert.match(id('history').textContent,/<i>Trainer/);assert(id('remove').hidden)
+ id('lead-3').click();assert.equal(all('#history i').length,0);assert.match(id('history').textContent,/<i>Trainer/);assert(id('remove').hidden)
  // Demo needs date and time, collisions are explained.
  press('Demo vereinbart');await submit();assert.match(id('logError').textContent,/Datum/)
  id('date').value='2030-07-05';await submit();assert.match(id('logError').textContent,/Uhrzeit/)
@@ -80,7 +78,7 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  assert.equal(id('next').querySelector('a').href,'https://example.org/raum')
  press('Mail');assert.match(id('mailBody').value,/Demo am Freitag, 5\. Juli 2030 um 14:30 Uhr per Videocall\.[^]*zum Videocall:\nhttps:\/\/example\.org\/raum\n/);id('mailClose').click()
  // Trial ends, closing talk one week before.
- press('Demo durchgeführt');await submit();id('lead-3').click();press('Testphase gestartet')
+ press('Demo durchgeführt');await settle();id('lead-3').click();press('Testphase gestartet')
  id('trial').value='2030-08-11';id('trial').onchange();assert.equal(id('date').value,'2030-08-02')
  id('date').value='2030-08-12';await submit();assert.match(id('logError').textContent,/nach dem Ende/)
  id('date').value='2030-08-02';id('monthly').value="1'190";await submit()
@@ -88,9 +86,9 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  go('pipeline');assert.match(all('.lane')[5].textContent,/Testclub/)
  // Lost needs a reason and clears the plan. It can be taken up again.
  id('lead-3').click();press('Kein Interesse');assert(id('plan').hidden);await submit();assert.match(id('logError').textContent,/Grund/)
- id('reason').value='Preis';await submit();assert.equal(saved.at(-1).p_notiz,'Kein Interesse: Preis');assert.equal(saved.at(-1).p_daten.datum,'')
+ id('reason').value='Preis';id('reason').onchange();await settle();assert.equal(saved.at(-1).p_notiz,'Kein Interesse: Preis');assert.equal(saved.at(-1).p_daten.datum,'')
  assert.match(all('.trays button')[2].textContent,/Verloren 1/);all('.trays button')[2].click();assert.match(id('content').textContent,/Testclub/)
- id('lead-3').click();press('Wieder aufnehmen');await submit();assert.equal(saved.at(-1).p_phase,'contact');press('Zurück zur Pipeline')
+ id('lead-3').click();press('Wieder aufnehmen');await settle();assert.equal(saved.at(-1).p_phase,'contact');assert.equal(all('.lane').length,7);all('.trays button')[2].click();assert.equal(all('.lane').length,6)
  // Dragging: saves at once with step and date, undo restores, own column is inert.
  const drag=async(card,box)=>{
   const fire=(node,type)=>{const e=new w.Event(type,{bubbles:true,cancelable:true});e.dataTransfer={setData(){}};node.dispatchEvent(e);return e}
@@ -100,16 +98,19 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  // Shared cards move the same way, through their own endpoint.
  assert(await drag(id('lead-team-5'),all('.lane')[4]));assert.equal(saved.length,n);assert.equal(teamSaved[0].p_id,'5');assert.equal(teamSaved[0].p_revision,'t1');assert.equal(teamSaved[0].p_phase,'offer');assert.match(all('.lane')[4].textContent,/QA Partner/)
  press('Rückgängig');await settle();assert.equal(teamSaved[1].p_revision,'t2');assert.equal(teamSaved[1].p_phase,'interest');assert.equal(teamSaved[1].p_daten.aktion,'Rückmeldung prüfen')
- assert.equal(await drag(id('lead-3'),all('.lane')[1]),false);assert.equal(await drag(id('lead-3'),all('.lane')[0]),false);assert.equal(saved.length,n)
+ assert.equal(await drag(id('lead-3'),all('.lane')[1]),false);assert.equal(await drag(id('lead-3'),all('.lane')[0]),false);assert.equal(id('lead-3').querySelector('a').href,'tel:+41000000000');assert.equal(saved.length,n)
  assert(await drag(id('lead-3'),all('.lane')[4]));assert.equal(saved.at(-1).p_phase,'offer');assert.equal(saved.at(-1).p_daten.aktion,'Offerte nachfassen');assert(saved.at(-1).p_daten.datum>today);assert.match(all('.lane')[4].textContent,/Testclub/)
  press('Rückgängig');await settle();assert.equal(saved.at(-1).p_phase,'contact');assert.match(all('.lane')[1].textContent,/Testclub/)
+ // The date changes on the card itself.
+ const chip=id('lead-3').querySelector('input[type=date]');chip.value='2030-05-06';chip.onchange();await settle();assert.equal(saved.at(-1).p_daten.datum,'2030-05-06');assert.equal(saved.at(-1).p_phase,'contact');assert(!id('lead').open)
+ press('Rückgängig');await settle()
  // Demo and loss need details, so the panel opens and nothing is saved yet.
  n=saved.length;await drag(id('lead-3'),all('.lane')[3]);assert(id('lead').open);assert.equal(id('step').value,'Demo durchführen');assert.equal(saved.length,n)
  w.confirm=()=>true;id('leadClose').click();await drag(id('lead-3'),all('.trays button')[2]);assert(!id('reasonRow').hidden);id('leadClose').click();assert.equal(saved.length,n)
  // A refused move leaves the card where it was.
  answer={conflict:true};await drag(id('lead-3'),all('.lane')[4]);assert.match(id('notice').textContent,/inzwischen geändert/);assert.match(all('.lane')[1].textContent,/Testclub/)
  // Unknown stored answers stay untouched.
- id('lead-4').click();press('Offerte gesendet');await submit();assert.equal(saved.at(-1).p_daten.druck,'9')
+ id('lead-4').click();press('Offerte gesendet');await settle();assert(id('lead').open);id('monthly').value='99';await submit();assert.equal(saved.at(-1).p_daten.druck,'9')
  // Mail: every template formal and informal, own edits are protected.
  id('lead-3').click();press('Mail');await settle()
  assert.equal(id('mailTo').value,'info@example.org');assert.equal(id('mailTone').value,'sie');w.confirm=()=>true
@@ -143,8 +144,7 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  const draft=JSON.parse(w.sessionStorage.getItem('prometheus.sales.draft'));assert.equal(draft.fields.note,'Nicht verlieren');assert.equal(w.sessionStorage.getItem('prometheus.sales.session'),null)
  id('pw').value='fixture';await id('login').onsubmit({preventDefault(){}});await settle();assert(id('lead').open);assert.equal(id('note').value,'Nicht verlieren')
  id('leadClose').click()
- taken=true;w.document.querySelector('[data-view=pipeline]').click();n=saved.length
- go('directory');id('kind').value='';id('kind').oninput();id('search').value='teststudio';id('search').oninput();press('Übernehmen');await settle()
- assert.match(id('notice').textContent,/vergeben/);assert.equal(all('.row').length,0)
+ // Straight from the list into a column. A contact taken by somebody else says so.
+ w.confirm=()=>true;taken=true;await drag(id('p-1'),all('.lane')[1]);assert.match(id('notice').textContent,/vergeben/);assert(!id('p-1'))
  console.log('Sales Severin OK')
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>w.close())

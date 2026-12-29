@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'self'; connect-src https://rzfqgjdnmbxsopeqfhth.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Prometheus Sales</title>
-<link rel="stylesheet" href="/christian_leads/sales.css?v=904">
+<link rel="stylesheet" href="/christian_leads/sales.css?v=905">
 </head>
 <body>
 <p id="boot" role="status">Wird geladen …</p>
@@ -15,10 +15,10 @@
 <form id="login" hidden>
 <img src="/christian_leads/coach-white.png" alt="Prometheus" width="600" height="110">
 <h1>Sales</h1>
-<label>Zugang<select id="account" autocomplete="username"><option value="chris">Christian</option><option value="severin">Severin</option></select></label>
-<label for="pw">Passwort</label>
+<label>Zugang<select id="account" autocomplete="username"><option value="chris">Christian</option><option value="severin">Severin</option><option value="daniele">Daniele</option></select></label>
+<div id="pwBox"><label for="pw">Passwort</label>
 <div class="secret"><input type="password" id="pw" autocomplete="current-password" required>
-<button id="eye" type="button" aria-label="Passwort anzeigen" aria-pressed="false" aria-controls="pw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
+<button id="eye" type="button" aria-label="Passwort anzeigen" aria-pressed="false" aria-controls="pw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div></div>
 <button type="submit" class="main">Anmelden</button>
 <p id="loginError" class="error" role="alert"></p>
 </form>
@@ -28,37 +28,39 @@
 <img src="/christian_leads/coach-white.png" alt="Prometheus" width="600" height="110">
 <nav aria-label="Bereiche">
 <button type="button" data-view="pipeline">Pipeline</button>
-<button type="button" data-view="directory">Adressen</button>
+<button type="button" data-view="directory">Kontakte</button>
 </nav>
-<details id="menu"><summary id="who"></summary><div>
+<details id="menu"><summary id="user"></summary><div>
 <button type="button" id="contract" hidden>Vertragsentwurf laden</button>
 <button type="button" id="logout">Abmelden</button>
 </div></details>
 </header>
+<div id="work">
+<aside aria-label="Kontakte">
+<div id="filters"><h2>Kontakte <span id="found"></span></h2>
+<input type="search" id="search" aria-label="Name, Ort oder Person suchen" placeholder="Name, Ort oder Person">
+<div class="pair"><select id="kind" aria-label="Art"></select><select id="place" aria-label="Ort"></select></div></div>
+<div id="people"></div>
+</aside>
 <main>
-<div class="title"><h1 id="heading" tabindex="-1"></h1><p id="summary"></p><button type="button" id="due" hidden></button></div>
+<div class="title"><h1 id="heading" tabindex="-1">Pipeline</h1><p id="summary"></p><button type="button" id="due" hidden></button><select id="who" aria-label="Person" hidden><option value=""></option></select></div>
 <p id="notice" class="error" role="alert"></p>
-<section id="filters" aria-label="Adressen filtern" hidden>
-<input type="search" id="search" aria-label="Name, Ort oder Person suchen" placeholder="Name, Ort oder Person suchen">
-<select id="kind" aria-label="Art"></select>
-<select id="place" aria-label="Region"></select>
-<select id="league" aria-label="Liga"></select>
-</section>
-<div id="stages" role="group" aria-label="Phase wählen" hidden></div>
+<div id="stages" role="group" aria-label="Phase wählen"></div>
 <div id="content"></div>
-<button type="button" id="more" hidden>Weitere anzeigen</button>
 </main>
+</div>
 </div>
 
 <dialog id="lead" aria-labelledby="leadName">
 <div class="top"><div><small id="leadKind"></small><h2 id="leadName" tabindex="-1" autofocus></h2><small id="leadPlace"></small></div>
 <button type="button" id="leadClose" class="quiet">Schliessen</button></div>
+<div id="sheet"><div class="side">
 <div id="contactBar"></div>
 <div id="next"></div>
 <button type="button" id="take" class="main" hidden>In meine Pipeline</button>
 <form id="log" novalidate>
-<fieldset id="outcomes"><legend>Was ist passiert?</legend><div></div></fieldset>
 <label>Notiz<textarea id="note" rows="2" maxlength="1100"></textarea></label>
+<fieldset id="outcomes"><legend>Was ist passiert?</legend><div></div></fieldset>
 <label id="reasonRow">Grund<select id="reason"><option value="">Bitte wählen</option><option>Kein Bedarf</option><option>Preis</option><option>Bleibt beim bisherigen Anbieter</option><option>Funktion fehlt</option><option>Zeitpunkt passt nicht</option><option>Keine Reaktion</option><option>Anderer Grund</option></select></label>
 <label id="moneyRow">Prometheus pro Monat in CHF<input id="monthly" inputmode="numeric" maxlength="6"></label>
 <label id="trialRow">Testphase endet am<input id="trial" type="date" max="2099-12-31"></label>
@@ -79,9 +81,11 @@
 </details>
 <div class="save"><p id="logError" class="error" role="alert"></p><button type="submit" class="main">Speichern</button></div>
 </form>
-<details id="profile"><summary>Profil</summary><div></div></details>
-<details id="history"><summary></summary><div></div></details>
-<button type="button" id="remove" class="quiet" hidden>Aus meiner Pipeline entfernen</button>
+</div><div class="side">
+<section id="profile"><h3>Kontakt</h3><div></div></section>
+<section id="history"><h3></h3><div></div></section>
+<button type="button" id="remove" class="quiet" hidden>Aus der Pipeline entfernen</button>
+</div></div>
 </dialog>
 
 <dialog id="mail" aria-labelledby="mailName">
@@ -115,6 +119,6 @@
 </dialog>
 
 <div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
-<script src="/christian_leads/app.js?v=904"></script>
+<script src="/christian_leads/app.js?v=905"></script>
 </body>
 </html>
