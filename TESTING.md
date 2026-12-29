@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Studio Light und Teamzugang
+- ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360, 768, 1024 und 1440 px). Vier Fächerkarten, Kursabsage und Zurücksetzen, mobile App-Bilder, Team, FAQ und Seitenbreite geprüft. Enterprise und Mindbody separat geprüft.
+
 ### 2026-12-29 · Matt Lisowski
 - ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360 und 1440 px). Porträts, Streetbarbell, Mr. Olympia und LED Pro in vier Sprachen sowie auf About und Mindbody geprüft.
 

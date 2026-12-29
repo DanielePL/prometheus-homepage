@@ -21,6 +21,7 @@ export default function SiteFooter() {
             { label: 'Einstieg', href: '#einstieg' },
             { label: 'Branchen', href: '#branchen' },
             { label: 'Preise', href: '#preise' },
+            { label: 'Team', href: '/de/#team' },
           ]} />
 
           <FooterCol title="Zugang" links={[

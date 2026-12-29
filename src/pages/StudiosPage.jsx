@@ -5,11 +5,11 @@ import {
   ShoppingBag, Users, Receipt, Check, FileSignature, Inbox,
 } from 'lucide-react'
 import { Section, SectionHeader, Reveal } from '../components/site/Section'
-import PhotoBreak from '../components/site/PhotoBreak'
-import PhotoHero from '../components/site/PhotoHero'
+import StudioDay from '../components/home/StudioDay'
+import PrometheusTeam from '../components/home/PrometheusTeam'
 import StackCalculator, { STUDIO_ROWS } from '../components/site/StackCalculator'
 import { HomeNav, HomeFooter } from '../components/home/HomeChrome'
-import { FinalCta } from '../components/home/Closing'
+
 import { SIGNUP_STUDIO } from '../lib/links'
 
 /* /studios/ — with the trailing slash, and that matters.
@@ -60,12 +60,12 @@ const surfaces = [
     title: 'Check-in at the front desk',
     /* Staff-operated (CheckInTerminal.tsx): there is no member self check-in
        or QR kiosk in Studio Light. Corrected 2026-10-02. */
-    body: 'Two letters of a name at the desk and the member is checked in, with membership and open balance on the same screen. Not a separate check-in system.',
+    body: 'Type two letters to find a member, check their pass and see any open balance before checking them in.',
   },
   {
     icon: CalendarDays,
     title: 'Classes, bookings, waitlists',
-    body: 'A class schedule with a public schedule page and WOD programming. When a class is full, members join the waitlist and get an email the moment a place opens.',
+    body: 'Publish your timetable and set the capacity for each class. When someone cancels, the next eligible member can move up automatically.',
   },
   {
     icon: CreditCard,
@@ -129,7 +129,7 @@ const FAQ = [
   },
   {
     q: 'Can members check themselves in?',
-    a: 'Not yet. Check-in happens at the front desk: staff find the member in two letters and see membership and open balance on the same screen.',
+    a: 'Staff handle check-in at the front desk. Type two letters to find a member and see their membership and outstanding balance together.',
   },
   {
     q: 'Can members book classes online?',
@@ -205,66 +205,25 @@ export default function StudiosPage() {
       <div className="min-h-screen bg-paper text-ink font-body">
 
         <div className="relative z-10">
-          <HomeNav overDark />
-
-          {/* Dark zone one (2026-10-03): the front desk at dusk carries on
-              behind the problem and the studio surfaces, then dusk to day. */}
-          <div className="zone-dark relative isolate">
-          {/* ── Hero ─────────────────────────────────────────────────────── */}
-            {/* The front desk at dusk (2026-10-02): the studio side of the
-                product starts at the counter, so the page opens there. */}
-            <PhotoHero
-              photo="/images/gym/reception-dusk.webp"
-              focus="65% center"
-              eyebrow="Fitness studio software"
-              title="Coach on the floor."
-              accent="Run the studio from the same account."
-              body="Studio management software for one location: classes and bookings, memberships, check-in at the desk, point of sale, shifts and the books. One switch in the account you coach from, $99 a month."
-            >
-              <div className="mt-10 flex flex-col sm:flex-row gap-3">
-                <a href={SIGNUP_STUDIO} className="btn btn-primary btn-lg">
-                  Start free — 14 days, no card <ArrowRight size={18} />
-                </a>
-                <a href="#included" className="btn btn-ghost-light btn-lg">
-                  What&rsquo;s included
-                </a>
-              </div>
-            </PhotoHero>
-
-            <div className="relative isolate">
-              <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none fade-y" aria-hidden="true">
-                <img src="/images/gym/front-desk.webp" alt="" loading="lazy" className="w-full h-full object-cover object-[center_45%] opacity-[0.14]" />
-              </div>
-          {/* ── The problem ──────────────────────────────────────────────── */}
-              <Section tone="raised" width="narrow">
-                <SectionHeader
-                  align="left"
-                  eyebrow="Why this exists"
-                  title="Two systems, one member,"
-                  accent="twice the typing."
-                />
-                <Reveal delay={0.06} className="mt-7 max-w-2xl space-y-5 text-muted leading-relaxed text-lg">
-                  <p>
-                    Studio software assumes an administrator behind a desk. Coaching software
-                    assumes a coach with a client list. A small studio is both — usually the
-                    same person, often on the same afternoon.
-                  </p>
-                  <p>
-                    So the member gets entered twice, the two lists drift apart, and you find
-                    out at the worst possible moment: at the door, with the member standing
-                    in front of you, in a system that says their membership ended.
-                  </p>
-                </Reveal>
-              </Section>
-
-              {/* ── What's included ──────────────────────────────────────────── */}
+          <HomeNav signup={SIGNUP_STUDIO} teamHref="#team" />
+          <main className="studio-page">
+          <StudioDay />
+          <section className="studio-pocket">
+            <img src="/images/coach/app-mobile-workout.webp" loading="lazy" alt="Workout in the Prometheus client app" />
+            <div>
+              <span className="eyebrow">On iPhone and Android</span>
+              <h2>Between classes, the plan goes home with them.</h2>
+              <p>Members can book from your public schedule on their phone. In the free client app, they can follow a workout you assigned and log each set before they see you again.</p>
+              <a href="#studio-day" className="btn btn-secondary">Explore the demo ↑</a>
+            </div>
+          </section>
               <Section id="included">
                 <SectionHeader
                   align="left"
                   eyebrow="Included"
-                  title="The studio side,"
-                  accent="in the order your day happens."
-                  subline="Turned on with one switch. Everything below is part of Studio Light, at one price."
+                  title="Group classes,"
+                  accent="from booking to check-in."
+                  subline="Fitness studio software for one location. Classes, memberships and coaching share one account."
                 />
 
                 <div className="mt-14 grid md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -284,11 +243,10 @@ export default function StudiosPage() {
                     software that also does training". */}
                 <Reveal delay={0.1} y={24} className="mt-6 card-strong rounded-3xl p-8 lg:p-10">
                   <h3 className="text-2xl lg:text-3xl font-semibold tracking-tight">
-                    And everything you coach with stays.
+                    What your instructors get.
                   </h3>
                   <p className="mt-4 text-muted leading-relaxed max-w-2xl">
-                    Studio Light is added to the coaching product, not carved out of it. Nothing
-                    below is a separate plan.
+                    Your instructors can plan sessions and follow up with members between classes. All coaching tools are included.
                   </p>
                   <div className="mt-7 grid sm:grid-cols-2 gap-x-8 gap-y-3">
                     {[
@@ -308,18 +266,14 @@ export default function StudiosPage() {
                 </Reveal>
               </Section>
 
-            </div>
-          </div>
-          <div className="dusk-to-day" aria-hidden="true" />
-
           {/* ── Studio types ───────────────────────────────────────────── */}
           <Section tone="raised">
             <SectionHeader
               align="left"
               eyebrow="Boutique fitness software"
-              title="The studios it fits today."
-              accent="And what it does not do yet."
-              subline="A studio owner wants to see their own world. These are the ones Studio Light covers now; pages for each type follow."
+              title="Different rooms."
+              accent="Different routines."
+
             />
             <div className="mt-12 grid sm:grid-cols-2 gap-5">
               {studioTypes.map((t, i) => (
@@ -329,78 +283,14 @@ export default function StudiosPage() {
                 </Reveal>
               ))}
             </div>
-            <Reveal delay={0.1} className="mt-6 text-muted leading-relaxed max-w-3xl">
-              Martial arts schools and dance studios need belt gradings, family accounts and
-              term registration. Studio Light does not have those yet, so we do not sell it to
-              them yet.
-            </Reveal>
           </Section>
-
-          <PhotoBreak
-            bleed
-            src="/images/gym/strength-dusk.webp"
-            focus="center 50%"
-            statement="The work happens on the floor."
-            accent="The software belongs there too — not in a back office."
-          />
-          {/* Dark zone two: the strength room runs edge to edge into graphite;
-              the switch and the honest sizing stand in it. */}
-          <div className="zone-dark relative isolate">
-            <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none fade-y" aria-hidden="true">
-              <img src="/images/gym/coaching-floor.webp" alt="" loading="lazy" className="w-full h-full object-cover object-[center_60%] opacity-[0.12]" />
-            </div>
-
-
-            {/* ── It's a switch ────────────────────────────────────────────── */}
-            <Section tone="raised" width="narrow">
-              <SectionHeader
-                align="left"
-                eyebrow="How it turns on"
-                title="It is a switch,"
-                accent="not a migration."
-              />
-              <Reveal delay={0.06} className="mt-7 max-w-2xl space-y-5 text-muted leading-relaxed text-lg">
-                <p>
-                  Studio Light is part of your Prometheus account rather than a product you
-                  buy next to it. Turn it on and the studio surfaces appear. Your clients,
-                  programmes and history stay exactly where they are.
-                </p>
-                <p>
-                  Nothing to import, nothing to reconcile, and no week spent typing your
-                  member list into a second place. Turn it off again and the studio side
-                  disappears — the coaching side never noticed.
-                </p>
-              </Reveal>
-            </Section>
-
-            {/* ── Honest about size ────────────────────────────────────────── */}
-            <Section width="narrow">
-              <SectionHeader
-                align="left"
-                eyebrow="Who it fits"
-                title="Built for one location,"
-                accent="and honest about it."
-              />
-              <Reveal delay={0.06} className="mt-7 max-w-2xl space-y-5 text-muted leading-relaxed text-lg">
-                <p>
-                  One studio and a handful of trainers: that is what Studio Light is for. A
-                  box, a boutique, a personal-training studio with a door that needs opening.
-                </p>
-                <p>
-                  A gym with its own front desk, staff and a thousand members, or several
-                  sites with a head office, is the full gym product: every feature, from
-                  €149 a month.{' '}
-                  <Link to="/" className="text-accent-dark hover:text-accent underline underline-offset-4">
-                    Prometheus for gyms
-                  </Link>
-                  .
-                </p>
-              </Reveal>
-            </Section>
-
-          </div>
-          <div className="dusk-to-day" aria-hidden="true" />
-
+          <PrometheusTeam />
+          <section className="sd-support">
+            <span className="eyebrow">Support from the Prometheus team</span>
+            <h2>When the next class is already at the door.</h2>
+            <p>How would your team handle a late cancellation or a member with an expired pack? Send us one example. We’ll show you how it works in a short video.</p>
+            <a className="btn btn-secondary" href="mailto:management@prometheus.coach?subject=Studio%20Light">Ask the team ↗</a>
+          </section>
           {/* ── What you pay today ───────────────────────────────────────── */}
           <Section>
             <SectionHeader
@@ -447,7 +337,7 @@ export default function StudiosPage() {
           </Section>
 
           {/* ── Price ────────────────────────────────────────────────────── */}
-          <Section tone="raised" width="narrow">
+          <Section id="pricing" tone="raised" width="narrow">
             <Reveal className="card-strong rounded-3xl p-9 lg:p-12 text-center">
               <p className="eyebrow mb-5">Price</p>
               <p className="display text-5xl lg:text-6xl">$99<span className="text-2xl text-muted"> / month</span></p>
@@ -465,12 +355,7 @@ export default function StudiosPage() {
             </Reveal>
           </Section>
 
-          <FinalCta
-            title="Try it on next week’s schedule."
-            body="Put one week of classes in and see whether the door starts running itself. That takes an evening and costs nothing."
-            href={SIGNUP_STUDIO}
-          />
-
+          </main>
           <HomeFooter />
         </div>
       </div>

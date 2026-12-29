@@ -13,7 +13,7 @@ for (const d of week) {
   }
 }
 
-export function Fan({ names, t, choose }) {
+export function Fan({ names, t, choose, renderCard }) {
   const [paused, pause] = useState(null)
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -48,7 +48,7 @@ export function Fan({ names, t, choose }) {
             style={{ '--i': i }}
             onClick={() => choose(i)}
           >
-            <img src={assets + shots[i]} alt='' />
+            {renderCard ? renderCard(i) : <img src={assets + shots[i]} alt='' />}
             <b>{name} ↗</b>
           </button>
         ))}

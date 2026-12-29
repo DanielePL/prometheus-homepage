@@ -48,9 +48,10 @@ export function Logo({ dark = false, className = '' }) {
    `links`, `login`, `signup`: the homepage sells the gym product, so its bar
    logs in to and signs up for the gym app, not the coach app. */
 export function HomeNav({
-  overDark = false, links = LINKS, login = APP, signup = SIGNUP,
+  overDark = false, links = LINKS, teamHref = '/about/', login = APP, signup = SIGNUP,
   loginLabel = 'Log in', signupLabel = 'Start free',
 }) {
+  const navigation = links.some(l => l.label === 'Team') ? links : [...links, { label: 'Team', href: teamHref }]
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -85,8 +86,8 @@ export function HomeNav({
             <Logo dark={onPhoto} />
           </Link>
 
-          <div className="hidden lg:flex items-center gap-8">
-            {links.map((l) =>
+          <div className="hidden lg:flex items-center gap-4 xl:gap-8">
+            {navigation.map((l) =>
               item(l, `text-sm font-medium transition-colors ${
                 onPhoto ? 'text-white/75 hover:text-white' : 'text-muted hover:text-ink'
               }`),
@@ -125,7 +126,7 @@ export function HomeNav({
         }`}
       >
         <div className="nav-panel border-t border-line px-5 py-4 space-y-1">
-          {links.map((l) =>
+          {navigation.map((l) =>
             item(l, 'block px-4 py-3 text-base text-ink hover:bg-tint rounded-xl transition-colors'),
           )}
           <a href={login} className="block px-4 py-3 text-base text-ink hover:bg-tint rounded-xl">
@@ -150,14 +151,14 @@ const SHORT_FOOTER = {
     about: 'Logiciel pour clubs, salles de sport et coachs, de Zurich.',
     note: 'Un logiciel suisse, pour la Suisse.',
     title: 'Entreprise',
-    links: [['/about/', 'À propos'], ['/contact/', 'Contact'], ['/impressum/', 'Mentions légales'], ['/privacy/', 'Protection des données'], ['/terms/', 'CG']],
+    links: [['/about/', 'Équipe'], ['/contact/', 'Contact'], ['/impressum/', 'Mentions légales'], ['/privacy/', 'Protection des données'], ['/terms/', 'CG']],
     cookies: 'Paramètres des cookies',
   },
   it: {
     about: 'Software per club, palestre e coach, da Zurigo.',
     note: 'Software svizzero, per la Svizzera.',
     title: 'Azienda',
-    links: [['/about/', 'Chi siamo'], ['/contact/', 'Contatto'], ['/impressum/', 'Note legali'], ['/privacy/', 'Protezione dei dati'], ['/terms/', 'CG']],
+    links: [['/about/', 'Team'], ['/contact/', 'Contatto'], ['/impressum/', 'Note legali'], ['/privacy/', 'Protezione dei dati'], ['/terms/', 'CG']],
     cookies: 'Impostazioni dei cookie',
   },
 }
@@ -212,7 +213,7 @@ export function HomeFooter({ de = false, lang, enterprise = false }) {
           ]} />
 
           <FooterColumn title="Firma" links={[
-            { to: '/about/', label: 'Über uns' },
+            { to: '/about/', label: 'Team' },
             { to: '/contact/', label: 'Kontakt' },
             { to: '/impressum/', label: 'Impressum' },
             { to: '/privacy/', label: 'Datenschutz' },
@@ -259,7 +260,7 @@ export function HomeFooter({ de = false, lang, enterprise = false }) {
 
           </>}
           <FooterColumn title="Company" links={[
-            { to: '/about/', label: 'About' },
+            { to: '/about/', label: 'Team' },
             { to: '/contact/', label: 'Contact' },
             { to: '/faq/', label: 'FAQ' },
             // The blog joins the footer with its first live post (spec: a link
