@@ -56,3 +56,14 @@
   display: grid; place-items: center; background: #e9e5dd; color: #544e44;
   font-size: 22px; font-weight: 650; letter-spacing: -.04em;
 }
+
+.pf-identity h3 { min-width: 0; overflow-wrap: anywhere }
+.pf-team-sport { grid-column: 1 / -1 }
+.pf-team-sport a { display: inline-block; margin-top: 12px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px }
+@media (min-width: 941px) {
+  .pf-team-sport { display: grid; grid-template-columns: 1fr 2.13fr; gap: 0 4%; align-items: start }
+  .pf-team-sport .pf-identity { grid-column: 1; grid-row: 1 }
+  .pf-team-sport strong { grid-column: 1; grid-row: 2 }
+  .pf-people .pf-team-sport p { grid-column: 2; grid-row: 1; margin: 0 }
+  .pf-team-sport a { grid-column: 2; grid-row: 2; margin-top: 6px }
+}

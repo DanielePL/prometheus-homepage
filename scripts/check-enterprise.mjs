@@ -17,7 +17,9 @@ for (const { path, locale } of Object.values(languages)) {
   }
   assert.equal(page.match(/<h1[ >]/g)?.length, 1)
   assert.equal(page.match(/class="layer"/g)?.length, 4)
-  assert.equal(page.match(/class="pf-identity"/g)?.length, 6)
+  assert.equal(page.match(/class="pf-identity"/g)?.length, 7)
+  assert(page.includes('Severin Blindenbacher') && page.includes('Matt Lisowski'))
+  assert(!page.includes('Matt Lisowsky'))
   const sections = ['pricing', 'support', 'rollen', 'kalender', 'zutritt', 'abschluss', 'team', 'switch']
   let position = 0
   for (const section of sections) {

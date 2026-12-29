@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Prometheus Teams
+- ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360 und 1440 px). Sieben Profile, Matt Lisowski, Severin Blindenbacher mit Porträt und sieben Personeneinträge auf About geprüft. Die vier Startseiten, About und Mindbody passen in die Bildschirmbreite.
+
 ### 2026-12-29 · Branchenerfahrung und CRM-Zeitachse
 - ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360 und 1440 px). Neue Überschrift, sechs Profile und CRM-Einträge 1986 und 2010 ohne Studiobezug auf EN, DE, FR, IT, About und Mindbody geprüft.
 

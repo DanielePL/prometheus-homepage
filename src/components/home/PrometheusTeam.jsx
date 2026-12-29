@@ -82,13 +82,25 @@ function profiles(t) {
       ),
     },
     {
-      name: 'Matt Lisowsky',
+      name: 'Matt Lisowski',
       role: t('Sales & Strategic Partnerships', 'Vertrieb und strategische Partnerschaften', 'Ventes et partenariats stratégiques', 'Vendite e partnership strategiche'),
       bio: t(
         'Matt owns Tiger Fitness and equips gyms through LED Pro. His projects span dozens of commercial and military fitness facilities. He launched Street Barbell and built outdoor fitness parks in Miami.',
         'Matt ist Inhaber von Tiger Fitness und richtet mit LED Pro Fitnessanlagen ein. Zu seinen Projekten zählen Dutzende kommerzielle und militärische Trainingsanlagen. Er rief Street Barbell ins Leben und baute Outdoor-Fitnessparks in Miami.',
         'Propriétaire de Tiger Fitness, Matt équipe des salles avec LED Pro. Il a participé à l’aménagement de dizaines de salles de fitness, y compris pour les forces armées. Il a lancé Street Barbell et construit des parcs de fitness en plein air à Miami.',
         'Matt è titolare di Tiger Fitness e allestisce palestre con LED Pro. Ha lavorato a decine di strutture sportive commerciali e militari. Ha lanciato Street Barbell e realizzato parchi fitness all’aperto a Miami.',
+      ),
+    },
+    {
+      name: 'Severin Blindenbacher',
+      portrait: '/images/team/severin-blindenbacher.webp',
+      role: t('Head of Prometheus Teams', 'Leitung Prometheus Teams', 'Responsable de Prometheus Teams', 'Responsabile di Prometheus Teams'),
+      link: t('/ice-hockey/', '/eishockey/', '/hockey-sur-glace/', '/hockey-su-ghiaccio/'),
+      bio: t(
+        'Severin represented Switzerland at three Winter Olympics and ten IIHF World Championships across the U18 and men’s competitions. He won U18 silver in 2001 and men’s silver in 2013. As a defenceman with the ZSC Lions, he won four Swiss titles.',
+        'Severin vertrat die Schweiz an drei Olympischen Winterspielen und insgesamt zehn IIHF-Weltmeisterschaften der U18 und der Männer. 2001 gewann er mit der U18 Silber, 2013 mit der A-Nationalmannschaft. Als Verteidiger der ZSC Lions wurde er viermal Schweizer Meister.',
+        'Severin a représenté la Suisse à trois Jeux olympiques d’hiver et à dix Mondiaux de l’IIHF dans les catégories U18 et seniors messieurs. Il a décroché l’argent avec les U18 en 2001 et avec la sélection nationale masculine en 2013. Défenseur des ZSC Lions, il a remporté quatre titres de champion de Suisse.',
+        'Severin ha rappresentato la Svizzera a tre Olimpiadi invernali e a dieci Mondiali IIHF tra U18 e nazionale maggiore maschile. Ha vinto l’argento con la U18 nel 2001 e con la nazionale maggiore nel 2013. Con gli ZSC Lions ha conquistato quattro titoli svizzeri da difensore.',
       ),
     },
   ]
@@ -169,7 +181,7 @@ export default function PrometheusTeam({ about = false, lang = 'en' }) {
         </ol>
         <div className='pf-profiles'>
           {people.map((person) => (
-            <article key={person.name}>
+            <article key={person.name} className={person.link ? 'pf-team-sport' : undefined}>
               <div className='pf-identity'>
                 {person.portrait
                   ? <img src={person.portrait} width='84' height='84' loading='lazy' alt='' />
@@ -178,6 +190,11 @@ export default function PrometheusTeam({ about = false, lang = 'en' }) {
               </div>
               <strong>{person.role}</strong>
               <p>{person.bio}</p>
+              {person.link && (
+                <a href={person.link}>
+                  {t('Prometheus for ice hockey', 'Prometheus für Eishockey', 'Prometheus pour le hockey sur glace', 'Prometheus per l’hockey su ghiaccio')} ↗
+                </a>
+              )}
             </article>
           ))}
         </div>
