@@ -28,11 +28,12 @@ w.fetch=async (url,options)=>{
  let data
  if(params.p_pass){
   loginMethod=method
-  if(method==='studio_severin')list.push(['3','Testclub','Bern','BE',false,false,[]])
+  if(method==='studio_severin')list.push(['3','Testclub','Bern','BE',false,false,[]],
+   ['4','Bestehender Verein','Bern','BE',false,true,[],{aktion:'Demo nachfassen',datum:'2026-01-16'},'v1'])
   data={token:'qa',liste:list}
- }else if(method==='studio_vereine')data={ok:true,vereine:{'3':club}}
+ }else if(method==='studio_vereine')data={ok:true,vereine:{'3':club,'4':{...club,sport:'Fussball'}}}
  else if(method==='studio_profil')data=await contact
- else if(method==='studio_sales')data={ok:true,sales:{}}
+ else if(method==='studio_sales')data={ok:true,sales:{'4':{phase:'demo'}}}
  else if(params.p_wahl&&params.p_id==='3')data={ok:true,revision:'verein',daten:{aktion:'Sportleitung anrufen',datum:'2027-01-08'}}
  else if(params.p_wahl)data={ok:false,belegt:true}
  else data={token:'qa',liste:list}
@@ -45,14 +46,17 @@ w.fetch=async (url,options)=>{
  await id('login').onsubmit({preventDefault(){},target:id('login')})
  assert.equal(loginMethod,'studio_severin')
  assert.equal(id('salesArea').hasAttribute('hidden'),false)
- assert.deepEqual(Array.from(w.document.querySelectorAll('nav button'),b=>b.textContent),['Vereine','Pipeline','Heute','Übersicht'])
+ assert.deepEqual(Array.from(w.document.querySelectorAll('nav button'),b=>b.textContent),['Home','Vereine','Heute','Übersicht'])
+ assert.equal(w.document.querySelectorAll('.lead').length,1)
+ assert.match(id('list').textContent,/Bestehender Verein/)
+ assert.match(id('list').textContent,/Demo nachfassen/)
+ assert.match(id('list').textContent,/16.01.2026/)
+ assert.equal(id('lanePicker').value,'2')
+ assert.doesNotMatch(id('list').textContent,/Teststudio|Testclub/)
+ id('addClub').click()
  assert.match(id('info').textContent,/1 Eishockey/)
- tab(1)
- assert.equal(id('list').children.length,0)
- assert.match(id('info').textContent,/Verein auswählen/)
- tab(0)
  id('clubSport').children[2].click()
- assert.equal(id('list').children.length,0)
+ assert.equal(id('list').children.length,1)
  id('clubSport').children[1].click()
  assert.equal(id('list').children.length,1)
  assert.equal(id('list').querySelectorAll('button').length,1)
@@ -62,10 +66,11 @@ w.fetch=async (url,options)=>{
  assert.match(id('list').textContent,/Testclub/)
  await id('list').querySelector('button').onclick()
  assert.match(id('list').textContent,/Sportleitung anrufen · 08.01.2027/)
- tab(1)
+ tab(0)
+ assert.equal(w.document.querySelectorAll('.lead').length,2)
  assert.match(id('list').textContent,/Testclub/)
  assert.doesNotMatch(id('list').textContent,/Teststudio/)
- tab(0)
+ tab(1)
  id('roleFilter').value='Athletik'
  id('roleFilter').onchange()
  assert.equal(id('list').children.length,0)
@@ -74,7 +79,7 @@ w.fetch=async (url,options)=>{
  assert.equal(id('list').children.length,2)
  tab(3)
  assert(id('contract').hidden)
- tab(1)
+ tab(0)
  assert(w.document.querySelector('.lead'))
  id('displayMode').click()
  w.document.querySelector('.compose').click()
@@ -94,7 +99,7 @@ w.fetch=async (url,options)=>{
  id('nextWeek').click()
  assert.match(id('notes').elements.datum.value,/^\d{4}-\d{2}-\d{2}$/)
  id('talk').close()
- tab(0)
+ tab(1)
  await ready()
  await w.document.querySelector('[aria-pressed=false].studio').onclick()
  assert.equal(id('list').children.length,1)

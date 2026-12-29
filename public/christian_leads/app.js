@@ -302,10 +302,24 @@ const lanes=[
 ]
 const laneOf=r=>lanes.findIndex(([,keys])=>keys.includes(stage(r)))
 let selectedLane=0,asList=true
-el('lanePicker').onchange=e=>{selectedLane=Number(e.target.value);render()}
+el('lanePicker').onchange=()=>{
+ selectedLane=Number(el('lanePicker').value)
+ if(!clubArea()){render();return}
+ const grid=el('list')
+ const first=grid.children[0],target=grid.children[selectedLane]
+ if(target)grid.scrollLeft=target.offsetLeft-first.offsetLeft
+}
+el('list').addEventListener('scroll',()=>{
+ if(!clubArea()||!document.body.classList.contains('pipeline'))return
+ const grid=el('list')
+ const start=grid.getBoundingClientRect().left
+ const i=Array.from(grid.children).findIndex(lane=>lane.getBoundingClientRect().right>start+grid.clientWidth/2)
+ if(i>=0){selectedLane=i;el('lanePicker').value=i}
+},{passive:true})
 el('displayMode').onclick=()=>{asList=!asList;reset()}
 function pipeline(found){
  const picker=el('lanePicker'),grid=el('list')
+ const clubsBoard=clubArea()
  grid.replaceChildren()
  picker.replaceChildren()
  const deals=lanes.map(([,keys])=>found.filter(r=>keys.includes(stage(r))).sort((a,b)=>
@@ -317,14 +331,18 @@ function pipeline(found){
   const lane=make('section','')
   lane.className='lane'
   lane.style.setProperty('--tone',tone)
-  lane.hidden=index!==selectedLane
+  lane.hidden=!clubsBoard&&index!==selectedLane
   const heading=make('h2',name)
   heading.append(make('span',String(leads.length)))
-  lane.append(heading,make('small',money(leads.reduce((sum,r)=>sum+(r[9]?.monthly||0),0))+' / Monat'))
+  lane.append(heading)
+  const amount=leads.reduce((sum,r)=>sum+(r[9]?.monthly||0),0)
+  if(!clubsBoard||amount)lane.append(make('small',money(amount)+' / Monat'))
   for(const r of leads){
    const b=make('button','')
    b.className='lead'
    b.id='row-'+r[0]
+   const club=clubs.get(r[0])
+   if(club)b.append(make('small',[club.sport,club.ligen[0]].filter(Boolean).join(' · ')))
    b.append(make('strong',r[1]),make('small',[r[2],phaseLabel(r)].filter(Boolean).join(' · ')))
    if(active(r))b.append(make('span',r[7]?.aktion||'Nächsten Schritt wählen'))
    const line=make('span','')
@@ -343,6 +361,7 @@ function pipeline(found){
   grid.append(lane)
  }
  picker.value=selectedLane
+ if(clubsBoard)picker.onchange()
 }
 // Das Clubverzeichnis und eine Übernahme sind zwei verschiedene Dinge.
 // Erst eine ausdrückliche Auswahl erzeugt eine Zeile in der persönlichen Pipeline.
@@ -358,10 +377,15 @@ function updateArea(){
  el('salesArea').value='clubs'
  el('salesArea').hidden=false
  el('app').classList.add('clubSales')
- listTab.parentElement.prepend(listTab,tabs[1],tabs[0])
- tabs[1].textContent='Pipeline'
+ listTab.parentElement.prepend(tabs[1],listTab,tabs[0])
+ tabs[1].textContent='Home'
 }
-el('salesArea').onchange=()=>go(clubArea()?5:1)
+el('salesArea').onchange=()=>go(tab===5||tab<2?(clubArea()?5:1):tab)
+el('addClub').onclick=()=>{
+ el('clubCheck').value=''
+ go(5)
+ el('search').focus({preventScroll:true})
+}
 function loadClubs(response){
  clubs=new Map(Object.entries(response?.vereine||{}))
  if(clubs.size)updateArea()
@@ -552,6 +576,8 @@ function render(){
  el('regions').hidden=mine
  el('heading').textContent=['Studios','Studios','Meine Kontakte',isSeverin?'Hoi Severin':'Hoi Christian','Übersicht'][tab]
  el('clubTools').hidden=tab!==5
+ el('addClub').hidden=tab!==2||!clubArea()
+ document.body.classList.toggle('clubBoard',tab===2&&clubArea())
  el('search').closest('aside')?.classList.toggle('clubHead',tab===5)
  if(clubs.size){
   const suffix=clubArea()?'Vereine':'Studios'
@@ -584,13 +610,18 @@ function render(){
  if(clubArea())el('search').placeholder='Verein, Person oder Ort suchen'
  el('search').setAttribute('aria-label',el('search').placeholder)
  el('info').textContent=today?(found.length?'Heute und überfällig · '+found.length:'Heute ist nichts mehr fällig.'):(found.length?'Treffer · '+found.length:'Keine Treffer')
- const kanban=tab===2&&!asList&&salesReady&&network.length>0
- el('pipelineTools').hidden=tab!==2||!salesReady||!network.length
+ const kanban=tab===2&&!asList&&salesReady&&(network.length>0||clubArea())
+ el('pipelineTools').hidden=tab!==2||!salesReady||!network.length&&!clubArea()
  el('displayMode').textContent=kanban?'Liste anzeigen':'Pipeline anzeigen'
  el('lanePicker').hidden=!kanban
  document.body.classList.toggle('pipeline',kanban)
  if(kanban){
   if(!clubs.size)el('heading').textContent='Sales Pipeline'
+  if(clubArea()){
+   const late=found.filter(r=>active(r)&&firstDate(r)&&firstDate(r)<day()).length
+   el('info').textContent=found.length+(found.length===1?' Lead':' Leads')+(late?' · '+late+' überfällig':'')
+   if(!network.length)el('info').textContent='Wähle einen Verein für deine erste Karte.'
+  }
   pipeline(found)
   el('more').hidden=true
   count()
@@ -646,6 +677,7 @@ setInterval(syncStudios,60000)
 function go(i){
  if(i<=1)queueMicrotask(syncStudios)
  if(i===2){
+  if(clubArea())asList=false
   const network=contacts()
   if(!network.some(r=>laneOf(r)===selectedLane))selectedLane=network.length?laneOf(network[0]):0
  }
@@ -684,9 +716,12 @@ el('login').onsubmit=async e=>{
    if(directory?.ok)loadClubs(directory)
    else el('error').textContent='Vereinsprofile momentan nicht verfügbar. Bitte später nochmals anmelden.'
   }
-  tab=isSeverin&&clubs.size?5:isSeverin?1:(result.liste||[]).some(r=>r[5])?3:1
+  tab=isSeverin&&clubs.size?2:isSeverin?1:(result.liste||[]).some(r=>r[5])?3:1
   clearInterval(rotate);el('photos').hidden=true;token=result.token;rows=(result.liste||[]).sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
-  el('pw').value='';el('login').hidden=true;el('logout').hidden=false;el('app').hidden=false;render();loadNetwork()
+  el('pw').value='';el('login').hidden=true;el('logout').hidden=false;el('app').hidden=false
+  if(tab===2)go(2)
+  else render()
+  loadNetwork()
  }catch{el('loginerror').textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.'}
  finally{button.disabled=false;el('account').disabled=false}
 }

@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Sales Team · Home
+- ✅ 2026-12-29, Codex (lokal, Testdaten). Vereinsboard direkt nach Login, belegte Karten nach Phase, Wiedervorlage, Wechsel zur Vereinsliste, Übernahme und getrennte Studioansicht geprüft.
+
 ### 2026-12-29 · Vereinsvertrieb
 - ✅ 2026-12-29, Codex (Chromium, 320, 390 und 1400 px, lokal mit Testzugriff). Start bei Vereinen, Sportart und Funktionen filtern, Club übernehmen, Pipeline öffnen und zu den Studios wechseln. Studioaufgaben und Vereinskontakte bleiben im jeweils gewählten Bereich.
 
