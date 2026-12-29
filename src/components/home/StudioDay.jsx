@@ -6,12 +6,12 @@ import '../enterprise/site.css'
 import './StudioDay.css'
 
 const screens = [
-  ['Calendar', 'Calendar', 'Weekly calendar with group classes and appointments'],
   ['Booking rules', 'Booking', 'Cancellation window and automatic waitlist promotion settings'],
   ['Front desk', 'StudioClients', 'Member search and check-in at reception'],
   ['Group classes', 'StudioClasses', 'Class templates with instructors, times and capacities'],
+  ['Calendar', 'Calendar', 'Weekly calendar filtered to show group classes'],
 ]
-const imagePath = i => '/images/studio/' + screens[i][1] + '.webp'
+const imagePath = i => '/images/studio/' + screens[i][1] + '-bright.webp'
 
 const steps = [
   ['Class schedule', 'Six classes before lunch.', 'See which classes are filling up and where a second session might help. Each class has its own capacity, instructor and waiting list.', [
