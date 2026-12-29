@@ -1,9 +1,17 @@
 import ClassPhone from './ClassPhone'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Fan } from '../enterprise/Demos'
 import { SIGNUP_STUDIO } from '../../lib/links'
 import '../enterprise/site.css'
 import './StudioDay.css'
+
+const screens = [
+  ['Calendar', 'Calendar', 'Weekly calendar with group classes and appointments'],
+  ['Booking rules', 'Booking', 'Cancellation window and automatic waitlist promotion settings'],
+  ['Front desk', 'StudioClients', 'Member search and check-in at reception'],
+  ['Group classes', 'StudioClasses', 'Class templates with instructors, times and capacities'],
+]
+const imagePath = i => '/images/studio/' + screens[i][1] + '.webp'
 
 const steps = [
   ['Class schedule', 'Six classes before lunch.', 'See which classes are filling up and where a second session might help. Each class has its own capacity, instructor and waiting list.', [
@@ -32,6 +40,8 @@ function Preview({ index, moved = false }) {
 }
 
 export default function StudioDay() {
+  const viewer = useRef(null)
+  const [screen, setScreen] = useState(0)
   const [active, select] = useState(3)
   const [moved, move] = useState(false)
   function show(i) {
@@ -39,8 +49,8 @@ export default function StudioDay() {
     move(false)
   }
   function choose(i) {
-    show(i)
-    document.getElementById('studio-day')?.focus()
+    setScreen(i)
+    viewer.current.showModal()
   }
   return <>
     <div className="pf-enterprise sd-hero">
@@ -55,9 +65,23 @@ export default function StudioDay() {
           </div>
           <div className="sd-price">$99 a month · One location · No card required</div>
         </div>
-        <Fan names={names} t={en => en} choose={choose} renderCard={i => <Preview index={i}/>}/>
+        <Fan names={screens.map(s => s[0])} t={en => en} choose={choose}
+          renderCard={i => <img src={imagePath(i)} alt="" />}/>
       </div></div>
     </div>
+    <dialog ref={viewer} className="sd-viewer" aria-labelledby="sd-screen-title"
+      onClick={e => { if (e.target === e.currentTarget) viewer.current.close() }}>
+      <div>
+        <strong id="sd-screen-title">{screens[screen][0]} · Studio Light</strong>
+        <button onClick={() => viewer.current.close()}>Close ×</button>
+      </div>
+      <img src={imagePath(screen)} alt={screens[screen][2]} />
+      <div>
+        <button onClick={() => setScreen((screen + screens.length - 1) % screens.length)}>← Previous</button>
+        <span>Demo data · {screen + 1} / {screens.length}</span>
+        <button onClick={() => setScreen((screen + 1) % screens.length)}>Next →</button>
+      </div>
+    </dialog>
     <section className="sd-day" id="studio-day" tabIndex={-1} aria-label="Interactive studio example">
       <div className="sd-tabs">{names.map((name,i) => <button key={name} aria-pressed={i===active} onClick={() => show(i)}>{name}</button>)}</div>
       {active!==1 && <div className="sd-grid">

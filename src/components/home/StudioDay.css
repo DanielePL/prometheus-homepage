@@ -36,3 +36,9 @@
 @media(max-width:900px){.sd-hero .intro h1{font-size:10vw}}
 .sd-grid.studio-pocket { background:#f6f3ed; border-radius:28px; padding:clamp(20px,4vw,60px) }
 @media(max-width:900px){.sd-grid.studio-pocket { padding:24px 12px }.studio-pocket > div { padding:0 8px }}
+.sd-viewer { margin:auto; padding:0; border:0; width:min(96vw,1350px); max-height:96dvh; border-radius:18px; background:white; color:#1e2026 }
+.sd-viewer::backdrop { background:#15130fba }
+.sd-viewer > div { display:flex; justify-content:space-between; align-items:center; gap:4px; padding:6px clamp(8px,2vw,24px); font-size:clamp(12px,1.3vw,16px) }
+.sd-viewer button { font-weight:650; min-height:44px; padding:4px; cursor:pointer }
+.sd-viewer img { width:100%; max-height:calc(96dvh - 116px); object-fit:contain }
+.sd-viewer span { color:#625e59 }
