@@ -9,7 +9,7 @@ const screens = [
   ['Booking rules', 'Booking', 'Cancellation window and automatic waitlist promotion settings'],
   ['Front desk', 'StudioClients', 'Member search and check-in at reception'],
   ['Group classes', 'StudioClasses', 'Class templates with instructors, times and capacities'],
-  ['Calendar', 'Calendar', 'Weekly calendar filtered to show group classes'],
+  ['Calendar', 'Calendar-v3', 'Weekly group classes with instructors, times and booked places'],
 ]
 const imagePath = i => '/images/studio/' + screens[i][1] + '-bright.webp'
 
