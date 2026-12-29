@@ -62,8 +62,10 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  id('lead-3').click();assert.equal(id('leadName').textContent,'Testclub');assert(!id('remove').hidden);assert.match(id('profile').textContent,/QA Muster/)
  // One tap fills phase, step and date.
  id('note').value='<i>Trainer</i>';await submit();assert.match(id('logError').textContent,/nächste Schritt/)
+ const scale=n=>all('#offenScale button')[n-1].click()
+ scale(7);assert.equal(all('#offenScale .on').length,7);scale(7);assert.equal(all('#offenScale .on').length,0);scale(8)
  press('Interesse geweckt');await settle()
- assert.equal(saved[0].p_phase,'interest');assert.equal(saved[0].p_notiz,'Interesse geweckt\n<i>Trainer</i>');assert.equal(saved[0].p_daten.aktion,'Demo vereinbaren')
+ assert.equal(saved[0].p_phase,'interest');assert.equal(saved[0].p_notiz,'Interesse geweckt\n<i>Trainer</i>');assert.equal(saved[0].p_daten.aktion,'Demo vereinbaren');assert.equal(saved[0].p_daten.offen,'8');assert.match(id('lead-3').textContent,/Interesse 8/)
  assert(![0,6].includes(new Date(saved[0].p_daten.datum).getUTCDay()));assert(!id('lead').open)
  // Undo writes the earlier state back.
  press('Rückgängig');await settle();assert.equal(saved[1].p_phase,'');assert.equal(saved[1].p_daten.aktion,undefined)

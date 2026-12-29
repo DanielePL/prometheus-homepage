@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'self'; connect-src https://rzfqgjdnmbxsopeqfhth.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Prometheus Sales</title>
-<link rel="stylesheet" href="/christian_leads/sales.css?v=906">
+<link rel="stylesheet" href="/christian_leads/sales.css?v=907">
 </head>
 <body>
 <p id="boot" role="status">Wird geladen …</p>
@@ -60,6 +60,7 @@
 <button type="button" id="take" class="main" hidden>In meine Pipeline</button>
 <form id="log" novalidate>
 <label>Notiz<textarea id="note" rows="2" maxlength="1100"></textarea></label>
+<fieldset class="scale" id="offenScale"><legend>Interesse <output></output></legend><input type="hidden" name="offen"><div></div><p><span>Keine Chance</span><span>Will sofort wechseln</span></p></fieldset>
 <fieldset id="outcomes"><legend>Was ist passiert?</legend><div></div></fieldset>
 <label id="reasonRow">Grund<select id="reason"><option value="">Bitte wählen</option><option>Kein Bedarf</option><option>Preis</option><option>Bleibt beim bisherigen Anbieter</option><option>Funktion fehlt</option><option>Zeitpunkt passt nicht</option><option>Keine Reaktion</option><option>Anderer Grund</option></select></label>
 <label id="moneyRow">Prometheus pro Monat in CHF<input id="monthly" inputmode="numeric" maxlength="6"></label>
@@ -76,6 +77,7 @@
 <div class="pair"><label>Heutige Kosten in CHF<input name="preis" inputmode="decimal" maxlength="15"></label>
 <label>Zeitraum<select name="periode"><option value="Monat">pro Monat</option><option value="Jahr">pro Jahr</option></select></label></div>
 <label>Was stört im Alltag?<textarea name="problem" rows="2" maxlength="1200"></textarea></label>
+<fieldset class="scale" id="druckScale"><legend>Problemdruck <output></output></legend><input type="hidden" name="druck"><div></div><p><span>Kaum spürbar</span><span>Muss sofort gelöst werden</span></p></fieldset>
 <label>Letzter Kündigungstag<input id="deadline" type="date" max="2099-12-31"></label>
 <label>Phase korrigieren<select id="phase"></select></label>
 </details>
@@ -119,6 +121,6 @@
 </dialog>
 
 <div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
-<script src="/christian_leads/app.js?v=906"></script>
+<script src="/christian_leads/app.js?v=907"></script>
 </body>
 </html>

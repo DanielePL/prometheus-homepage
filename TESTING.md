@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-30 · Sales · Interesse und Problemdruck von 1 bis 10
+- [ ] Karte öffnen, bei «Interesse» eine Zahl antippen und das Ergebnis wählen: Der Wert steht als Balken auf der Karte und im Verlauf. Erneut tippen löscht die Zahl. «Problemdruck» steht unter «Angaben zum Kunden».
+  Automatisch geprüft (jsdom und Chromium mit Testdaten, 320 bis 1728 Pixel). Offen: Urteil von Severin und Christian.
+
 ### 2026-12-30 · Sales · Kontaktliste links, weniger Klicks, Zugang für Daniele
 - [ ] Am Computer steht links die ganze Kontaktliste. Kontakt antippen klappt ihn auf, «+» oder Ziehen auf das Board übernimmt ihn ohne Fenster. In der Karte speichert ein Tipp auf «Was ist passiert?» sofort, «Rückgängig» stellt den alten Stand her. Das Datum auf der Karte lässt sich direkt ändern, «Gewonnen», «Später» und «Verloren» klappen als Spalte auf.
 - [ ] Daniele: «Mit Werchbank anmelden» öffnet das Board mit den Karten aller Personen und dem Filter nach Person.

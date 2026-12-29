@@ -150,6 +150,20 @@ body:has(#mail[open]) #lead{visibility:hidden}
 #next .when{justify-self:start;background:#e2e4e9}
 #next .when.late{background:var(--late-bg)}#next .when.now{background:var(--now-bg)}#next .when.good{background:#d5ecdf}
 #next button,#next .button{justify-self:start;margin-top:8px}
+.scale legend output{font-weight:450;color:var(--soft);margin-left:4px}
+.scale div{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.scale button{padding:0;min-width:0}
+@media(max-width:599px){.scale div{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.scale .on{background:#fbe9e0;border-color:#e9b79f}
+.scale button[aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:#fff}
+.scale p{display:flex;justify-content:space-between;gap:12px;margin:4px 0 0;font-size:.8125rem;color:var(--soft)}
+.interest{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+.interest.hot{color:var(--fire);font-weight:600}
+.interest meter{width:100%;height:6px;appearance:none;background:#e4e6ea;border:0;border-radius:3px;overflow:hidden}
+.interest meter::-webkit-meter-inner-element{display:block;height:6px}
+.interest meter::-webkit-meter-bar{height:6px;background:#e4e6ea;border:0;border-radius:3px}
+.interest meter::-webkit-meter-optimum-value{background:var(--fire);border-radius:3px}
+.interest meter::-moz-meter-bar{background:var(--fire)}
 #outcomes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #outcomes button:last-child:nth-child(odd){grid-column:1/-1}
 #outcomes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}

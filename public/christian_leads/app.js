@@ -89,7 +89,7 @@ function headline(l){
 }
 
 /* Board */
-const order=(a,b)=>(nearest(a)||'9999').localeCompare(nearest(b)||'9999')||(a.data.zeit||'99').localeCompare(b.data.zeit||'99')||a.name.localeCompare(b.name,'de-CH')
+const order=(a,b)=>(nearest(a)||'9999').localeCompare(nearest(b)||'9999')||(a.data.zeit||'99').localeCompare(b.data.zeit||'99')||(b.data.offen||0)-(a.data.offen||0)||a.name.localeCompare(b.name,'de-CH')
 const undone='Letzten Eintrag zurückgenommen'
 const isDue=l=>l.own&&(active(l)||phaseOf(l)==='won')&&!!nearest(l)&&nearest(l)<=day()
 function card(l){
@@ -101,6 +101,11 @@ function card(l){
  const foot=make('div','','foot'),phone=phoneOf(l)
  foot.append(dateChip(l))
  if(l.sales?.monthly!=null)foot.append(make('small',money(l.sales.monthly)))
+ if(l.data.offen){
+  const s=make('small','','interest'+(l.data.offen>=8?' hot':'')),bar=make('meter')
+  bar.max=10;bar.value=Number(l.data.offen);bar.setAttribute('aria-hidden','true')
+  s.append('Interesse '+l.data.offen,bar);b.append(s)
+ }
  if(led(l))foot.append(make('small',led(l)))
  if(phone&&active(l)){
   const call=link('Anrufen',callUrl(phone),'call')
@@ -277,8 +282,8 @@ function toast(text,undo){
 
 /* Lead panel */
 let current=null,outcome='',original=''
-const factFields=['entscheid','software','preis','periode','problem']
-const fact=name=>el('facts').querySelector('[name='+name+']')
+const factFields=['entscheid','software','preis','periode','problem','offen','druck']
+const fact=name=>el('log').querySelector('[name='+name+']')
 const snapshot=()=>JSON.stringify([outcome,...['note','reason','monthly','trial','step','date','time','deadline','phase'].map(id=>el(id).value),...factFields.map(n=>fact(n).value)])
 const isDirty=()=>el('lead').open&&!!current?.own&&snapshot()!==original
 const nextPhase=()=>{
@@ -286,6 +291,7 @@ const nextPhase=()=>{
  return !o?el('phase').value:outcome==='none'?phaseOf(current)||'contact':o[1]
 }
 function refreshForm(){
+ showScales()
  const phase=nextPhase(),closed=phase==='lost'
  el('reasonRow').hidden=outcome!=='lost'
  el('moneyRow').hidden=!['offer','decision','trial','won'].includes(phase)
@@ -385,9 +391,23 @@ function showHistory(l){
   const d=e.data||{},p=make('p')
   p.append(make('time',e.at?new Date(e.at).toLocaleString('de-CH',{timeZone:'Europe/Zurich',dateStyle:'medium',timeStyle:'short'}):'Früherer Stand'),
    [phases[e.phase],e.note,d.aktion&&'Danach: '+d.aktion+(d.datum?' am '+swiss(d.datum)+(d.zeit?', '+d.zeit:''):''),
-    e.phase==='trial'&&d.testende&&'Testphase bis '+swiss(d.testende),e.monthly!=null&&money(e.monthly)+' pro Monat'].filter(Boolean).join('\n'))
+    e.phase==='trial'&&d.testende&&'Testphase bis '+swiss(d.testende),e.monthly!=null&&money(e.monthly)+' pro Monat',
+    [d.offen&&'Interesse '+d.offen+' von 10',d.druck&&'Problemdruck '+d.druck+' von 10'].filter(Boolean).join(', ')].filter(Boolean).join('\n'))
   return p
  }))
+}
+// Scales from 1 to 10. A second tap on the same number clears it.
+const scales=['offen','druck']
+for(const n of scales)el(n+'Scale').querySelector('div').append(...Array.from({length:10},(_,i)=>{
+ const b=button(String(i+1),()=>{fact(n).value=fact(n).value===b.textContent?'':b.textContent;showScales()})
+ return b
+}))
+function showScales(){
+ for(const n of scales){
+  const v=Number(fact(n).value),box=el(n+'Scale')
+  box.querySelector('output').textContent=v?v+' von 10':''
+  box.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',String(i+1===v));b.classList.toggle('on',i<v)})
+ }
 }
 function openLead(l,draft){
  current=l;outcome=''
