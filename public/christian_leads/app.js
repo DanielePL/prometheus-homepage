@@ -61,7 +61,7 @@ let token='',account='',isSeverin=false,ready=false,saving=false
 let leads=[],clubs=new Map(),demos={},demosLoaded=false,view='pipeline',lane=0,limit=60,onlyDue=false,tray='',dragged=null
 const byId=id=>leads.find(l=>l.id===id)
 const phaseOf=l=>l.sales?.phase??(l.tags.includes('kontakt')?'contact':'')
-const mine=l=>l.own||!!l.team
+const mine=l=>l.own
 const active=l=>!['won','lost'].includes(phaseOf(l))
 const due=l=>l.data.datum||''
 const trialEnd=l=>phaseOf(l)==='trial'?l.data.testende||'':''
@@ -79,7 +79,6 @@ function stamp(iso,at=''){
  return n
 }
 function headline(l){
- if(l.team)return l.team.aktion||l.team.stand
  const d=nearest(l)
  if(d&&d!==due(l))return d===trialEnd(l)?'Testphase endet':'Letzter Kündigungstag'
  return l.data.aktion||(active(l)?'Nächsten Schritt festlegen':phases[phaseOf(l)])
@@ -90,7 +89,6 @@ function row(l,extra){
  const box=make('div','','row'),open=button('',()=>openLead(l))
  open.append(make('strong',l.name),make('small',extra||[headline(l),phases[phaseOf(l)],l.team&&l.team.leitung].filter(Boolean).join(' · ')))
  if(l.own)open.append(stamp(nearest(l),nearest(l)===due(l)?l.data.zeit:''))
- else if(l.team?.zeitraum)open.append(make('span',l.team.zeitraum,'when'))
  open.id='lead-'+l.id
  box.append(open)
  const phone=l.own&&(l.contact?.telefon||'').trim()
@@ -147,16 +145,14 @@ function card(l,free){
  }else{
   b.append(make('span',headline(l)))
   const foot=make('div','','foot')
-  if(l.team)foot.append(make('span',l.team.zeitraum||phases[phaseOf(l)],'when'),make('small',l.team.leitung))
-  else{
-   foot.append(stamp(nearest(l),nearest(l)===due(l)?l.data.zeit:''))
-   if(l.sales?.monthly!=null)foot.append(make('small',money(l.sales.monthly)))
-  }
+  foot.append(stamp(nearest(l),nearest(l)===due(l)?l.data.zeit:''))
+  if(l.sales?.monthly!=null)foot.append(make('small',money(l.sales.monthly)))
+  if(l.team)foot.append(make('small',l.team.leitung))
   b.append(foot)
   const extra=['demo','decision'].includes(phaseOf(l))?phases[phaseOf(l)]:demoState(l)
-  if(extra&&!l.team)b.append(make('small',extra))
+  if(extra)b.append(make('small',extra))
  }
- if(!l.team&&ready){
+ if(ready){
   b.draggable=true
   b.ondragstart=e=>{dragged=l;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',l.name);b.classList.add('moving');el('content').classList.add('dragging')}
   b.ondragend=()=>{dragged=null;b.classList.remove('moving');el('content').classList.remove('dragging')}
@@ -358,7 +354,7 @@ const callUrl=n=>'tel:'+n.replace(/[^+0-9]/g,'')
 function showContact(l){
  const c=l.contact||l.club||{},bar=el('contactBar')
  bar.replaceChildren()
- if(!l.own)return
+ if(!l.own||l.team)return
  if(c.telefon)bar.append(link('Anrufen',callUrl(c.telefon),'button'))
  bar.append(button('Mail',()=>writeMail(l)))
  if(active(l)&&['','contact','interest','later'].includes(phaseOf(l)))bar.append(button('Demo anbieten',()=>writeMail(l,true)))
@@ -414,11 +410,11 @@ function openLead(l,draft){
  el('leadName').textContent=l.name
  el('leadPlace').textContent=[l.ort,l.kanton,mine(l)?phases[phase]:''].filter(Boolean).join(' · ')
  const next=el('next')
- next.hidden=!mine(l)&&!l.club?.teamLead
+ next.hidden=!l.own&&!l.club?.teamLead
  next.replaceChildren()
  const shared=l.team||l.club?.teamLead
- if(shared&&!l.own)next.append(make('small','Geführt von '+shared.leitung),make('strong',shared.stand),make('span',shared.aktion),...(shared.zeitraum?[make('span',shared.zeitraum,'when')]:[]))
- else if(l.own){
+ if(shared)next.append(make('small','Geführt von '+shared.leitung),...(shared.stand?[make('span',shared.stand)]:[]))
+ if(l.own){
   if(trialEnd(l))next.append(make('small','Testphase bis '+swiss(trialEnd(l))))
   if(demoState(l))next.append(make('small',demoState(l)))
   if(phase==='booked'&&room)next.append(link('Videocall öffnen',room,'button'))
@@ -438,7 +434,7 @@ function openLead(l,draft){
  el('logError').textContent=''
  el('facts').open=false;el('history').open=false;el('profile').open=!l.own
  el('profile').hidden=!!l.team&&!l.club
- el('remove').hidden=!l.own||!!l.sales?.log?.length||Object.values(d).some(Boolean)
+ el('remove').hidden=!l.own||!!l.team||!!l.sales?.log?.length||Object.values(d).some(Boolean)
  showContact(l);showProfile(l);showHistory(l)
  refreshForm()
  original=snapshot()
@@ -450,7 +446,7 @@ function openLead(l,draft){
  }
  if(!el('lead').open)el('lead').showModal()
  el('lead').scrollTop=0
- if(l.own&&!l.contact)loadContact(l)
+ if(l.own&&!l.contact&&!l.team)loadContact(l)
 }
 function closeLead(){
  if(saving||isDirty()&&!confirm('Nicht gespeicherte Angaben verwerfen?'))return
@@ -501,12 +497,13 @@ el('remove').onclick=async()=>{
 // Every change goes through here. Returns '' or a message for the user.
 async function store(l,data,phase,note,monthly,deadline){
  try{
-  const result=await api({p_id:l.id,p_revision:l.rev,p_daten:data,p_phase:phase,p_notiz:note,p_monat:monthly,p_frist:deadline||null},'studio_sales')
+  const result=await api({p_id:l.team?.id||l.id,p_revision:l.rev,p_daten:data,p_phase:phase,p_notiz:note,p_monat:monthly,p_frist:deadline||null},l.team?'studio_team':'studio_sales')
   if(result?.belegt)return 'Zu dieser Zeit findet im Team bereits eine Demo statt. Bitte eine andere Zeit wählen.'
   if(result?.conflict)return 'Dieser Kontakt wurde inzwischen geändert. Bitte die Seite neu laden.'
   if(result?.invalid)return 'Bitte Angaben prüfen.'
   if(!result?.ok)return 'expired'
   l.data=data;l.rev=result.revision;l.sales=result.sales
+  if(l.team)l.team.stand=''
   return ''
  }catch{return 'Verbindung unterbrochen. Bitte nochmals speichern.'}
 }
@@ -898,7 +895,8 @@ async function signIn(ticket){
   for(const k of directory?.team||[]){
    const club=clubs.get(k.verein)
    if(club)club.teamLead=k
-   leads.push({id:'team-'+k.id,name:k.name,ort:k.ort||'',kanton:'',own:false,tags:[],data:{},sales:{phase:k.phase},team:k,club})
+   // Shared leads are edited like own ones, only through their own endpoint.
+   leads.push({id:'team-'+k.id,name:k.name,ort:k.ort||'',kanton:'',own:true,tags:[],data:k.daten,rev:k.revision,sales:k.sales,team:k,club})
   }
   el('notice').textContent=!ready?'Der Vertrieb ist gerade nicht verfügbar. Du kannst nur lesen.':isSeverin&&!directory?.ok?'Die Vereine sind gerade nicht verfügbar. Bitte später neu laden.':''
   const page=new URL(location.href)

@@ -14,13 +14,14 @@ const club={sport:'Eishockey',land:'CH',prioritaet:1,ligen:['Testliga'],teams:['
  personen:[{rolle:'Head Coach',name:'QA Muster',funktion:'Head Coach',team:'A',quelle:'https://example.org/'}],quellen:['https://example.org/'],stand:'2026-12-29'}
 const list=[['1','Teststudio','Zürich','ZH',false,false,[]],['3','Testclub','Bern','BE',false,false,[]],
  ['4','Alter Verein','Bern','BE',false,true,[],{aktion:'Demo nachfassen',datum:'2026-01-16',druck:'9'},'v1']]
-const saved=[],demoCalls=[],logs={}
+const saved=[],teamSaved=[],demoCalls=[],logs={}
 let demoList={},answer=null,taken=false,loginMethod
 w.fetch=async(url,o)=>{
  const m=url.split('/').pop(),p=JSON.parse(o.body);let d
  if(p.p_pass){loginMethod=m;assert.equal(p.p_token,undefined);d={token:'qa',liste:list}}
  else if(p.p_token!=='qa')d=null
- else if(m==='studio_vereine')d={ok:true,vereine:{3:club,4:{...club,sport:'Fussball'}},team:[{id:'5',name:'QA Partner',phase:'waiting',leitung:'Testleitung',stand:'Noch offen',aktion:'Rückmeldung prüfen',produkt:'Enterprise'}]}
+ else if(m==='studio_vereine')d={ok:true,vereine:{3:club,4:{...club,sport:'Fussball'}},team:[{id:'5',name:'QA Partner',phase:'waiting',leitung:'Testleitung',stand:'Noch offen',aktion:'Rückmeldung prüfen',produkt:'Enterprise',revision:'t1',daten:{aktion:'Rückmeldung prüfen',datum:'',zeit:''},sales:{phase:'interest',monthly:null}}]}
+ else if(m==='studio_team'){teamSaved.push(p);d={ok:true,revision:'t'+(teamSaved.length+1),sales:{phase:p.p_phase,monthly:p.p_monat,log:[]}}}
  else if(m==='studio_profil')d={mail:'studio@example.org'}
  else if(m==='studio_demo'){if(p.p_id){demoCalls.push(p);d={ok:true,code:'a'.repeat(31)+demoCalls.length}}else d={ok:true,link:'https://example.org/raum',demos:demoList}}
  else if(m==='studio_sales'&&p.p_id){
@@ -44,8 +45,8 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  assert.deepEqual(JSON.parse(w.sessionStorage.getItem('prometheus.sales.session')),{account:'severin',token:'qa'})
  // The board opens first. The due filter leaves only what is late.
  assert.equal(id('due').textContent,'Fällig 1');id('due').click();assert.equal(all('.deal').length,1);assert.match(all('.deal')[0].textContent,/Alter VereinDemo nachfassenSeit 16\.01\.2026/)
- id('due').click();assert.equal(id('lead-team-5').draggable,false)
- id('lead-team-5').click();assert(id('log').hidden&&id('take').hidden);assert.match(id('next').textContent,/Testleitung.*Noch offen.*Rückmeldung/)
+ id('due').click();assert.equal(id('lead-team-5').draggable,true)
+ id('lead-team-5').click();assert(!id('log').hidden&&id('take').hidden&&id('remove').hidden);assert.match(id('next').textContent,/Testleitung.*Noch offen/);assert.equal(id('step').value,'Rückmeldung prüfen')
  id('leadClose').click()
  // Pipeline: six columns, shared lead under interest.
  go('pipeline');assert.deepEqual(all('.lane h3').map(h=>h.firstChild.textContent),['Neu','Kontakt','Interesse','Demo','Offerte','Testphase'])
@@ -96,6 +97,9 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
   fire(card,'dragstart');const over=fire(box,'dragover').defaultPrevented;if(over)fire(box,'drop');fire(card,'dragend');await settle();return over
  }
  let n=saved.length
+ // Shared cards move the same way, through their own endpoint.
+ assert(await drag(id('lead-team-5'),all('.lane')[4]));assert.equal(saved.length,n);assert.equal(teamSaved[0].p_id,'5');assert.equal(teamSaved[0].p_revision,'t1');assert.equal(teamSaved[0].p_phase,'offer');assert.match(all('.lane')[4].textContent,/QA Partner/)
+ press('Rückgängig');await settle();assert.equal(teamSaved[1].p_revision,'t2');assert.equal(teamSaved[1].p_phase,'interest');assert.equal(teamSaved[1].p_daten.aktion,'Rückmeldung prüfen')
  assert.equal(await drag(id('lead-3'),all('.lane')[1]),false);assert.equal(await drag(id('lead-3'),all('.lane')[0]),false);assert.equal(saved.length,n)
  assert(await drag(id('lead-3'),all('.lane')[4]));assert.equal(saved.at(-1).p_phase,'offer');assert.equal(saved.at(-1).p_daten.aktion,'Offerte nachfassen');assert(saved.at(-1).p_daten.datum>today);assert.match(all('.lane')[4].textContent,/Testclub/)
  press('Rückgängig');await settle();assert.equal(saved.at(-1).p_phase,'contact');assert.match(all('.lane')[1].textContent,/Testclub/)
