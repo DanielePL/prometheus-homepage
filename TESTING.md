@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Sales · Komplette Überarbeitung für Severin und Christian
+- ✅ 2026-12-29, Claude im Auftrag von Daniele (Playwright Chromium, lokal, Testdaten, 320, 390, 820 und 1400 px; dazu beide Prüfskripte). Heute, Pipeline und Adressen, Kontakt mit einem Tipp festhalten, Rückgängig, Mail mit Terminlink, Entwurf nach abgelaufener Sitzung.
+- [ ] Severin und Christian: mit dem eigenen Zugang am Handy anmelden, eine Adresse übernehmen, einen Kontakt festhalten und wieder zurücknehmen.
+
 ### 2026-12-29 · Sales Team · Demo als Videocall mit Teamsperre
 - ✅ 2026-12-29, Claude im Auftrag von Daniele (Playwright Chromium, lokal, Testdaten, 320, 390 und 1400 px; dazu beide Prüfskripte und SQL-Test). Mails, Kundenseite und Kalender nennen den Videocall, gleiche Zeiten sind für das ganze Team gesperrt.
 - [ ] Severin und Daniele: nach der ersten echten Buchung prüfen, ob beide die Mail mit Kalendereintrag erhalten.

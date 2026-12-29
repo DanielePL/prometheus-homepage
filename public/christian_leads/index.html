@@ -1,465 +1,122 @@
 <!doctype html>
 <html lang="de-CH">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://rzfqgjdnmbxsopeqfhth.supabase.co; base-uri 'none'; form-action 'none'">
-<title>Sales Team · Prometheus</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:720px;padding:0 16px 70px;background:#f4f6f9;color:#152237;font:1.25rem/1.5 system-ui,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;margin:24px 0;color:#a33c10;font-size:1.0625rem;font-weight:800;letter-spacing:2px}
-h1{font-size:clamp(1.875rem,6vw,2.375rem);line-height:1.15;margin:0}p{margin:12px 0 20px}
-button,input{font:inherit;border:1px solid #bec9d6;border-radius:12px;min-height:50px;background:white;color:inherit;padding:10px 12px}
-button{cursor:pointer;font-weight:650}button:disabled{opacity:.65}input{width:100%}form{max-width:420px;margin:12vh auto}#login button[type=submit],button[aria-current=true]{background:#182941;color:white}#login button{width:100%;margin-top:16px}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}aside{position:sticky;top:0;background:#f4f6f9;padding:10px 0;z-index:2}
-#list .studio{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;margin:0 0 8px;min-height:78px;overflow-wrap:anywhere}
-#list .studio:after{content:"Übernehmen";padding:7px 9px;border:1px solid #8091a6;border-radius:10px;font-size:1.0625rem;flex:none;text-align:center}
-#list [aria-pressed=true]{background:#e2f6ec;border-color:#207956}
-#list .studio[aria-pressed=true]:after{background:#166448;color:white;content:"✓ Übernommen";border-color:#166448}
-small{display:block;color:#495c73;font-weight:450;font-size:1.125rem}output{display:block;font-size:1.125rem;margin-top:8px;color:#186446}#error,#loginerror{color:#982a16;font-weight:bold}#more{width:100%}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'self'; connect-src https://rzfqgjdnmbxsopeqfhth.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Prometheus Sales</title>
+<link rel="stylesheet" href="/christian_leads/sales.css?v=900">
+</head>
+<body>
+<p id="boot" role="status">Wird geladen …</p>
 
-nav button:last-child{grid-column:span 2}
-article{margin-bottom:10px;background:white;border-radius:12px}
-#list article .studio{margin:0}
-details{padding:0 12px;border:1px solid #ccd6e2;border-radius:0 0 12px 12px}
-summary{cursor:pointer;color:#153b69;font-weight:650;padding:12px 0}
-details button{display:block;width:100%;margin-bottom:7px;text-align:left;font-size:1.125rem}
-details button:before{content:'○ ';font-weight:bold}
-details button[aria-pressed=true]:before{content:'✓ '}
-#list .remove{color:#8e3017;text-align:center;border:none}
-#list .remove:before{content:''}
-
-article{scroll-margin-top:260px}
-@media(min-width:570px){nav{grid-template-columns:1fr 1fr 2fr}nav button:last-child{grid-column:auto}}
-@media(max-height:580px){aside{position:static}}
-
-#photos,#photos img,#photos:after{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
-#photos{background:#101820;z-index:-1}
-#photos:after{content:'';background:radial-gradient(ellipse at center,#0000004d,#0000008c)}
-#photos img{opacity:0;transition:opacity 1.8s}
-#photos img.show{opacity:1}
-@font-face{font-family:Poppins;src:url('/christian_leads/poppins.woff2');font-weight:500;font-display:swap}
-@font-face{font-family:'Space Grotesk';src:url('/christian_leads/grotesk.woff2');font-weight:700;font-display:swap}
-body:has(#login:not([hidden])){min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:32px 16px}
-body:has(#login:not([hidden])) header{display:none}
-#login{width:100%;max-width:448px;margin:0;padding:clamp(20px,6vw,32px);font:500 1.0625rem/1.45 Poppins,sans-serif;color:#fafafa;background:#3336;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid #ffffff1a;border-radius:2px;box-shadow:0 8px 32px #0006}
-#login img{display:block;width:auto;max-width:100%;height:auto;max-height:48px;margin:0 auto 32px}
-#login h1{text-align:center;font:700 1.6875rem/1.25 'Space Grotesk',sans-serif;margin-bottom:24px}
-#login .field{position:relative;margin-top:8px}
-#login input,#login button{min-height:48px;border-radius:2px}
-#login input{font-size:1.125rem;background:#14141480;color:white;border:1px solid #fff3;padding:8px 46px 8px 12px}
-#login input::placeholder{color:#ccc}
-#login :focus-visible{outline:2px solid #ffa160;outline-offset:2px}
-#login button{font:inherit;border:0}
-#login button[type=submit]{background:hsl(21 90% 39%);color:white}
-#login button[type=submit]:hover{background:#a54009}
-#login #eye{position:absolute;right:0;top:0;width:48px;background:transparent;color:#eee;margin:0;display:grid;place-items:center}
-#eye[aria-pressed=false] path:last-child{display:none}
-@media(max-width:767px){#login input,#login button{min-height:48px}}
-@supports not ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){#login{background:#191919e8}}
-#loginerror{color:#ffe0cb;margin-top:12px}
-#loginerror:empty{margin:0}
-.profil{border:none}
-.profil summary{font-size:1.125rem;padding:10px 0}
-.profil p{margin:0 0 10px;overflow-wrap:anywhere;font-size:1.125rem}
-.profil a{color:#153b69;display:inline-block;padding:6px 6px 6px 0;overflow-wrap:anywhere;max-width:100%}
-@media(prefers-reduced-motion:reduce){#photos img{transition:none}}
-#talk{border:none;border-radius:20px;padding:0;width:min(620px,96vw);max-width:96vw;max-height:92dvh;color:#152237;overscroll-behavior:contain}
-#talk::backdrop{background:#101f36a8}
-#notes{margin:0;max-width:none;padding:0 clamp(12px,4vw,25px);font-size:1.1875rem}
-#notes h2{margin:20px 0 0;overflow-wrap:anywhere;line-height:1.2}
-#notes fieldset{margin:22px 0 0;min-width:0;border:0;padding:0}
-#notes legend,#notes label{font-weight:650;padding:0}
-#notes label{display:block;margin-top:18px}
-#notes input,#notes textarea,#notes select{display:block;font:400 1.125rem system-ui;width:100%;margin-top:5px;border:1px solid #aebaca;border-radius:10px;min-width:0;padding:10px;color:inherit;background:white}
-#notes .numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 5px}
-@media(min-width:600px){#notes .numbers{grid-template-columns:repeat(10,1fr)}}
-#notes button{background:white;color:#182941;margin:0;min-height:50px;padding:6px;width:100%}
-#notes button[aria-pressed=true]{color:white;background:#116449;border-color:#116449}
-#notes .actions,#notes .cost{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
-#notes footer{position:sticky;bottom:0;background:white;border-top:1px solid #d7dce2;margin-top:20px;padding:10px 0}
-#notes button[type=submit],.talkButton{background:#182941;color:white}
-.talkButton{width:calc(100% - 24px);margin:10px 12px 0;font-size:1.125rem}
-#noteError{color:#982a16}
-#notes output{margin:0}
-#search::placeholder,#notes ::placeholder{color:#536178;opacity:1}
-#notes legend{max-width:100%}
-@media(max-width:370px){
- header{letter-spacing:1px;flex-wrap:wrap;gap:6px}
- #list .studio{flex-wrap:wrap}
- #search{padding-inline:7px;font-size:1.125rem}
- #notes .cost{grid-template-columns:1fr}
-}
-
-#work{background:#182941;color:white;border-radius:18px;padding:16px;margin:12px 0}
-#work button,#work select{background:#293f59;color:white;border:1px solid #7990a9;border-radius:10px;font:inherit;font-size:1rem;padding:9px;min-height:46px}
-#work button[aria-pressed=true]{background:#ffdbac;color:#17283f}
-#work select{width:100%;margin-top:8px}
-#work small{color:#d8e6f4;font-size:1rem}
-#filters{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:12px}
-#log{overflow-wrap:anywhere;white-space:pre-line;font-size:1rem}
-#log p{border-left:3px solid #16835d;padding-left:10px}
-#list .studio span{min-width:0}
-#work summary{cursor:pointer;padding-top:10px}
-@media(max-height:750px){aside{position:static}}
-
-[hidden]{display:none!important}
-body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-header{margin:12px 0}
-#heading{font-size:1.75rem;margin-bottom:12px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,720px);background:white;box-shadow:0 -4px 18px #17293d14;padding:8px 6px calc(8px + env(safe-area-inset-bottom));grid-template-columns:repeat(4,1fr);gap:2px;z-index:3}
-nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-size:clamp(.875rem,4vw,1.125rem);overflow-wrap:anywhere}
-#info{font-size:1.1rem;font-weight:650;color:#40546c;margin:12px 0}
-#status:empty{display:none}
-#regions{margin-top:10px}
-#work summary{color:white}
-#work details{margin-top:10px;border-radius:10px;padding-bottom:8px}
-.person{padding:16px;border:1px solid #d5dfe9;border-radius:18px;overflow-wrap:anywhere}
-.person h2{margin:0;font-size:1.4rem;line-height:1.25}
-.person p{margin:8px 0;font-size:1.1rem}
-.person .task{font-weight:700}
-.late{color:#a22d16}
-.person details{border:none;padding:0}
-.person summary{font-size:1.1rem;min-height:48px}
-.person .talkButton,.phone{width:100%;margin:8px 0 0}
-.phone{background:#116448;color:white;text-align:center;display:block;padding:11px;border-radius:12px;text-decoration:none;font-weight:650}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-#notes .quick button{font-size:1rem;background:#edf3fa}
-#notes details{margin-top:10px;border-radius:12px}
-#notes #extra{padding-bottom:10px}
-#notes #extra .numbers button:before{content:none}
-#notes input,#notes select{min-height:46px}
-#notes #extra .numbers{grid-template-columns:repeat(5,1fr)}
-#notes #extra .numbers button{padding:0}
-#notes #extra .numbers button[aria-pressed=true]{background:#116449;color:white}
-#notes h2{font-size:1.4rem}
-#notes label{margin-top:10px}
-#notes footer{margin-top:8px}
-@media(max-width:350px){nav{grid-template-columns:repeat(2,1fr)}body{padding-bottom:150px}}
-#notes #done{font-size:1rem;margin-top:6px;border:0;color:#153b69;text-decoration:underline}
-#contract{background:white;border-radius:12px;margin:12px 0}
-#contract button{margin:10px 0;background:#116448;color:white;text-align:center}
-#contract button:before{content:none}
-
-#account,#mailbox input,#mailbox select,#mailbox textarea{width:100%;font:inherit;font-size:1rem;padding:10px;border:1px solid #acbacb;border-radius:10px;background:white;color:#15263e}
-#account{margin-bottom:14px;min-height:48px}
-#mailbox{color:#15263e;width:min(95vw,600px);border:0;border-radius:16px;max-height:92dvh}
-#mailbox form{margin:0;max-width:none;font-size:1rem}
-#mailbox label{display:block;margin:10px 0}
-#mailbox button{margin:4px 0}
-#mailbox textarea{resize:vertical;line-height:1.45}
-#dateButton{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:8px;width:100%}
-#dateButton::after{content:'';display:block;width:16px;height:15px;border:2px solid currentColor;border-radius:4px;background:linear-gradient(currentColor,currentColor) center 3px/100% 2px no-repeat}
-#dateError{font-size:14px;color:#a42d26}
-#dateError:empty{display:none}
-#calendar{width:min(410px,96%);padding:20px}
-#calendar .month{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px;margin:14px 0}
-#calendar h3{display:block;font-size:17px}
-#calendar h3:before{display:none}
-#calendar .month button{font-size:24px;padding:0}
-#weekdays,#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
-#weekdays{font-size:13px;font-weight:650;color:#5a6c85;margin-bottom:5px}
-#days button{min-height:44px;padding:0;border-color:transparent;font-weight:500;font-variant-numeric:tabular-nums}
-#days button:hover{background:#edf3fb}
-#days [aria-current=date]{border-color:#2d659d;color:#154674;font-weight:750}
-#days button[aria-pressed=true]{background:#193352;color:white}
-#days button:focus-visible{outline-offset:0;outline-width:2px}
-#shortcuts{margin-top:16px;border-top:1px solid #dfe6f0;padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#shortcuts button{font-size:14px;padding:8px 4px}
-#shortcuts button:last-child:nth-child(odd){grid-column:1/-1}
-@media(max-width:500px){
- #form,#message{gap:16px}
- #outcomes{gap:8px}
- #outcomes button{font-size:14px}
- #calendar{padding:14px}
- #days,#weekdays{gap:3px}
- #days button{min-height:42px}
- #notes select,#notes input{font-size:16px}
- #mailForm .row:last-of-type{display:grid;grid-template-columns:1fr}
-}
-
-#calendar{border:0;border-radius:20px;max-height:94dvh;color:#152237;overflow:auto}
-#calendar::backdrop,#mailbox::backdrop{background:#101f36a8}
-#calendar button{min-height:44px;font-size:16px}
-#calendar .row,#mailForm .row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-#calendar h2,#mailbox h2{flex:1;margin:0;font-size:1.2rem;overflow-wrap:anywhere}
-#notes #dateButton{margin-top:7px;padding:10px 12px;font-size:1.06rem}
-#notes #done{margin:12px 0 0}
-#notes footer .actions{gap:14px}
-#notes input[type=hidden]{display:none}
-#mailForm{display:grid;gap:16px;min-width:0}
-#mailForm label,#mailForm button{margin:0}
-#mailForm label{display:grid;gap:6px;min-width:0}
-#mailForm .row label{min-width:0;flex:1 1 190px}
-#mailForm .row button{flex:1 1 180px}
-#mailForm #mailBack,#mailForm #restoreMail{flex:none}
-#mailForm textarea{line-height:1.5;font-weight:400}
-#mailForm .actions{border-top:1px solid #d6deea;padding-top:16px}
-#mailForm #mailSource:empty,#mailForm #copyInfo:empty{display:none}
-#mailForm .actions button[type=submit]{background:#192d47;color:white}
-#mailForm input,#mailForm select,#mailForm textarea{min-width:0}
-#mailForm .row small{flex:1;overflow-wrap:anywhere}
-#account{color:#17283f}
-#list .compose{width:calc(100% - 24px);margin:14px 12px}
-#list .compose::after{content:none}
-#mailForm .row.actions{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
-#mailForm .actions button{min-height:48px}
-#calendar #days button{min-width:0;padding:0}
-#mailbox form{gap:18px}
-#mailbox #mailFirst,#mailbox #mailTo{min-width:0}
-#mailbox #mailSource a{color:#174f79}
-@media(max-width:520px){
- #mailForm .row.actions{grid-template-columns:1fr}
- #mailbox{padding:14px}
- #mailForm .row label{flex-basis:100%}
-}
-#mailForm .row:has(#mailSource){display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-#mailForm .row #mailSource{flex:1 1 200px;min-width:0}
-#mailForm .row #restoreMail{flex:0 1 auto;padding:10px 12px}
-#mailbox #mailSubject{font-size:1rem}
-#calendar #days button{font-size:1rem}
-@media(max-width:500px){
- #mailForm .row:has(#mailSource){display:grid;grid-template-columns:1fr}
- #mailForm .actions{display:grid;grid-template-columns:1fr}
- #mailForm #mailBody{height:32dvh;min-height:180px}
-}
-#notes #contactMail{margin-top:16px}
-#pipelineTools{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
-#pipelineTools select{flex:auto;min-width:0;background:white;min-height:44px;font:inherit;border:1px solid #bec9d6;border-radius:12px;padding:8px}
-.pipeline #list{display:block;font:16px/1.45 system-ui,sans-serif}
-.pipeline .lane{min-width:0;background:#e8edf4;border-radius:16px;padding:12px;margin-bottom:12px}
-.pipeline .lane h2{margin:0;display:flex;gap:8px;align-items:center;font-size:1rem}
-.pipeline .lane h2:before{content:'';border-radius:50%;height:10px;width:10px;background:var(--tone)}
-.pipeline .lane h2 span{margin-left:auto;background:white;border-radius:6px;padding:2px 6px}
-.pipeline .lane small{font-size:.92rem;margin:4px 0}
-.pipeline #list .lead{display:grid;gap:8px;background:white;padding:15px;margin-top:12px;width:100%;text-align:left;overflow-wrap:anywhere;box-shadow:0 2px 5px #1522370d;border-color:#dbe3ee;font-weight:450;font-size:1rem}
-.pipeline .lead small{margin:0 0 6px}
-.pipeline .lead>span:last-child{border-top:1px solid #dfe5ec;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px;padding-top:12px;font-size:.86rem}
-.pipeline .lead time{background:#edf1f8;padding:4px 7px;border-radius:7px}
-.pipeline .lead .overdue{background:#ffe5e2;color:#942721}
-.pipeline .lead .dueToday{background:#fff0d6;color:#894309}
-@media(min-width:1100px){
- body.pipeline{max-width:1640px;padding-inline:3%}
- .pipeline #list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
- .pipeline .lane[hidden],.pipeline .lane{display:block!important;grid-column:span 1}
- .pipeline .lane h2{flex-wrap:wrap}
- .pipeline .lane:nth-child(n+7){grid-column:span 2;border-top:3px solid var(--tone)}
- #lanePicker{display:none}
-}
-#clubTools{margin:16px 0 0;background:none;padding:0}
-#clubFilters>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#clubTools select{width:100%;min-width:0;font:inherit;font-size:1rem;border:1px solid #afbfce;border-radius:10px;min-height:46px;color:inherit;background:white;padding:8px}
-#clubTools small{margin-top:12px;line-height:1.55;font-size:.98rem}
-#list .clubRecord{background:white;border:1px solid #dfe6f1;margin:0 0 14px;padding:17px;border-radius:17px;font-size:1rem;overflow-wrap:anywhere}
-.clubRecord h2{font-size:1.3rem;line-height:1.25;margin:6px 0 12px}
-#list .clubRecord p{margin:7px 0;font-size:1rem}
-#list .clubRecord button{width:100%;min-height:48px;margin:12px 0 0;font-size:1rem}
-#list .clubRecord button:first-of-type{background:#1b324c;color:white}
-#list .clubRecord small,#list .clubFile small{display:block;font-size:.94rem}
-.clubFile{margin:14px 0 0;padding:0;border-top:1px solid #d9e2ed;background:white}
-.clubFile summary{padding:12px 2px;font:600 1rem system-ui;cursor:pointer}
-.clubFile a{color:#185287;overflow-wrap:anywhere;display:inline-block;padding:9px 0;margin-right:15px}
-.clubLinks{display:flex;flex-wrap:wrap}
-.clubRole{border-top:1px solid #dfe6ed;padding:12px 0 2px}
-.clubRole strong{display:block}
-.clubRecord .reviewClub,.clubRecord .existingClub{display:inline-block;margin-bottom:8px;border-radius:7px;padding:4px 9px;background:#edf2f8;color:#364f70;font-size:.91rem;font-weight:600}
-.clubRecord .existingClub{background:#ffefd6;color:#894309}
-@media(max-width:375px){#clubFilters>div{grid-template-columns:1fr}}
-#list .clubRecord p strong{color:#415775;font-size:.95rem}
-#clubTools label{min-width:0}
-#clubTools select{font-size:1rem}
-#clubTools>small{display:block;color:#40546c}
-#clubTools .badges{display:flex;gap:8px;flex-wrap:wrap}
-#app:has(#clubTools:not([hidden])) #list{min-width:0}
-.clubFile p{overflow-wrap:anywhere}
-.clubFile summary:focus-visible{outline:2px solid #185287}
-.clubFile a{max-width:100%}
-.pageTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.pageTitle #heading{margin:0}
-#salesArea{min-height:44px;background:white;border:1px solid #afbfce;border-radius:10px;padding:8px;font:600 1rem system-ui;color:#172d47;max-width:100%}
-#clubSport{display:flex;gap:6px;margin:10px 0}
-#clubSport button{flex:1;min-width:0;min-height:46px;font-size:clamp(.875rem,3.8vw,1.05rem);padding:5px 2px}
-#clubSport button[aria-pressed=true]{color:white;background:#193452}
-#clubFilters{border:0;background:none;margin-top:6px;padding:0}
-#clubFilters summary{padding:10px 4px;color:#25496f;cursor:pointer;font-size:1rem}
-#list .clubRecord .clubDue{color:#982b27;font-weight:650}
-#app.clubSales nav button{font-size:clamp(.86rem,3.7vw,1.06rem)}
-#app.clubSales #clubTools{margin-top:10px}
-@media(min-width:700px){#app.clubSales #list:has(.clubRecord){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}}
-.clubBoard #pipelineTools{gap:8px;align-items:center}
-.clubBoard #pipelineTools button{min-height:44px;padding:8px 14px;font-size:1rem}
-.clubBoard #addClub{background:#193452;color:white}
-.clubBoard.pipeline .lane{border-top:3px solid var(--tone)}
-.clubBoard.pipeline .lane>small{margin-top:8px}
-.clubBoard.pipeline .lead strong{font-size:1.1rem;line-height:1.3}
-.clubBoard.pipeline .lead small{margin:0;color:#516782}
-.clubBoard.pipeline .lead small:first-child{color:var(--tone);font-weight:650;font-size:.81rem}
-@media(max-width:1099px){
- .clubBoard.pipeline #list{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;align-items:flex-start;padding-bottom:10px}
- .clubBoard.pipeline .lane{flex:0 0 min(87%,345px);scroll-snap-align:start}
- .clubBoard.pipeline #list:after{content:'';flex:0 0 max(13%,calc(100% - 345px))}
- .clubBoard #lanePicker{flex:1 0 100%;width:100%;font-size:1rem}
-}
-.teamCard{border:1px solid #d5dfe9;background:white;border-radius:14px;display:grid;gap:8px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
-.teamCard time{font-weight:650;color:#1c4d6c}
-@media(min-width:1100px){
- .clubBoard.pipeline.withTeam #list{grid-template-columns:repeat(21,minmax(0,1fr))}
- .clubBoard.pipeline.withTeam .lane{grid-column:span 3}
- .clubBoard.pipeline.withTeam .lane:nth-child(7){grid-column:span 3}
- .clubBoard.pipeline.withTeam .lane:nth-child(n+8){grid-column:span 7}
- .clubBoard.pipeline.withTeam .lane h2{flex-wrap:wrap}
-}
-#teamDialog{width:min(94vw,540px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:none;border-radius:20px;padding:clamp(16px,4vw,25px);color:#152237;overflow-wrap:anywhere}
-#teamDialog::backdrop{background:#101f36a8}
-#teamDialog h2{margin:0;line-height:1.2}
-#teamProduct{color:#48617e;font-size:1rem}
-#teamContent dt{font-size:.92rem;font-weight:700;color:#47627f;margin-top:16px}
-#teamContent dd{margin:4px 0;font-size:1.08rem}
-#teamDialog form{margin:18px 0 0;max-width:none;padding:0}
-#teamDialog button{width:100%;min-height:46px;background:#193452;color:white}
-#list button.teamCard{text-align:left;width:100%;font-size:1rem;font-weight:450}
-#list button.teamCard:hover{border-color:#6588af}
-#list button.teamCard:focus-visible{outline:3px solid #2564b4;outline-offset:2px}
-#list button.teamCard>span:last-child{font-weight:650;color:#234e7e}
-#mailSent{display:grid;gap:12px;padding:16px;border-radius:12px;background:#e2f6ec}
-#mailSent #sentYes{background:#116448;color:white}
-#sentError:empty{display:none}
-#mailForm .row:not(.actions)>label:only-child{flex:1 1 100%}
-#notes #demoInvite{margin-top:10px}
-#slotBox{border-radius:12px;padding-bottom:12px}
-#slotBox small{font-size:1rem;margin-bottom:8px}
-#slotBox small:empty{display:none}
-#slotBox button{text-align:center;margin:4px 0 8px}
-#slotBox button:before{content:none!important}
-#slotLink{background:#182941;color:white}
-.slot{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
-</style>
-<div id="photos" hidden aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
-<header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
-<p id="sessionStatus" role="status">Sitzung wird geprüft …</p>
-<form id="login" hidden><img src="/christian_leads/coach-white.png" alt="Prometheus" width="600" height="110"><h1>Prometheus Sales</h1>
-<label for="account">Zugang</label>
-<select id="account" autocomplete="username"><option value="chris">Chris</option><option value="severin">Severin</option></select>
+<form id="login" hidden>
+<img src="/christian_leads/coach-white.png" alt="Prometheus" width="600" height="110">
+<h1>Sales</h1>
+<label>Zugang<select id="account" autocomplete="username"><option value="chris">Christian</option><option value="severin">Severin</option></select></label>
 <label for="pw">Passwort</label>
-<div class="field"><input type="password" id="pw" autocomplete="current-password" placeholder="••••••••" required>
-<button id="eye" type="button" aria-label="Passwort anzeigen" aria-pressed="false" aria-controls="pw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
-<button type="submit">Anmelden</button><div id="loginerror" role="alert"></div></form>
-<main hidden id="app">
-<div class="pageTitle"><h1 id="heading"></h1>
-<select id="salesArea" aria-label="Vertriebsbereich wechseln" hidden>
-<option value="clubs">Vereine</option><option value="gyms">Studios</option>
-</select></div>
-
-<input type="search" id="search">
-<div id="regions"><button>Region</button> <button>Schweiz</button></div>
-<nav aria-label="Bereiche"><button>Heute</button><button>Kontakte</button><button>Studios</button><button>Übersicht</button></nav>
-<output id="status" role="status"></output><div role="alert" id="error"></div>
-<details id="contract" hidden>
-<summary>Mein Vertriebsvertrag</summary>
-<small>Entwurf zur Prüfung · Nicht unterschrieben</small>
-<button id="download" type="button">Word-Datei herunterladen</button>
-<output id="downloadStatus" role="status"></output>
-</details>
-<section id="work" hidden>
-<strong id="today"></strong><small id="totals"></small>
-<div id="filters"></div>
-<select id="stageFilter" aria-label="Nach Verkaufsphase filtern"></select>
-<details><summary>Vertriebsübersicht</summary><div id="report"></div></details>
-</section>
-<div hidden id="pipelineTools"><button id="addClub" hidden>+ Verein</button><button id="displayMode">Pipeline anzeigen</button><select id="lanePicker" aria-label="Verkaufsphase wählen"></select></div>
-<section id="clubTools" aria-label="Vereinsliste" hidden>
-<div id="clubSport" role="group" aria-label="Sportart">
-<button type="button" value="" aria-pressed="true">Alle</button>
-<button type="button" value="Eishockey" aria-pressed="false">Eishockey</button>
-<button type="button" value="Fussball" aria-pressed="false">Fussball</button>
-</div>
-<select id="clubCheck" aria-label="Kontaktstatus und Auswahl"><option value="">Schweiz · Alle</option><option value="priority">Spitzenligen</option><option value="history">Bestehender Kontakt</option><option value="check">Verlauf noch prüfen</option><option value="own">Meine Kontakte</option><option value="foreign">Gastclubs im Ausland</option><option value="due">Heute und überfällig</option><option value="missing">Ohne Termin in der Pipeline</option></select>
-<details id="clubFilters"><summary>Nach Liga und Funktion filtern</summary><div>
-<select id="competition" aria-label="Liga"></select>
-<select id="roleFilter" aria-label="Ansprechperson"><option value="">Alle Funktionen</option>
-<option>Head Coach</option><option>Athletik</option><option>Sportleitung</option><option>Geschäftsleitung</option>
-<option>Teamleitung</option><option value="mail">Mit Vereinsmail</option></select>
-</div></details>
-</section>
-<p id="info"></p><div id="list"></div><button id="more">Weitere anzeigen</button>
-</main>
-<dialog id="teamDialog" aria-labelledby="teamTitle">
-<h2 id="teamTitle"></h2>
-<p id="teamProduct"></p>
-<dl id="teamContent"></dl>
-<div id="teamProfile"></div>
-<form method="dialog"><button autofocus>Schliessen</button></form>
-</dialog>
-<dialog id="talk" aria-labelledby="gymTitle">
-<form id="notes">
-<h2 id="gymTitle" tabindex="-1" autofocus></h2>
-<button id="contactMail" type="button">Mail verfassen</button>
-<label>Was wurde besprochen?<textarea id="entry" rows="2" maxlength="1200" placeholder="Kurze Notiz …"></textarea></label>
-<label>Nächster Schritt<select id="nextStep"></select></label>
-<label hidden>Eigene Aufgabe<input name="aktion" maxlength="200" placeholder="Eigene Aufgabe oder unten wählen"></label>
-<label id="dateText" for="dateButton">Termin</label>
-<input type="hidden" name="datum">
-<button type="button" id="dateButton" aria-haspopup="dialog" aria-describedby="dateError"></button>
-<p id="dateError" role="alert"></p>
-<label><span id="timeText">Uhrzeit (optional)</span><input type="time" name="zeit"></label>
-<button type="button" id="demoInvite" hidden>Demo in den Kalender eintragen</button>
-<label id="trialEnd" hidden>Ende der Testphase<input type="date" name="testende" min="2026-01-01" max="2099-12-31"></label>
-<button type="button" id="done">Aufgabe erledigt · Nächsten Schritt planen</button><label>Wie weit sind wir?<select id="phase"></select></label>
-<label>Wer entscheidet?<input name="entscheid" maxlength="200" placeholder="Name oder Funktion"></label>
-<details><summary id="historyTitle">Verlauf</summary><div id="log"></div></details>
-<details id="extra"><summary>Weitere Informationen</summary>
-<fieldset id="offen"><legend>Wie offen ist das Studio für einen Wechsel?</legend>
-<small>1 · Keine Chance, bleibt bei seiner Software<br>10 · Will sofort zu uns wechseln</small></fieldset>
-<label><span id="softwareQuestion">Welche Software nutzt das Studio?</span>
-<input name="software" maxlength="200" placeholder="z. B. Magicline"></label>
-<label id="priceQuestion" for="preis">Was zahlt das Studio heute in CHF?</label>
-<div class="cost"><input id="preis" name="preis" placeholder="Betrag" inputmode="decimal" maxlength="15"><select name="periode" aria-label="Zeitraum"><option value="Monat">pro Monat</option><option value="Jahr">pro Jahr</option></select></div>
-<label>Was stört im Alltag? Was hält vom Wechsel ab?
-<textarea name="problem" maxlength="1200" rows="3" placeholder="Am besten in den Worten des Kunden"></textarea></label>
-<fieldset id="druck"><legend>Wie stark belastet das Problem den Betrieb?</legend>
-<small>1 · Kaum spürbar<br>10 · Muss sofort gelöst werden</small></fieldset>
-
-<label>Vertragsende oder Kündigungsfrist<input name="frist" maxlength="200" placeholder="z. B. kündbar bis Ende März"></label>
-<label>Letzter Kündigungstag<input id="deadline" type="date" min="1900-01-01" max="9999-12-31"></label>
-<label>Prometheus pro Monat in CHF<input id="monthly" type="number" step="1" min="0" max="999999" placeholder="Gemäss Offerte, ohne Einmalkosten"></label>
-</details><footer><div role="alert" id="noteError"></div><div class="actions"><button type="button" id="cancel">Zurück</button><button type="submit">Speichern</button></div></footer>
+<div class="secret"><input type="password" id="pw" autocomplete="current-password" required>
+<button id="eye" type="button" aria-label="Passwort anzeigen" aria-pressed="false" aria-controls="pw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
+<button type="submit" class="main">Anmelden</button>
+<p id="loginError" class="error" role="alert"></p>
 </form>
+
+<div id="app" hidden>
+<header>
+<img src="/christian_leads/coach-white.png" alt="Prometheus" width="600" height="110">
+<nav aria-label="Bereiche">
+<button type="button" data-view="today">Heute<b id="dueCount" hidden></b></button>
+<button type="button" data-view="pipeline">Pipeline</button>
+<button type="button" data-view="directory">Adressen</button>
+</nav>
+<details id="menu"><summary id="who"></summary><div>
+<button type="button" id="contract" hidden>Vertragsentwurf laden</button>
+<button type="button" id="logout">Abmelden</button>
+</div></details>
+</header>
+<main>
+<div class="title"><h1 id="heading" tabindex="-1"></h1><p id="summary"></p></div>
+<p id="notice" class="error" role="alert"></p>
+<section id="filters" aria-label="Adressen filtern" hidden>
+<input type="search" id="search" aria-label="Name, Ort oder Person suchen" placeholder="Name, Ort oder Person suchen">
+<select id="kind" aria-label="Art"></select>
+<select id="place" aria-label="Region"></select>
+<select id="league" aria-label="Liga"></select>
+</section>
+<div id="stages" role="group" aria-label="Phase wählen" hidden></div>
+<div id="content"></div>
+<button type="button" id="more" hidden>Weitere anzeigen</button>
+</main>
+</div>
+
+<dialog id="lead" aria-labelledby="leadName">
+<div class="top"><div><small id="leadKind"></small><h2 id="leadName" tabindex="-1" autofocus></h2><small id="leadPlace"></small></div>
+<button type="button" id="leadClose" class="quiet">Schliessen</button></div>
+<ol id="steps" aria-label="Stand"></ol>
+<div id="contactBar"></div>
+<div id="next"></div>
+<button type="button" id="take" class="main" hidden>In meine Pipeline</button>
+<form id="log" novalidate>
+<fieldset id="outcomes"><legend>Was ist passiert?</legend><div></div></fieldset>
+<label>Notiz<textarea id="note" rows="2" maxlength="1100"></textarea></label>
+<label id="reasonRow">Grund<select id="reason"><option value="">Bitte wählen</option><option>Kein Bedarf</option><option>Preis</option><option>Bleibt beim bisherigen Anbieter</option><option>Funktion fehlt</option><option>Zeitpunkt passt nicht</option><option>Keine Reaktion</option><option>Anderer Grund</option></select></label>
+<label id="moneyRow">Prometheus pro Monat in CHF<input id="monthly" inputmode="numeric" maxlength="6"></label>
+<label id="trialRow">Testphase endet am<input id="trial" type="date" max="2099-12-31"></label>
+<div id="plan">
+<label>Nächster Schritt<input id="step" maxlength="200" list="stepList" autocomplete="off"></label><datalist id="stepList"></datalist>
+<div class="pair"><label><span id="dateLabel">Wann?</span><input id="date" type="date" max="2099-12-31"></label>
+<label><span id="timeLabel">Uhrzeit</span><input id="time" type="time"></label></div>
+<div id="quick" role="group" aria-label="Datum schnell wählen"></div>
+</div>
+<details id="facts"><summary>Angaben zum Kunden</summary>
+<label>Wer entscheidet?<input name="entscheid" maxlength="200"></label>
+<label>Heutige Software<input name="software" maxlength="200"></label>
+<div class="pair"><label>Heutige Kosten in CHF<input name="preis" inputmode="decimal" maxlength="15"></label>
+<label>Zeitraum<select name="periode"><option value="Monat">pro Monat</option><option value="Jahr">pro Jahr</option></select></label></div>
+<label>Was stört im Alltag?<textarea name="problem" rows="2" maxlength="1200"></textarea></label>
+<label>Letzter Kündigungstag<input id="deadline" type="date" max="2099-12-31"></label>
+<label>Phase korrigieren<select id="phase"></select></label>
+</details>
+<div class="save"><p id="logError" class="error" role="alert"></p><button type="submit" class="main">Speichern</button></div>
+</form>
+<details id="profile"><summary>Profil</summary><div></div></details>
+<details id="history"><summary></summary><div></div></details>
+<button type="button" id="remove" class="quiet" hidden>Aus meiner Pipeline entfernen</button>
 </dialog>
-<dialog id="calendar" aria-labelledby="calendarTitle">
-<div class="row"><h2 id="calendarTitle">Termin</h2><button type="button" id="calendarBack">Zurück</button></div>
-<div class="month"><button type="button" id="previousMonth" aria-label="Vorheriger Monat">‹</button><h3 id="monthName" aria-live="polite"></h3><button type="button" id="followingMonth" aria-label="Nächster Monat">›</button></div>
-<div id="weekdays" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
-<div id="days" role="group" aria-labelledby="monthName"></div>
-<div id="shortcuts"><button id="sameDay">Heute</button><button id="tomorrow">Morgen</button><button id="nextWeek">In einer Woche</button><button id="clearDate">Termin entfernen</button></div>
-</dialog>
-<dialog id="mailbox">
+
+<dialog id="mail" aria-labelledby="mailName">
 <form id="mailForm" autocomplete="off">
-<div class="row"><h2 id="mailName"></h2><button id="mailBack" type="button">Zurück</button></div>
+<div class="top"><div><small>Mail an</small><h2 id="mailName"></h2></div><button type="button" id="mailClose" class="quiet">Zurück</button></div>
+<label>E-Mail<input id="mailTo" type="email" required autocomplete="off"></label>
+<p id="mailSource" class="hint" role="status"></p>
 <label>Vorlage<select id="mailChoice"></select></label>
-<div class="row"><label>Ansprache<select id="mailTone"><option value="sie">Sie</option><option value="du">Du</option></select></label><label>Name in der Anrede<input id="mailFirst" list="mailPeople" autocomplete="off" maxlength="60" placeholder="Optional"></label><datalist id="mailPeople"></datalist></div>
-<div class="row"><label>E-Mail<input id="mailTo" autocomplete="off" placeholder="Direkte Adresse eingeben" required type="email"></label></div>
-<div class="row"><small id="mailSource" role="status"></small><button type="button" hidden id="restoreMail">Studioadresse einsetzen</button></div>
-<label>Betreff<input id="mailSubject" required maxlength="200"></label>
-<label>Nachricht<textarea id="mailBody" rows="11" required></textarea></label>
-<details id="slotBox"><summary>Kunde wählt den Demotermin selbst</summary>
-<small>Bis zu drei Zeiten für einen Videocall vorschlagen. Der Kunde bestätigt eine davon über den Link.</small>
+<div class="pair"><label>Ansprache<select id="mailTone"><option value="sie">Sie</option><option value="du">Du</option></select></label>
+<label>Name in der Anrede<input id="mailFirst" list="mailPeople" maxlength="60"></label><datalist id="mailPeople"></datalist></div>
+<details id="slotBox"><summary>Demotermine zur Wahl stellen</summary>
+<p class="hint">Der Kunde bestätigt eine Zeit über den Link. Alle Zeiten in Schweizer Zeit, als Videocall.</p>
 <div id="slotRows"></div>
 <button type="button" id="slotLink">Link in die Mail einsetzen</button>
-<small id="slotError" role="status"></small>
-<small id="slotInfo"></small>
-<button type="button" id="slotUndo" hidden></button>
+<p id="slotError" class="hint" role="status"></p>
+<p id="slotInfo" class="hint"></p>
+<button type="button" id="slotUndo" class="quiet" hidden></button>
 </details>
-<label>Deine Telefonnummer in der Signatur<input id="mailPhone" type="tel" maxlength="30" autocomplete="tel" placeholder="Bleibt auf diesem Gerät gespeichert"></label>
-<div class="row actions"><button type="button" id="copyMail">Text kopieren</button><button type="submit">Im Mailprogramm öffnen</button></div>
-<small role="status" id="copyInfo"></small>
+<label>Betreff<input id="mailSubject" required maxlength="200"></label>
+<label>Nachricht<textarea id="mailBody" rows="12" required></textarea></label>
+<label>Deine Telefonnummer in der Signatur<input id="mailPhone" type="tel" maxlength="30" autocomplete="tel"></label>
+<div class="save"><div class="pair"><button type="button" id="copyMail">Text kopieren</button><button type="submit" class="main">Im Mailprogramm öffnen</button></div>
+<p id="copyInfo" class="hint" role="status"></p>
 <section id="mailSent" aria-label="Versand festhalten" hidden>
 <strong>Hast du die Mail gesendet?</strong>
-<label>Wie geht es weiter?<select id="mailFollow"></select></label>
-<div class="row"><button type="button" id="sentNo">Nicht gesendet</button><button type="button" id="sentYes">Ja, festhalten</button></div>
-<small role="alert" id="sentError"></small>
-</section>
+<label>Danach<select id="mailFollow"></select></label>
+<div class="pair"><button type="button" id="sentNo">Nicht gesendet</button><button type="button" id="sentYes" class="main">Ja, festhalten</button></div>
+<p id="sentError" class="error" role="alert"></p>
+</section></div>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=video895"></script>
+
+<div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
+<script src="/christian_leads/app.js?v=900"></script>
+</body>
 </html>

@@ -1,1196 +1,594 @@
 'use strict'
+// Prometheus Sales. Three views (today, pipeline, addresses) and one lead panel.
+// All rules about ownership, phases and demo collisions live on the server.
 const el=id=>document.getElementById(id)
-const pictures=['garage-mountains','nordic-gymhall','container-coast','tokyo-night','barn-prairie','midwest-box','rooftop-city','capetown-garage','cabin-lake','bangkok-muaythai','rio-beach']
-let slide=0
-const rotate=setInterval(()=>{
- if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return
- const old=el('photos').querySelector('.show'),next=el('photos').querySelector('img:not(.show)')
- next.onload=()=>{next.classList.add('show');old.classList.remove('show')}
- next.src='/login/'+pictures[++slide%pictures.length]+'.jpg'
-},8000)
-const tabs=Array.from(document.querySelectorAll('nav button'))
-let isSeverin=false
-let salesReady=false
-if(new URLSearchParams(location.search).get('konto')==='severin')el('account').value='severin'
-let token='', rows=[], tab=0, limit=60, saving=false
-const fold=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-const region=r=>/^(buchs sg|sargans|mels|grabs|sevelen|trubbach|flums|bad ragaz|walenstadt|gams|azmoos|vilters|wangs|heiligkreuz \(mels\)|flumserberg)$/.test(fold(r[2]))||(r[2]==='Buchs'&&r[3]==='SG')
-async function api(params,method="studio_web"){
- const res=await fetch('https://rzfqgjdnmbxsopeqfhth.supabase.co/rest/v1/rpc/'+method,{method:'POST',headers:{apikey:'sb_publishable_ZSR4acNvinmTf_Jg_HGJfQ_uHTvZak_','Content-Type':'application/json'},body:JSON.stringify(params),cache:'no-store',signal:AbortSignal.timeout(20000)})
+const make=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+const button=(text,run,cls='')=>{const b=make('button',text,cls);b.type='button';b.onclick=run;return b}
+async function api(params,method='studio_web'){
+ const res=await fetch('https://rzfqgjdnmbxsopeqfhth.supabase.co/rest/v1/rpc/'+method,{method:'POST',headers:{apikey:'sb_publishable_ZSR4acNvinmTf_Jg_HGJfQ_uHTvZak_','Content-Type':'application/json'},body:JSON.stringify({...params,...(token&&!params.p_pass&&{p_token:token})}),cache:'no-store',signal:AbortSignal.timeout(20000)})
  if(!res.ok)throw Error()
  return res.json()
 }
-const labels={
- chef:'Ich kenne den Chef persönlich',
- team:'Ich kenne jemanden im Team',
- kontakt:'Für Prometheus schon kontaktiert'
-}
-function count(){
- el('status').textContent=saving?'Speichert …':''
-}
-function make(tag,text){
- const node=document.createElement(tag)
- node.textContent=text
- return node
-}
-async function save(r,params,tag){
- if(saving||!salesReady)return
- saving=true
- refreshNumber++
- el('error').textContent=''
- count()
- el('logout').disabled=true
- el('list').inert=true
- try{
-  const result=await api({p_token:token,p_id:r[0],...params},tag?'studio_bezug':'studio_web')
-  if(result?.belegt){
-   rows=rows.filter(row=>row[0]!==r[0])
-   render()
-   el('error').textContent='Dieses Studio ist bereits vergeben.'
-   return false
-  }
-  if(result?.verlauf){
-   el('error').textContent='Dieses Studio hat bereits Einträge und bleibt bei dir.'
-   return false
-  }
-  if(!result?.ok){forgetAndReload();return}
-  if(tag)r[6]=result.bezug
-  else {r[9]=null;r[5]=params.p_wahl;r[6]=result.bezug||[];r[7]=result.daten||{};r[8]=result.revision}
-  return true
- }catch{
-  el('error').textContent='Verbindung unterbrochen. Bitte nochmals tippen.'
-  return false
- }finally{
-  saving=false
-  el('list').inert=false
-  el('logout').disabled=false
-  count()
- }
-}
-function profile(r){
- if(clubs.has(r[0]))return clubFile(r)
- const box=make('details','')
- box.className='profil'
- box.append(make('summary','Studio & Kontakt'))
- const data=make('div','')
- box.append(data)
- let loaded=false
- box.ontoggle=async()=>{
-  if(!box.open||loaded)return
-  data.textContent='Wird geladen …'
-  try{
-   const d=await api({p_token:token,p_id:r[0]},'studio_profil')
-   if(!d){data.textContent='Kontakt nicht verfügbar.';return}
-   data.replaceChildren()
-   for(const [name,value] of [['Adresse',d.adresse],['Ansprechperson',d.person],['Fläche',d.flaeche],['Angebot',d.angebot],['Software laut Gespräch',r[7]?.software],['Software laut Recherche',d.software]]){
-    if(name==='Software laut Gespräch'&&!value)continue
-    const line=make('p',value||'Noch offen')
-    line.prepend(make('strong',name+' · '))
-    data.append(line)
-   }
-   function link(text,url){
-    const a=make('a',text)
-    a.href=url
-    a.target='_blank';a.rel='noopener noreferrer'
-    data.append(a,document.createElement('br'))
-   }
-   if(d.telefon)link(d.telefon,'tel:'+d.telefon.replace(/[^+0-9]/g,''))
-   if(d.mail)link(d.mail,'mailto:'+encodeURIComponent(d.mail).replace('%40','@'))
-   if(!d.telefon&&!d.mail)data.append(make('p','Telefon und E-Mail noch offen'))
-   if(d.website&&/^https?:/.test(d.website))link('Webseite',d.website)
-   if(d.hinweis)data.append(make('small',d.hinweis+(d.stand?' · '+d.stand.split('-').reverse().join('.') :'')))
-   for(const [i,url] of (d.quellen||[]).entries())if(url.startsWith('https://'))link('Quelle '+(i+1),url)
-   loaded=true
-  }catch{data.textContent='Bitte schliessen und erneut öffnen.'}
- }
- return box
-}
-const notes=el('notes'), dialog=el('talk')
-let current,original,busy=false
-const values=()=>Object.fromEntries(new FormData(notes))
-for(const key of ['offen','druck']){
- const group=el(key), grid=make('div',''),field=make('input',''),status=make('output','')
- grid.className='numbers'
- field.name=key;field.type='hidden'
- for(let i=1;i<=10;i++){
-  const b=make('button',String(i))
-  b.type='button'
-  b.onclick=()=>{field.value=field.value===String(i)?'':String(i);refresh()}
-  grid.append(b)
- }
- function refresh(){
-  for(const b of grid.children)b.setAttribute('aria-pressed',String(field.value===b.textContent))
-  status.textContent=field.value?'Einschätzung '+field.value+' / 10 · Erneut tippen zum Löschen':'Noch offen'
- }
- group.append(field,grid,status)
- group.refresh=refresh
-}
-function edit(r){
- current=r
- const club=clubs.has(r[0])
- el('offen').querySelector('legend').textContent=club?'Wie offen ist der Verein für einen Wechsel?':'Wie offen ist das Studio für einen Wechsel?'
- el('softwareQuestion').textContent=club?'Welche Software nutzt der Verein?':'Welche Software nutzt das Studio?'
- el('priceQuestion').textContent=club?'Was zahlt der Verein heute in CHF?':'Was zahlt das Studio heute in CHF?'
- notes.reset()
- el('extra').open=false
- const d=r[7]||{}
- for(const key of Object.keys(values()))notes.querySelector('[name='+key+']').value=d[key]??(key==='periode'?'Monat':'')
- el('offen').refresh();el('druck').refresh()
- showSales(r)
- refreshSteps()
- original=snapshot()
- el('noteError').textContent=''
- el('gymTitle').textContent=[d.entscheid,r[1]].filter(Boolean).join(' · ')
- el('contactMail').onclick=()=>writeMail(r)
- el('contactMail').textContent=clubs.has(r[0])?'Vereinsmail verfassen':'Mail verfassen'
- dialog.showModal();dialog.scrollTop=0
-}
-function closeNotes(){
- if(!busy&&(original===snapshot()||confirm('Änderungen verwerfen?')))dialog.close()
-}
-dialog.oncancel=e=>{e.preventDefault();closeNotes()}
-el('cancel').onclick=closeNotes
-window.addEventListener('beforeunload',event=>{
- if(dialog.open&&original!==snapshot()){event.preventDefault();event.returnValue=true}
-})
-notes.onsubmit=async e=>{
- e.preventDefault()
- if(busy||!salesReady)return
- // An open lead without a next step and date would never show up under "Heute".
- el('noteError').textContent=''
- if(!['won','lost'].includes(el('phase').value)){
-  if(!notes.elements.aktion.value.trim()){
-   el('noteError').textContent='Bitte den nächsten Schritt wählen.'
-   ;(nextStep.value==='__custom__'?action:nextStep).focus()
-   return
-  }
-  if(!notes.elements.datum.value){
-   el('dateError').textContent=el('phase').value==='later'?'Bitte ein Datum für die Wiedervorlage wählen.':'Bitte ein Datum für den nächsten Schritt wählen.'
-   el('dateButton').focus()
-   return
-  }
- }
- const problem=el('phase').value==='booked'&&!notes.elements.zeit.value?['zeit','Bitte die Uhrzeit der Demo eintragen.']:
-  el('phase').value!=='trial'?null:
-  !notes.elements.testende.value?['testende','Bitte das Ende der Testphase wählen.']:
-  notes.elements.datum.value>notes.elements.testende.value?['testende','Der nächste Schritt liegt nach dem Testende. Bitte früher planen, das Testende verlängern oder die Phase ändern.']:null
- if(problem){
-  el('noteError').textContent=problem[1]
-  notes.elements[problem[0]].focus()
-  return
- }
- const d=values(), sales=extras()
- d.preis=d.preis.replace(/[’'\s]/g,'').replace(',','.')
- const msg=el('noteError')
- if(d.preis&&!/^[0-9]{1,9}([.][0-9]{1,2})?$/.test(d.preis)){
-  msg.textContent='Bitte nur den Betrag eingeben, z. B. 390.50';return
- }
- busy=true
- msg.textContent='Speichert …'
- const controls=Array.from(notes.elements)
- controls.forEach(c=>c.disabled=true)
- try{
-  const result=await api({p_token:token,p_id:current[0],p_revision:current[8],p_daten:d,...sales},'studio_sales')
-  if(!result?.ok){
-   msg.textContent=result?.belegt?'Zu dieser Zeit findet im Team bereits eine Demo statt. Bitte eine andere Zeit wählen.':result?.conflict?'Zwischenzeitlich geändert. Bitte Angaben kopieren und neu anmelden.':result?.invalid?'Bitte Angaben prüfen.':'Sitzung abgelaufen. Bitte Angaben kopieren und neu anmelden.'
-   return
-  }
-  current[9]=result.sales;current[7]=d;current[8]=result.revision
-  selectedLane=laneOf(current)
-  dialog.close()
-  render()
-  document.getElementById('row-'+current[0])?.querySelector('.talkButton')?.focus({preventScroll:true})
-  el('status').textContent='✓ '+current[1]+' gespeichert'+(active(current)&&d.datum?' · '+(d.aktion||'Termin')+' am '+swiss(d.datum):'')
-  el('status').scrollIntoView?.({block:'nearest'})
- }catch{msg.textContent='Speichern unklar. Bitte Verbindung prüfen.'}
- finally{busy=false;controls.forEach(c=>c.disabled=false)}
-}
 
-function openTeamLead(r){
- const k=r.shared,details=el('teamContent')
- el('teamTitle').textContent=k.name
- el('teamProduct').textContent=[k.produkt,k.ort,phaseLabel(r)].filter(Boolean).join(' · ')
- details.replaceChildren()
- for(const [label,value] of [['Zuständig',k.leitung],['Gesprächsstand',k.stand],
-   ['Nächster Schritt',k.aktion],['Zeitraum',k.zeitraum]]){
-  if(value)details.append(make('dt',label),make('dd',value))
- }
- const profile=el('teamProfile')
- profile.replaceChildren()
- if(k.verein&&clubs.has(k.verein))profile.append(clubFile([k.verein]))
- el('teamDialog').showModal()
- el('teamDialog').scrollTop=0
-}
-function teamCard(r){
- const k=r.shared
- const box=make('button','')
- box.type='button'
- box.setAttribute('aria-haspopup','dialog')
- box.className='lead teamCard'
- box.id='row-'+r[0]
- box.append(make('small',k.produkt+' · '+k.leitung),make('strong',k.name),
-  make('small',[k.ort,phaseLabel(r)].filter(Boolean).join(' · ')),
-  make('span',k.stand),make('span',k.aktion))
- if(k.zeitraum)box.append(make('time',k.zeitraum))
- box.append(make('span','Details anzeigen ›'))
- box.onclick=()=>openTeamLead(r)
- return box
-}
-function card(r){
- if(r.shared)return teamCard(r)
- const item=make('article','')
- item.id='row-'+r[0]
- const button=make('button',''),title=make('span',r[1])
- button.className='studio'
- button.disabled=!salesReady&&!r[5]
- button.setAttribute('aria-pressed',String(r[5]))
- button.setAttribute('aria-label',r[1]+(r[5]?(tab>=2?' · Mehr Infos':' · Übernommen · Studio & Kontakt'):' · Übernehmen'))
- title.append(make('small',[r[2]||(clubs.has(r[0])?clubs.get(r[0]).sport:'Ort fehlt'),r[3]].filter(Boolean).join(' · ')))
- button.append(title)
- item.append(button)
- const info=r[5]?profile(r):null
- const details=tab>=2?make('details',''):info
- button.onclick=async()=>{
-  if(r[5]){details.open=!details.open;return}
-  if(await save(r,{p_wahl:true})){
-   render()
-   el('status').textContent=r[1]+' · In deinen Kontakten'
-   loadContact(r)
-  }
- }
- if(tab<2){if(info)item.append(info);return item}
- const d=r[7]||{}
- const has=!!r[9]?.log?.length||Object.keys(d).some(k=>k!=='periode'&&d[k])
- item.className='person'
- item.replaceChildren()
- const name=make('h2',''), location=make('small','')
- const phone=make('a','')
- phone.className='phone'
- const contact=()=>{
-  const person=d.entscheid||r.contact?.person
-  name.textContent=person||r[1]
-  location.textContent=[person&&r[1],r[2],r[3]].filter(Boolean).join(' · ')
-  const number=r.contact?.telefon?.trim()
-  phone.hidden=!number
-  if(number){
-   phone.textContent='Anrufen · '+number
-   phone.href='tel:'+number.replace(/[^+0-9]/g,'')
-  }
- }
- contact()
- item.refreshContact=contact
- item.append(name,location)
- const task=(date,label,at='')=>{
-  const line=make('p',[date&&date<day()?'Überfällig':date===day()?'Heute':'',label,swiss(date)+at].filter(Boolean).join(' · '))
-  line.className=date&&date<day()?'task late':'task'
-  item.append(line)
- }
- if(active(r)){
-  if(d.datum||d.aktion)task(d.datum,d.aktion||'Termin',time(r))
-  if(trialEnd(r))task(trialEnd(r),'Testphase endet')
-  if(r[9]?.deadline)task(r[9].deadline,'Kündigungsfrist')
- }
- const last=r[9]?.log?.slice().reverse().find(e=>e.note)?.note||d.problem
- if(last)item.append(make('p',last.length>130?last.slice(0,127)+'…':last))
- item.append(make('small',[phaseLabel(r),demoState(r)].filter(Boolean).join(' · ')),phone)
- const editButton=make('button','Gespräch festhalten')
- editButton.className='talkButton'
- editButton.disabled=!salesReady
- editButton.onclick=()=>edit(r)
- item.append(editButton)
- details.append(make('summary','Persönlicher Bezug'))
- for(const [tag,label] of Object.entries(labels)){
-  const b=make('button',label)
-  b.disabled=!salesReady
-  b.setAttribute('aria-pressed',String(r[6].includes(tag)))
-  b.onclick=async()=>{
-   if(await save(r,{p_tag:tag,p_an:!r[6].includes(tag)},true)){
-    b.setAttribute('aria-pressed',String(r[6].includes(tag)))
-    render()
-   }
-  }
-  details.append(b)
- }
- const remove=make('button','Aus Netzwerk entfernen')
- remove.hidden=!!r[9]?.log?.length||has||r[6].length>0
- remove.className='remove'
- remove.disabled=!salesReady
- remove.onclick=async()=>{
-  if(!confirm(r[1]+' wieder für das Sales Team freigeben?'))return
-  if(await save(r,{p_wahl:false}))render()
- }
- details.append(remove)
- const compose=make('button','Mail verfassen')
- compose.type='button'
- compose.className='compose'
- compose.onclick=()=>writeMail(r)
- item.append(info,compose,details)
- return item
-}
-// Slots offered to a customer. A booking made through the link changes the
-// lead on the server, so it is fetched together with the state.
-let demos={},demosLoaded=false
-const demoState=r=>{
- const d=demos[r[0]]
- if(!d||d.zurueck||!active(r))return ''
- if(d.gewaehlt)return stage(r)==='booked'&&r[7]?.datum+'T'+r[7]?.zeit===d.gewaehlt?'✓ Vom Kunden gebucht':''
- const open=d.zeiten.filter(z=>utcStamp(...z.split('T'))>new Date()).length
- return open?open+(open===1?' Termin':' Termine')+' zur Wahl gestellt':'Terminvorschläge abgelaufen'
-}
-async function syncDemos(){
- if(!token||!salesReady||document.hidden||saving||busy||sending)return
- try{
-  const result=await api({p_token:token},'studio_demo')
-  if(!result?.ok||!result.demos||saving||busy||sending)return
-  const news=[]
-  let changed=false
-  for(const [id,d] of Object.entries(result.demos)){
-   const r=rows.find(row=>row[0]===id)
-   if(!r)continue
-   const old=demos[id]
-   if(d.gewaehlt&&old?.gewaehlt!==d.gewaehlt){
-    // Never replace a lead that is being edited. The next round picks it up.
-    if(dialog.open&&current===r||el('mailbox').open&&mailLead===r)continue
-    r[7]=d.daten;r[8]=d.revision;r[9]=d.sales
-    if(demosLoaded){news.push(r[1]);selectedLane=laneOf(r)}
-   }
-   const next={zeiten:d.zeiten,gewaehlt:d.gewaehlt,zurueck:d.zurueck}
-   if(JSON.stringify(old)!==JSON.stringify(next)){demos[id]=next;changed=true}
-  }
-  demosLoaded=true
-  if(!changed)return
-  if(tab>=2)render()
-  if(news.length)el('status').textContent='✓ Demotermin gebucht: '+news.join(', ')
- }catch{} // The next round tries again.
-}
-document.addEventListener('visibilitychange',syncDemos)
-setInterval(syncDemos,60000)
-// Keep contact details in memory only for this session.
-async function loadContact(r){
- try{
-  r.contact=clubs.get(r[0])||await api({p_token:token,p_id:r[0]},'studio_profil')
-  if(tab>=2&&tab!==5&&el('search').value.trim())render()
-  else el('row-'+r[0])?.refreshContact?.()
- }catch{} // Full profile remains available on demand.
-}
-async function loadNetwork(){
- const pending=rows.filter(r=>r[5])
- async function worker(){while(pending.length)await loadContact(pending.shift())}
- await Promise.all([worker(),worker(),worker()])
-}
-const lanes=[
- ['Erstkontakt',['','contact'],'#637b99'],
- ['Interesse',['interest'],'#2675cd'],
- ['Demo',['booked','demo'],'#774ec2'],
- ['Offerte',['offer'],'#b4661a'],
- ['Testphase',['trial'],'#8a4b9e'],
- ['Entscheid',['decision'],'#13766a'],
- ['Gewonnen',['won'],'#14764b'],
- ['Verloren',['lost'],'#b93534'],
- ['Auf Hold',['later'],'#5e6f84']
-]
-const laneOf=r=>lanes.findIndex(([,keys])=>keys.includes(stage(r)))
-let selectedLane=0,asList=true
-el('lanePicker').onchange=()=>{
- selectedLane=Number(el('lanePicker').value)
- if(!clubArea()){render();return}
- const grid=el('list')
- const first=grid.children[0],target=grid.children[selectedLane]
- if(target)grid.scrollLeft=target.offsetLeft-first.offsetLeft
-}
-el('list').addEventListener('scroll',()=>{
- if(!clubArea()||!document.body.classList.contains('pipeline'))return
- const grid=el('list')
- const start=grid.getBoundingClientRect().left
- const i=Array.from(grid.children).findIndex(lane=>lane.getBoundingClientRect().right>start+grid.clientWidth/2)
- if(i>=0){selectedLane=i;el('lanePicker').value=i}
-},{passive:true})
-el('displayMode').onclick=()=>{asList=!asList;reset()}
-function pipeline(found){
- const picker=el('lanePicker'),grid=el('list')
- const clubsBoard=clubArea()
- grid.replaceChildren()
- picker.replaceChildren()
- const deals=lanes.map(([,keys])=>found.filter(r=>keys.includes(stage(r))).sort((a,b)=>
-  (due(a)||'9999').localeCompare(due(b)||'9999')))
- if(el('search').value.trim()&&!deals[selectedLane]?.length)selectedLane=Math.max(0,deals.findIndex(group=>group.length))
- for(const [index,[name,keys,tone]] of lanes.entries()){
-  const leads=deals[index]
-  picker.add(new Option(name+' · '+leads.length,index))
-  const lane=make('section','')
-  lane.className='lane'
-  lane.style.setProperty('--tone',tone)
-  lane.hidden=!clubsBoard&&index!==selectedLane
-  const heading=make('h2',name)
-  heading.append(make('span',String(leads.length)))
-  lane.append(heading)
-  const amount=leads.reduce((sum,r)=>sum+(r[9]?.monthly||0),0)
-  if(!clubsBoard||amount)lane.append(make('small',money(amount)+' / Monat'))
-  for(const r of leads){
-   if(r.shared){lane.append(teamCard(r));continue}
-   const b=make('button','')
-   b.className='lead'
-   b.id='row-'+r[0]
-   const club=clubs.get(r[0])
-   if(club)b.append(make('small',[club.sport,club.ligen[0]].filter(Boolean).join(' · ')))
-   b.append(make('strong',r[1]),make('small',[r[2],phaseLabel(r)].filter(Boolean).join(' · ')))
-   if(active(r))b.append(make('span',r[7]?.aktion||'Nächsten Schritt wählen'))
-   if(demoState(r))b.append(make('small',demoState(r)))
-   const line=make('span','')
-   if(active(r)){
-    const when=due(r)
-    const stamp=make('time',!when?'Ohne Termin':when===day()?'Heute':(when<day()?'Überfällig · ':'')+swiss(when))
-    stamp.textContent+=time(r)
-    if(when&&when<=day())stamp.className=when===day()?'dueToday':'overdue'
-    line.append(stamp)
-    if(trialEnd(r)){
-     const end=make('time','Test bis '+swiss(trialEnd(r)))
-     if(trialEnd(r)<=day())end.className='overdue'
-     line.append(end)
-    }
-   }
-   if(r[9]?.monthly!=null)line.append(make('b',money(r[9].monthly)))
-   b.append(line)
-   b.disabled=!salesReady
-   b.onclick=()=>edit(r)
-   lane.append(b)
-  }
-  grid.append(lane)
- }
- picker.value=selectedLane
- if(clubsBoard)picker.onchange()
-}
-// Das Clubverzeichnis und eine Übernahme sind zwei verschiedene Dinge.
-// Erst eine ausdrückliche Auswahl erzeugt eine Zeile in der persönlichen Pipeline.
-let clubs=new Map(),sportFilter='',team=[]
-const clubArea=()=>clubs.size>0&&el('salesArea').value==='clubs'
-function contacts(){
- const own=rows.filter(r=>r[5]&&(!clubs.size||clubs.has(r[0])===clubArea()))
- if(!clubArea()||tab===3)return own
- return own.concat(team)
-}
-function updateArea(){
- const listTab=tabs[2]
- listTab.textContent=clubArea()?'Vereine':'Studios'
- listTab.onclick=()=>go(clubArea()?5:1)
- el('salesArea').value='clubs'
- el('salesArea').hidden=false
- el('app').classList.add('clubSales')
- listTab.parentElement.prepend(tabs[1],listTab,tabs[0])
- tabs[1].textContent='Home'
-}
-el('salesArea').onchange=()=>go(tab===5||tab<2?(clubArea()?5:1):tab)
-el('addClub').onclick=()=>{
- el('clubCheck').value=''
- go(5)
- el('search').focus({preventScroll:true})
-}
-function loadClubs(response){
- clubs=new Map(Object.entries(response?.vereine||{}))
- team=(response.team||[]).map(k=>{
-  const r=['team-'+k.id,k.name,k.ort,'',false,false,[],{aktion:k.aktion},null,{phase:k.phase}]
-  r.shared=k
-  if(k.verein&&clubs.has(k.verein))clubs.get(k.verein).teamLead=k
-  return r
- })
- if(team.some(r=>stage(r)==='waiting')){
-  lanes.splice(4,0,['Antwort ausstehend',['waiting'],'#916314'])
-  el('stageFilter').add(new Option('Antwort ausstehend','waiting'))
-  document.body.classList.add('withTeam')
- }
- if(clubs.size)updateArea()
- const leagues=[...new Set([...clubs.values()].flatMap(c=>c.ligen))].sort((a,b)=>a.localeCompare(b,'de-CH',{numeric:true}))
- el('competition').replaceChildren(new Option('Alle Ligen',''))
- for(const league of leagues)el('competition').add(new Option(league,league))
-}
-function phaseLabel(r){
- if(r.shared&&stage(r)==='contact')return 'Erstgespräch'
- if(r.shared&&stage(r)==='booked')return 'Präsentation geplant'
- if(r.shared&&stage(r)==='waiting')return 'Antwort ausstehend'
- return clubs.has(r[0])&&!stage(r)?'Kontaktverlauf prüfen':phases[stage(r)]
-}
-function clubLabel(r){
- const c=clubs.get(r[0])
- if(stage(r))return phases[stage(r)]
- if(c.bestandskontakt)return 'Bestehender Kontakt'
- return r[5]?'In Kontakten · Stand prüfen':'Kontaktverlauf prüfen'
-}
-function clubFile(r){
- const c=clubs.get(r[0])
- const box=make('details','')
- box.className='clubFile'
- const summary=make('summary','Vereinsprofil · '+c.personen.length+' Funktionen')
- box.append(summary)
- const panel=make('div','')
- function link(label,u){
-  if(typeof u!=='string'||!/^https?:\/\//i.test(u))return
-  const a=make('a',label)
-  a.target='_blank';a.rel='noopener noreferrer'
-  a.href=u
-  return a
- }
- const links=make('div','')
- links.className='clubLinks'
- function addLink(label,u){
-  const a=link(label,u)
-  if(a)links.append(a)
- }
- panel.append(make('p',c.ligen.join(' · ')))
- if(c.bestandskontakt&&tab!==5)panel.append(make('p',c.bestandskontakt))
-
- if(c.teams.length>1){
-  const teams=make('details','')
-  teams.append(make('summary','Teams und Abteilungen'),make('p',c.teams.join(' · ')))
-  panel.append(teams)
- }
- if(c.adresse)panel.append(make('p','Geschäftsstelle · '+c.adresse))
- if(c.halle||c.spielort)panel.append(make('p','Spielort · '+[c.halle,c.spielort].filter(Boolean).join(' · ')))
- if(c.telefon){
-  const phone=make('a',c.telefon)
-  phone.href='tel:'+c.telefon.replace(/[^+0-9]/g,'')
-  links.append(phone)
- }
- if(c.mail)panel.append(make('p',c.mail))
- if(!c.mail&&!c.telefon)panel.append(make('p','Direkter Kontakt offen. Bitte über die Vereinsseite prüfen.'))
- if(c.sprache)panel.append(make('p','Sprache am Standort · '+c.sprache))
- addLink('Vereinsseite',c.website)
- addLink('Team und Staff',c.staffSeite)
- addLink('Quelle Mail',c.mail_quelle)
- addLink('Quelle Telefon',c.telefonQuelle)
- panel.append(links)
- const people=c.personen
- if(!people.length)panel.append(make('p','Trainerteam noch offen. Beim Verein nach der sportlichen Leitung fragen.'))
- for(const p of people){
-  const row=make('div','')
-  row.className='clubRole'
-  row.append(make('strong',p.name),make('small',p.funktion+' · '+p.team))
-  const ref=link('Quelle',p.quelle)
-  if(ref)row.append(ref)
-  panel.append(row)
- }
- const refs=make('details','')
- refs.append(make('summary','Quellen · Stand '+swiss(c.stand)))
- for(const [i,u]of c.quellen.entries()){
-  const a=link('Quelle '+(i+1),u)
-  if(a)a.textContent=(i+1)+' · '+a.hostname.replace(/^www\./,'')
-  if(a)refs.append(a)
- }
- panel.append(refs)
- box.append(panel)
- return box
-}
-function clubCard(r){
- const c=clubs.get(r[0]),item=make('article','')
- item.className='clubRecord'
- item.id='row-'+r[0]
- item.append(make('small',[c.sport,c.ligen[0],r[2],r[3],c.land==='CH'?'':c.land].filter(Boolean).join(' · ')),make('h2',r[1]))
- const status=make('span',clubLabel(r))
- status.className=c.bestandskontakt?'existingClub':'reviewClub'
- item.append(status)
- if(r[5]&&active(r)){
-  const next=make('p',[r[7]?.aktion||'Nächsten Schritt wählen',due(r)?swiss(due(r))+time(r):'Ohne Termin',trialEnd(r)&&'Testphase bis '+swiss(trialEnd(r))].filter(Boolean).join(' · '))
-  if(filters.due[1](r,day()))next.className='clubDue'
-  item.append(next)
- }
- if(c.teamLead)item.append(make('p',c.teamLead.produkt+' · '+c.teamLead.stand))
- else if(c.bestandskontakt)item.append(make('p',c.bestandskontakt))
- for(const job of ['Head Coach','Athletik','Sportleitung','Geschäftsleitung']){
-  const persons=c.personen.filter(p=>p.rolle===job)
-  if(!persons.length)continue
-  const line=make('p',persons[0].name+(persons.length>1?' +'+(persons.length-1):''))
-  line.prepend(make('strong',job+' · '))
-  line.title=persons[0].team
-  item.append(line)
- }
- if(c.hinweis)item.append(make('p',c.hinweis))
- item.append(clubFile(r))
- const action=make('button',r[5]?'Verlauf und nächste Aufgabe':'In meine Kontakte übernehmen')
- action.type='button'
- if(c.teamLead&&!r[5]){
-  const shared=team.find(row=>row.shared===c.teamLead)
-  action.textContent='Details anzeigen · '+c.teamLead.leitung
-  action.setAttribute('aria-haspopup','dialog')
-  action.onclick=()=>openTeamLead(shared)
-  item.append(action)
-  return item
- }
- action.disabled=!salesReady
- action.onclick=async()=>{
-  if(r[5]){edit(r);return}
-  if(!await save(r,{p_wahl:true}))return
-  r.contact=c
-  render()
-  el('status').textContent=r[1]+' · In deinen Kontakten'
- }
- item.append(action)
- if(r[5]){
-  const compose=make('button','Mail verfassen')
-  compose.type='button'
-  compose.onclick=()=>writeMail(r)
-  item.append(compose)
- }
- return item
-}
-function clubResults(q){
- const sport=sportFilter,league=el('competition').value
- const wanted=el('roleFilter').value,group=el('clubCheck').value
- const result=rows.filter(r=>{
-  const c=clubs.get(r[0])
-  if(!c||sport&&c.sport!==sport||league&&!c.ligen.includes(league))return false
-  if(group==='history'&&!c.bestandskontakt)return false
-  if(group==='check'&&(c.bestandskontakt||stage(r)||r[9]?.log?.some(e=>e.note||e.phase)))return false
-  if(group==='own'&&!r[5])return false
-  if(group==='due'&&(!r[5]||!filters.due[1](r,day())))return false
-  if(group==='missing'&&(!r[5]||!filters.missing[1](r)))return false
-  if(group==='priority'&&c.prioritaet>1)return false
-  if(group==='foreign'?c.land==='CH':c.land!=='CH')return false
-  if(wanted==='mail'&&!c.mail)return false
-  if(wanted&&wanted!=='mail'&&!c.personen.some(p=>p.rolle===wanted))return false
-  if(!q)return true
-  const search=fold([r[1],r[2],r[3],c.sport,c.mail,c.telefon,c.halle,...c.ligen,...c.teams,
-   ...c.personen.flatMap(p=>[p.name,p.rolle,p.funktion,p.team])].join(' '))
-  return q.split(/\s+/).every(word=>search.includes(word))
- })
- return result.sort((a,b)=>clubs.get(a[0]).prioritaet-clubs.get(b[0]).prioritaet||
- a[1].localeCompare(b[1],'de-CH'))
-}
-function renderClubs(q){
- const found=clubResults(q)
- const n=found.filter(r=>clubs.get(r[0]).sport==='Eishockey').length
- el('heading').textContent='Vereinsliste'
- for(const b of el('clubSport').children)b.setAttribute('aria-pressed',String(b.value===sportFilter))
- el('search').placeholder='Verein, Ort, Liga oder Person suchen'
- el('search').setAttribute('aria-label',el('search').placeholder)
- el('info').textContent=found.length+(found.length===1?' Verein':' Vereine')
- if(!sportFilter)el('info').append(' · '+n+' Eishockey · '+(found.length-n)+' Fussball')
- el('clubFilters').querySelector('summary').textContent=[el('competition').value,el('roleFilter').value&&el('roleFilter').selectedOptions[0].textContent].filter(Boolean).join(' · ')||'Liga und Funktion filtern'
- if(!found.length){
-  const clear=make('button','Alle Schweizer Vereine anzeigen')
-  clear.type='button'
-  clear.onclick=()=>{
-   for(const name of ['clubCheck','competition','roleFilter'])el(name).value=''
-   el('search').value=''
-   chooseSport('')
-  }
-  el('info').append(make('br',''),clear)
- }
- el('list').replaceChildren(...found.slice(0,limit).map(clubCard))
- el('more').hidden=found.length<=limit
- count()
-}
-for(const b of el('clubSport').children)b.onclick=()=>chooseSport(b.value)
-function chooseSport(sport){
- sportFilter=sport
- const relevant=new Set([...clubs.values()].filter(c=>!sport||c.sport===sport).flatMap(c=>c.ligen))
- for(const opt of el('competition').options)opt.hidden=!!opt.value&&!relevant.has(opt.value)
- el('competition').value=''
- reset()
-}
-for(const id of ['competition','roleFilter','clubCheck'])el(id).onchange=reset
-
-function render(){
- const q=fold(el('search').value.trim())
- const network=contacts()
- const mine=tab>=2
- const today=tab===3&&!q
- el('contract').hidden=isSeverin||tab!==4
- el('work').hidden=tab!==4||!salesReady
- el('regions').hidden=mine
- el('heading').textContent=['Studios','Studios','Meine Kontakte',isSeverin?'Hoi Severin':'Hoi Christian','Übersicht'][tab]
- el('clubTools').hidden=tab!==5
- el('addClub').hidden=tab!==2||!clubArea()
- document.body.classList.toggle('clubBoard',tab===2&&clubArea())
- el('search').closest('aside')?.classList.toggle('clubHead',tab===5)
- if(clubs.size){
-  const suffix=clubArea()?(team.length&&tab===2?'Vereine & Enterprise':'Vereine'):'Studios'
-  if(tab>=2&&tab<=4)el('heading').textContent=['Pipeline','Heute','Übersicht'][tab-2]+' · '+suffix
-  const todayISO=day()
-  for(const opt of el('salesArea').options){
-   const n=rows.filter(r=>r[5]&&clubs.has(r[0])===(opt.value==='clubs')&&filters.due[1](r,todayISO)).length
-   opt.textContent=(opt.value==='clubs'?'Vereine':'Studios')+(n?' · '+n+' fällig':'')
-  }
- }
- tabs.forEach((b,i)=>b.setAttribute('aria-current',String(i===[2,2,1,0,3,2][tab])))
- if(tab===5){
-  document.body.classList.remove('pipeline')
-  el('pipelineTools').hidden=true
-  renderClubs(q)
-  return
- }
- let found=mine?board(network):rows.filter(r=>!clubs.has(r[0])&&(q||tab===1||region(r)))
- const upcoming=today?found.filter(r=>active(r)&&firstDate(r)>day()).sort((a,b)=>firstDate(a).localeCompare(firstDate(b))).slice(0,3):[]
- if(today)found=found.filter(r=>filters.due[1](r,day()))
- if(q)found=found.filter(r=>{
-  const fields=[r[1],r[2],r[3]]
-  if(mine&&clubs.has(r[0]))fields.push(...clubs.get(r[0]).personen.map(p=>p.name))
-  if(r.shared)fields.push(r.shared.produkt,r.shared.leitung,r.shared.stand,r.shared.zeitraum)
-  if(mine)fields.push(r[7]?.entscheid,r[7]?.aktion,r.contact?.person,r.contact?.telefon)
-  const text=fold(fields.join(' '))
-  return q.split(/\s+/).every(word=>text.includes(word))
- })
- Array.from(el('regions').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===(q?1:tab))))
- el('search').placeholder=mine?'Name, Studio oder Ort suchen':'Studio oder Ort suchen'
- if(clubArea())el('search').placeholder='Verein, Firma, Person oder Ort suchen'
- el('search').setAttribute('aria-label',el('search').placeholder)
- el('info').textContent=today?(found.length?'Heute und überfällig · '+found.length:'Heute ist nichts mehr fällig.'):(found.length?'Treffer · '+found.length:'Keine Treffer')
- const kanban=tab===2&&!asList&&salesReady&&(network.length>0||clubArea())
- el('pipelineTools').hidden=tab!==2||!salesReady||!network.length&&!clubArea()
- el('displayMode').textContent=kanban?'Liste anzeigen':'Pipeline anzeigen'
- el('lanePicker').hidden=!kanban
- document.body.classList.toggle('pipeline',kanban)
- if(kanban){
-  if(!clubs.size)el('heading').textContent='Sales Pipeline'
-  if(clubArea()){
-   const late=found.filter(r=>active(r)&&firstDate(r)&&firstDate(r)<day()).length
-   el('info').textContent=found.length+(found.length===1?' Lead':' Leads')+(late?' · '+late+' überfällig':'')
-   if(!network.length)el('info').textContent='Wähle einen Verein für deine erste Karte.'
-  }
-  pipeline(found)
-  el('more').hidden=true
-  count()
-  return
- }
- if((today||tab===2)&&!network.length&&clubArea()&&!q){
-  el('info').textContent='Noch keine Vereine in deiner Pipeline.'
-  const choose=make('button','Verein auswählen')
-  choose.onclick=()=>go(5)
-  el('info').append(make('br',''),choose)
- }else if(today&&!found.length){
-  const next=make('button',network.length?'Alle Kontakte anzeigen':'Studios auswählen')
-  next.onclick=()=>go(network.length?2:1)
-  el('info').append(make('br',''),next)
- }
- el('list').replaceChildren(...found.slice(0,limit).map(card))
- if(upcoming.length&&found.length<=limit){
-  el('list').append(make('h2','Demnächst'),...upcoming.map(card))
- }
- el('more').hidden=found.length<=limit
- count()
-}
-function reset(){limit=60;render();window.scrollTo(0,0)}
-// Der Server entscheidet bei der Übernahme. Freie Einträge werden beim
-// erneuten Öffnen der Studioliste und nach Rückkehr in den Tab abgeglichen.
-let refreshNumber=0
-async function syncStudios(){
- if(!token||tab>1||saving||document.hidden||dialog.open||el('mailbox').open)return
- const version=++refreshNumber
- try{
-  const fresh=await api({p_token:token})
-  if(version!==refreshNumber||tab>1||saving||el('mailbox').open)return
-  if(!fresh?.token){forgetAndReload();return}
-  if(!Array.isArray(fresh.liste))return
-  const own=new Map(rows.filter(r=>r[5]).map(r=>[r[0],r]))
-  const previous=new Map(rows.map(r=>[r[0],r]))
-  if(fresh.liste.length===rows.length&&fresh.liste.every(r=>{
-   const old=previous.get(r[0])
-   return old&&r[5]===old[5]&&r[8]===old[8]&&r[1]===old[1]&&r[2]===old[2]&&r[3]===old[3]
-  }))return
-  const sales=await api({p_token:token},'studio_sales')
-  if(!sales?.ok||version!==refreshNumber||tab>1||saving||el('mailbox').open)return
-  rows=fresh.liste.map(r=>{
-   if(r[5]){r[9]=sales.sales[r[0]];r.contact=own.get(r[0])?.contact}
-   return r
-  }).sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
-  render()
-  for(const row of rows)if(row[5]&&!own.has(row[0]))loadContact(row)
- }catch{el('error').textContent='Studioliste konnte nicht aktualisiert werden.'}
-}
-document.addEventListener('visibilitychange',syncStudios)
-setInterval(syncStudios,60000)
-function go(i){
- if(i<=1)queueMicrotask(syncStudios)
- if(i===2){
-  if(clubArea())asList=false
-  const network=contacts()
-  if(!network.some(r=>laneOf(r)===selectedLane))selectedLane=network.length?laneOf(network[0]):0
- }
- tab=i;filter='all';el('stageFilter').value='*';el('search').value='';reset()
-}
-tabs.forEach((b,i)=>b.onclick=()=>go([3,2,1,4][i]))
-Array.from(el('regions').children).forEach((b,i)=>b.onclick=()=>go(i))
-el('search').oninput=reset
-el('more').onclick=()=>{limit+=60;render()}
-// Die bestehende Sitzung gilt nur in diesem Tab. Die Ablaufzeit prüft der Server.
-const accessKey='prometheus.sales.session'
-function remember(session){
- try{
-  if(session)sessionStorage.setItem(accessKey,JSON.stringify(session))
-  else sessionStorage.removeItem(accessKey)
- }catch{} // Bei gesperrtem Browserspeicher funktioniert die manuelle Anmeldung weiter.
-}
-function forgetAndReload(){
- remember(null)
- location.reload()
-}
-el('logout').onclick=async()=>{
- remember(null)
- try{await api({p_token:token,p_ende:true})}finally{location.reload()}
-}
-el('eye').onclick=()=>{
- const show=el('pw').type==='password'
- el('pw').type=show?'text':'password'
- el('eye').setAttribute('aria-pressed',String(show))
- el('eye').setAttribute('aria-label',show?'Passwort ausblenden':'Passwort anzeigen')
-}
-el('login').onsubmit=e=>{
- e.preventDefault()
- return signIn()
-}
-async function signIn(ticket){
- const button=el('login').querySelector('button[type=submit]')
- button.disabled=true;el('loginerror').textContent='Liste wird geladen …'
- try{
-  isSeverin=el('account').value==='severin'
-  asList=!isSeverin
-  el('account').disabled=true
-  const result=ticket?await api({p_token:ticket}):await api({p_pass:el('pw').value},isSeverin?'studio_severin':'studio_web')
-  if(ticket&&(!result?.token||result.token!==ticket)){
-   remember(null)
-   el('loginerror').textContent='Sitzung abgelaufen. Bitte erneut anmelden.'
-   return
-  }
-  if(!result?.token){el('loginerror').textContent=result?.pause?'Zu viele Versuche. Bitte in zehn Minuten erneut versuchen.':'Bitte Passwort prüfen.';return}
-  const sales=await api({p_token:result.token},'studio_sales').catch(()=>null)
-  salesReady=!!sales?.ok
-  if(salesReady){
-   for(const r of result.liste||[])if(r[5])r[9]=sales.sales[r[0]]
-  }else{
-   el('error').textContent='Vertrieb nicht verfügbar. Liste nur zum Lesen. Bitte später neu anmelden.'
-  }
-  if(isSeverin){
-   const directory=await api({p_token:result.token},'studio_vereine').catch(()=>null)
-   if(ticket&&!directory?.ok){
-    el('loginerror').textContent='Vereine konnten nicht geladen werden. Bitte erneut anmelden.'
-    return
-   }
-   if(directory?.ok)loadClubs(directory)
-   else el('error').textContent='Vereinsprofile momentan nicht verfügbar. Bitte später nochmals anmelden.'
-  }
-  tab=isSeverin&&clubs.size?2:isSeverin?1:(result.liste||[]).some(r=>r[5])?3:1
-  clearInterval(rotate);el('photos').hidden=true;token=result.token;rows=(result.liste||[]).sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
-  const account=el('account').value
-  const page=new URL(location.href)
-  if(page.searchParams.has('konto')&&page.searchParams.get('konto')!==account){
-   page.searchParams.set('konto',account)
-   history.replaceState(history.state,'',page)
-  }
-  remember({account,token})
-  el('pw').value='';el('login').hidden=true;el('logout').hidden=false;el('app').hidden=false
-  if(tab===2)go(2)
-  else render()
-  loadNetwork()
-  syncDemos()
- }catch{el('loginerror').textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.'}
- finally{button.disabled=false;el('account').disabled=false}
-}
-
-async function resumeSession(){
- let previous
- try{previous=JSON.parse(sessionStorage.getItem(accessKey))}catch{return}
- if(!previous||typeof previous.token!=='string'||!previous.token)return
- if(!Array.from(el('account').options).some(o=>o.value===previous.account))return
- const requested=new URLSearchParams(location.search).get('konto')
- if(requested&&requested!==previous.account)return
- el('account').value=previous.account
- return signIn(previous.token)
-}
-
-const phases={'':'Persönlich bekannt',contact:'Kontaktiert',interest:'Interesse bestätigt',booked:'Demo vereinbart',demo:'Demo durchgeführt',offer:'Offerte erstellt',trial:'Testphase läuft',decision:'Entscheid ausstehend',won:'Gewonnen',lost:'Verloren',later:'Später kontaktieren'}
+// Dates are Swiss calendar days. They are compared as ISO text.
 const zurich=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich'})
 const day=()=>zurich.format(new Date())
-const swiss=date=>date?.split('-').reverse().join('.')||''
+const shift=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+// Weekends and the fixed holidays on which nobody expects a call.
+const weekend=iso=>[0,6].includes(new Date(iso+'T00:00:00Z').getUTCDay())||['01-01','01-02','08-01','12-25','12-26'].includes(iso.slice(5))
+const workday=(iso,dir=1)=>{while(weekend(iso))iso=shift(iso,dir);return iso}
+const ahead=n=>workday(shift(day(),n))
+const swiss=iso=>iso?.split('-').reverse().join('.')||''
+const words=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'})
+const long=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})
+const asDate=iso=>new Date(iso+'T00:00:00Z')
 const money=n=>'CHF '+n.toLocaleString('de-CH')
-const stage=r=>r[9]?.phase??(r[6].includes('kontakt')?'contact':'')
-const active=r=>!['won','lost'].includes(stage(r))
-const due=r=>r[7]?.datum||''
-const urgent=r=>Number(r[7]?.offen)>=8 && Number(r[7]?.druck)>=8
-// The end of a free trial counts like a due task, so it cannot pass unnoticed.
-const trialEnd=r=>stage(r)==='trial'?r[7]?.testende||'':''
-const time=r=>due(r)&&r[7]?.zeit?', '+r[7].zeit+' Uhr':''
-const firstDate=r=>[due(r),r[9]?.deadline,trialEnd(r)].filter(Boolean).sort()[0]||''
-let filter='all'
-const filters={
- all:['Alle',()=>true],
- due:['Heute & überfällig',(r,t)=>active(r)&&firstDate(r)&&firstDate(r)<=t],
- hot:['Hoher Druck & Interesse',r=>active(r)&&urgent(r)],
- missing:['Ohne Termin',r=>active(r)&&!due(r)],
- deadline:['Kündigung in 90 Tagen',(r,t)=>active(r)&&r[9]?.deadline&&r[9].deadline>=t&&Date.parse(r[9].deadline)-Date.parse(t)<=90*86400000],
- trials:['Testphase läuft',r=>stage(r)==='trial'],
- offers:['Offene Offerten',r=>['offer','decision'].includes(stage(r))]
-}
-el('stageFilter').add(new Option('Alle Verkaufsphasen','*'))
-for(const [key,name] of Object.entries(phases)){
- el('phase').add(new Option(name,key))
- el('stageFilter').add(new Option(name,key))
-}
-el('stageFilter').onchange=()=>{filter='all';reset()}
-for(const [key,[name]] of Object.entries(filters)){
- const b=make('button',name)
- b.onclick=()=>{filter=key;el('stageFilter').value='*';reset()}
- el('filters').append(b)
-}
-function board(network){
- const t=day(), selected=el('stageFilter').value
- el('today').textContent='Heute · '+swiss(t)
- const sum=list=>money(list.reduce((n,r)=>n+(r[9]?.monthly||0),0))
- const won=network.filter(r=>stage(r)==='won')
- const open=network.filter(r=>active(r)&&stage(r)!=='later')
- el('totals').textContent='Offen '+sum(open)+' · Gewonnen '+sum(won)+' / Monat'
- const report=el('report')
- report.replaceChildren(make('small','Nur erfasste Monatsbeträge. Pausierte Fälle zählen nicht zum offenen Betrag.'))
- for(const [key,name] of Object.entries(phases)){
-  const group=network.filter(r=>stage(r)===key)
-  if(group.length)report.append(make('small',name+' · '+group.length+' · '+sum(group)))
- }
- for(const [i,[key,[name,test]]] of Object.entries(filters).entries()){
-  const b=el('filters').children[i]
-  b.textContent=name+' · '+network.filter(r=>test(r,t)).length
-  b.setAttribute('aria-pressed',String(filter===key))
- }
- if(network.some(r=>stage(r)==='waiting'))report.append(make('small','Antwort ausstehend · '+network.filter(r=>stage(r)==='waiting').length))
- const priority=r=>!active(r)?5:firstDate(r)&&firstDate(r)<=t?0:urgent(r)?1:due(r)?2:3
- return network.filter(r=>filters[filter][1](r,t)&&(selected==='*'||stage(r)===selected))
-  .sort((a,b)=>priority(a)-priority(b)||(firstDate(a)||'9999').localeCompare(firstDate(b)||'9999'))
-}
-function extras(){
- return {p_phase:el('phase').value,p_notiz:el('entry').value.trim(),p_monat:el('monthly').value?Number(el('monthly').value):null,p_frist:el('deadline').value||null}
-}
-function snapshot(){return JSON.stringify([values(),extras()])}
-function showSales(r){
- const s=r[9]||{}, log=s.log||[]
- el('phase').options[0].textContent=clubs.has(r[0])?'Kontaktverlauf prüfen':phases['']
- el('phase').value=stage(r)
- el('deadline').value=s.deadline||''
- el('monthly').value=s.monthly??''
- el('log').parentElement.open=false
- showLog(log)
-}
-function showLog(log){
- el('historyTitle').textContent='Verlauf · '+log.length
- el('log').replaceChildren(...log.slice().reverse().map(e=>{
-  const d=e.data||{}
-  return make('p',[e.at?new Date(e.at).toLocaleString('de-CH',{timeZone:'Europe/Zurich'}):'Bisheriger Stand',phases[e.phase],e.note,d.problem,d.software,d.preis&&'Bisher CHF '+d.preis+' / '+d.periode,d.offen&&'Wechsel '+d.offen+'/10',d.druck&&'Druck '+d.druck+'/10',d.entscheid,d.frist,d.aktion,swiss(d.datum)+(d.datum&&d.zeit?', '+d.zeit+' Uhr':''),e.phase==='trial'&&d.testende&&'Testphase bis '+swiss(d.testende),e.deadline&&'Kündigung '+swiss(e.deadline),e.monthly!=null&&money(e.monthly)+' / Monat'].filter(Boolean).join('\n'))
- }))
-}
-
-function addDays(n){
- const d=new Date(day()+'T00:00:00Z')
- d.setUTCDate(d.getUTCDate()+n)
- return d.toISOString().slice(0,10)
-}
-function installCalendar(){
- const date=notes.elements.datum,trigger=el('dateButton'),modal=el('calendar')
- const parse=iso=>new Date(iso+'T00:00:00Z')
- const iso=d=>d.toISOString().slice(0,10)
- const long=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',weekday:'long',year:'numeric',month:'long',day:'numeric'})
- const month=new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',year:'numeric',month:'long'})
- let cursor
- function refresh(){
-  trigger.textContent=date.value?long.format(parse(date.value)):'Datum wählen'
-  el('dateError').textContent=''
-  if(!date.value)notes.elements.zeit.value=''
-  refreshInvite()
-  trigger.removeAttribute('aria-invalid')
- }
- function choose(value){
-  date.value=value
-  date.dispatchEvent(new Event('change',{bubbles:true}))
-  modal.close()
-  trigger.focus()
- }
- function paint(){
-  const year=cursor.getUTCFullYear(),m=cursor.getUTCMonth()
-  const offset=(new Date(Date.UTC(year,m,1)).getUTCDay()+6)%7
-  const n=new Date(Date.UTC(year,m+1,0)).getUTCDate()
-  el('monthName').textContent=month.format(cursor)
-  const grid=el('days')
-  grid.replaceChildren()
-  for(let i=1;i<=n;i++){
-   const value=iso(new Date(Date.UTC(year,m,i)))
-   const b=document.createElement('button')
-   b.type='button'
-   b.textContent=i
-   b.dataset.iso=value
-   if(i===1)b.style.gridColumnStart=offset+1
-   b.setAttribute('aria-label',long.format(parse(value)))
-   b.setAttribute('aria-pressed',String(date.value===value))
-   if(value===day())b.setAttribute('aria-current','date')
-   b.tabIndex=i===cursor.getUTCDate()?0:-1
-   b.onclick=()=>choose(value)
-   grid.append(b)
-  }
- }
- function moveMonth(n){
-  const wanted=cursor.getUTCDate()
-  cursor.setUTCMonth(cursor.getUTCMonth()+n,1)
-  const last=new Date(Date.UTC(cursor.getUTCFullYear(),cursor.getUTCMonth()+1,0))
-  cursor.setUTCDate(Math.min(wanted,last.getUTCDate()))
-  paint()
- }
- el('days').onkeydown=e=>{
-  const col=(cursor.getUTCDay()+6)%7
-  const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-col,End:6-col}
-  if(Object.hasOwn(steps,e.key)){
-   cursor.setUTCDate(cursor.getUTCDate()+steps[e.key])
-   paint()
-  }else if(e.key==='PageUp'||e.key==='PageDown'){
-   moveMonth(e.key==='PageUp'?-1:1)
-  }else return
-  e.preventDefault()
-  el('days').querySelector('[tabindex="0"]').focus()
- }
- el('previousMonth').onclick=()=>moveMonth(-1)
- el('followingMonth').onclick=()=>moveMonth(1)
- el('calendarBack').onclick=()=>modal.close()
- for(const [id,n] of [['sameDay',0],['tomorrow',1],['nextWeek',7]]){
-  el(id).onclick=()=>choose(addDays(n))
- }
- el('clearDate').onclick=()=>choose('')
- date.onchange=refresh
- trigger.onclick=()=>{
-  cursor=parse(date.value||day())
-  el('clearDate').hidden=date.required||!date.value
-  el('calendarTitle').textContent=el('dateText').textContent
-  paint()
-  modal.showModal()
-  el('days').querySelector('[tabindex="0"]').focus()
- }
- return refresh
-}
-const refreshDate=installCalendar()
-
-const suggestions={
- '':['Erstgespräch vereinbaren','Erstkontakt aufnehmen','Inhaberin oder Inhaber anrufen'],
- contact:['Nach drei Schwachstellen fragen','Zurückrufen','Entscheider erfragen'],
- interest:['Demo vereinbaren','Demo mit Daniele planen','Wechseltermin klären'],
- booked:['Demo durchführen','Termin bestätigen','Demo vorbereiten'],
- demo:['Offerte erstellen','Offene Fragen klären','Feedback zur Demo einholen'],
- offer:['Offerte nachfassen','Rückfragen zur Offerte klären','Offerte besprechen'],
- trial:['Entscheid vor Ablauf abholen','Zwischenstand einholen','Fragen aus der Testphase klären'],
- decision:['Entscheid abholen','Starttermin klären','Rückruf vereinbaren'],
- won:['Einführung planen','Starttermin bestätigen'],lost:[],
- later:['Erneut anrufen','Wechseltermin klären','Interesse nochmals prüfen']
-}
-const nextStep=el('nextStep'),action=notes.elements.aktion
-function refreshSteps(){
- const phase=el('phase').value
- const firstClubStep=current&&clubs.has(current[0])&&!phase
- const list=firstClubStep?['Kontaktverlauf prüfen','Sportleitung anrufen','Trainerteam kontaktieren']:suggestions[phase]||[]
- const saved=action.value
- nextStep.replaceChildren(new Option('Schritt wählen',''))
- for(const label of list)nextStep.add(new Option(label,label))
- if(saved&&!list.includes(saved))nextStep.add(new Option(saved,saved))
- nextStep.add(new Option('Eigene Aufgabe …','__custom__'))
- nextStep.value=saved
- action.parentElement.hidden=true
- el('dateText').textContent=phase==='later'?'Wiedervorlage am':phase==='booked'?'Demo am':'Termin'
- el('timeText').textContent=phase==='booked'?'Uhrzeit der Demo':'Uhrzeit (optional)'
- el('trialEnd').hidden=phase!=='trial'
- refreshInvite()
- refreshDate()
-}
-nextStep.onchange=()=>{
- const own=nextStep.value==='__custom__'
- action.parentElement.hidden=!own
- action.value=own?'':nextStep.value
- if(own)action.focus()
-}
-el('phase').addEventListener('change',()=>{
- const own=!action.parentElement.hidden
- // The demo time belongs to the demo, not to the step after it.
- if(current&&stage(current)==='booked'&&el('phase').value!=='booked'&&notes.elements.zeit.value===current[7]?.zeit)notes.elements.zeit.value=''
- refreshSteps()
- if(own){action.parentElement.hidden=false;nextStep.value='__custom__'}
- // A booked demo has one obvious next step.
- if(el('phase').value==='booked'&&!own&&!action.value){action.value='Demo durchführen';refreshSteps()}
-})
-// Choosing the end of a trial plans the closing talk one week earlier.
-notes.elements.testende.onchange=()=>{
- const end=notes.elements.testende.value
- if(!end||action.value||notes.elements.datum.value||!action.parentElement.hidden)return
- const d=new Date(end+'T00:00:00Z')
- d.setUTCDate(d.getUTCDate()-7)
- while([0,6].includes(d.getUTCDay()))d.setUTCDate(d.getUTCDate()-1)
- const wanted=d.toISOString().slice(0,10)
- action.value='Entscheid vor Ablauf abholen'
- notes.elements.datum.value=wanted>day()?wanted:day()
- refreshSteps()
-}
-// Calendar file for the demo. Times are Swiss local time and stored as UTC.
+const fold=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 function utcStamp(date,at){
  const guess=new Date(date+'T'+at+':00Z')
  const shown=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich',dateStyle:'short',timeStyle:'medium'}).format(guess)
  return new Date(2*guess-Date.parse(shown.replace(' ','T')+'Z'))
 }
+
+const phases={'':'Neu',contact:'Kontaktiert',interest:'Interesse',booked:'Demo geplant',demo:'Demo durchgeführt',offer:'Offerte gesendet',decision:'Entscheid ausstehend',trial:'Testphase läuft',won:'Gewonnen',lost:'Verloren',later:'Später',waiting:'Antwort ausstehend'}
+const lanes=[['Kontakt',['','contact']],['Interesse',['interest','waiting']],['Demo',['booked','demo']],['Offerte',['offer','decision']],['Testphase',['trial']],['Gewonnen',['won']]]
+// One tap on what happened sets phase, next step and date.
+// [label, phase, next step, days ahead]. A missing phase keeps the current one.
+const outcomes={
+ none:['Nicht erreicht','','Nochmals anrufen',2],
+ interest:['Interesse geweckt','interest','Demo vereinbaren',1],
+ booked:['Demo vereinbart','booked','Demo durchführen',null],
+ moved:['Demo verschoben','booked','Demo durchführen',null],
+ missed:['Nicht erschienen','interest','Neuen Demotermin vereinbaren',1],
+ held:['Demo durchgeführt','demo','Offerte erstellen',1],
+ offer:['Offerte gesendet','offer','Offerte nachfassen',5],
+ open:['Noch kein Entscheid','decision','Entscheid abholen',5],
+ trial:['Testphase gestartet','trial','Entscheid vor Ablauf abholen',null],
+ check:['Zwischenstand geholt','trial','Entscheid vor Ablauf abholen',null],
+ won:['Zugesagt','won','Start mit dem Team planen',1],
+ later:['Später wieder','later','Erneut anrufen',90],
+ lost:['Kein Interesse','lost','',null],
+ again:['Wieder aufnehmen','contact','Anrufen',0]
+}
+const choices={'':['none','interest','booked','later','lost'],contact:['none','interest','booked','later','lost'],
+ interest:['none','booked','offer','later','lost'],booked:['held','moved','missed','lost'],
+ demo:['offer','trial','later','lost'],offer:['won','trial','open','lost'],decision:['won','trial','open','lost'],
+ trial:['won','check','lost'],won:[],lost:['again'],later:['again','none','booked','lost']}
+
+let token='',account='',isSeverin=false,ready=false,saving=false
+let leads=[],clubs=new Map(),demos={},demosLoaded=false,view='today',lane=0,limit=60
+const byId=id=>leads.find(l=>l.id===id)
+const phaseOf=l=>l.sales?.phase??(l.tags.includes('kontakt')?'contact':'')
+const mine=l=>l.own||!!l.team
+const active=l=>!['won','lost'].includes(phaseOf(l))
+const due=l=>l.data.datum||''
+const trialEnd=l=>phaseOf(l)==='trial'?l.data.testende||'':''
+const nearest=l=>(active(l)?[due(l),trialEnd(l),l.sales?.deadline]:[due(l)]).filter(Boolean).sort()[0]||''
+const kindOf=l=>l.team?l.team.produkt:l.club?.sport||'Studio'
+function fromRow(r){
+ return {id:r[0],name:r[1],ort:r[2]||'',kanton:r[3]||'',assigned:r[4],own:r[5],tags:r[6]||[],data:r[7]||{},rev:r[8],sales:null}
+}
+// How the planned day reads: late, now, or a plain date.
+function stamp(iso,at=''){
+ const t=day(),n=make('span','','when')
+ n.textContent=!iso?'Ohne Termin':iso===t?'Heute':iso===shift(t,1)?'Morgen':iso<t?'Seit '+swiss(iso):words.format(asDate(iso))+(iso.slice(0,4)===t.slice(0,4)?'':' '+iso.slice(0,4))
+ if(at)n.textContent+=', '+at
+ if(iso&&iso<=t)n.classList.add(iso<t?'late':'now')
+ return n
+}
+function headline(l){
+ if(l.team)return l.team.aktion||l.team.stand
+ const d=nearest(l)
+ if(d&&d!==due(l))return d===trialEnd(l)?'Testphase endet':'Letzter Kündigungstag'
+ return l.data.aktion||(active(l)?'Nächsten Schritt festlegen':phases[phaseOf(l)])
+}
+
+/* Views */
+function row(l,extra){
+ const box=make('div','','row'),open=button('',()=>openLead(l))
+ open.append(make('strong',l.name),make('small',extra||[headline(l),phases[phaseOf(l)],l.team&&l.team.leitung].filter(Boolean).join(' · ')))
+ if(l.own)open.append(stamp(nearest(l),nearest(l)===due(l)?l.data.zeit:''))
+ else if(l.team?.zeitraum)open.append(make('span',l.team.zeitraum,'when'))
+ open.id='lead-'+l.id
+ box.append(open)
+ const phone=l.own&&(l.contact?.telefon||'').trim()
+ if(phone){
+  const call=make('a','Anrufen','button')
+  call.href='tel:'+phone.replace(/[^+0-9]/g,'')
+  call.setAttribute('aria-label',l.name+' anrufen')
+  box.append(call)
+ }
+ return box
+}
+function group(title,list,text){
+ if(!list.length)return []
+ const box=make('section','','group'),head=make('h3',title),rows=make('div','','rows')
+ head.append(make('span',String(list.length)))
+ box.append(head)
+ if(text)box.append(make('p',text))
+ rows.append(...list.map(l=>l instanceof Node?l:row(l)))
+ box.append(rows)
+ return [box]
+}
+const order=(a,b)=>(nearest(a)||'9999').localeCompare(nearest(b)||'9999')||(a.data.zeit||'99').localeCompare(b.data.zeit||'99')||a.name.localeCompare(b.name,'de-CH')
+function takeRow(l,why){
+ const box=row(l,why)
+ const b=button('Übernehmen',()=>take(l))
+ b.disabled=!ready
+ b.setAttribute('aria-label',l.name+' übernehmen')
+ box.append(b)
+ return box
+}
+function suggestions(){
+ const near=/^(buchs|sargans|mels|grabs|sevelen|trubbach|flums|bad ragaz|walenstadt|gams|azmoos|vilters|wangs|heiligkreuz|flumserberg)\b/
+ const rank=l=>{
+  if(l.club){
+   if(l.club.land!=='CH'||l.club.teamLead||!l.club.mail&&!l.club.telefon)return 99
+   return l.club.bestandskontakt?0:1+l.club.prioritaet
+  }
+  return isSeverin?50:l.assigned?0:near.test(fold(l.ort))&&(l.kanton==='SG'||!l.kanton)?1:9
+ }
+ return leads.filter(l=>!mine(l)).map(l=>[rank(l),l]).filter(([n])=>n<50)
+  .sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name,'de-CH')).slice(0,5).map(([,l])=>l)
+}
+const undone='Letzten Eintrag zurückgenommen'
+function weekLine(){
+ const from=shift(day(),-((asDate(day()).getUTCDay()+6)%7))
+ let talks=0,booked=0,won=0
+ for(const l of leads)(l.sales?.log||[]).forEach((e,i,log)=>{
+  if(e.note===undone||log[i+1]?.note===undone||!e.at||zurich.format(new Date(e.at))<from)return
+  talks++
+  if(e.phase!==log[i-1]?.phase){if(e.phase==='booked')booked++;if(e.phase==='won')won++}
+ })
+ return 'Diese Woche: '+talks+(talks===1?' Kontakt':' Kontakte')+' · '+booked+(booked===1?' Demo':' Demos')+' vereinbart · '+won+' gewonnen'
+}
+function showToday(){
+ const own=leads.filter(l=>l.own),t=day(),open=own.filter(active).sort(order)
+ const planned=open.concat(own.filter(l=>phaseOf(l)==='won'&&l.data.aktion&&due(l))).sort(order)
+ const late=planned.filter(l=>nearest(l)&&nearest(l)<t),now=planned.filter(l=>nearest(l)===t)
+ el('heading').textContent='Heute'
+ el('summary').textContent=weekLine()
+ const parts=[...group('Überfällig',late),...group('Heute',now),
+  ...group('Ohne Termin',open.filter(l=>!nearest(l))),
+  ...group('Nächste 7 Tage',planned.filter(l=>nearest(l)>t&&nearest(l)<=shift(t,7))),
+  ...group('Vom Team geführt',leads.filter(l=>l.team&&active(l)))]
+ if(!late.length&&!now.length){
+  const fresh=suggestions().map(l=>takeRow(l,[kindOf(l),l.club?.ligen?.[0],l.ort,l.club?.bestandskontakt].filter(Boolean).join(' · ')))
+  parts.unshift(...group('Als Nächstes kontaktieren',fresh,own.length?'Für heute ist alles erledigt. Diese Adressen sind noch frei.':'Übernimm eine Adresse und halte danach jeden Kontakt mit einem Tipp fest.'))
+ }
+ el('content').replaceChildren(...parts)
+}
+function deal(l){
+ const b=button('',()=>openLead(l),'deal')
+ b.id='lead-'+l.id
+ b.append(make('small',[kindOf(l),l.ort].filter(Boolean).join(' · ')),make('strong',l.name),make('span',headline(l)))
+ if(l.team)b.append(make('small',[phases[phaseOf(l)],l.team.leitung].filter(Boolean).join(' · ')))
+ else{
+  if(['demo','decision'].includes(phaseOf(l)))b.append(make('small',phases[phaseOf(l)]))
+  if(demoState(l))b.append(make('small',demoState(l)))
+  if(l.sales?.monthly!=null)b.append(make('small',money(l.sales.monthly)+' pro Monat'))
+  if(active(l)||due(l))b.append(stamp(nearest(l),nearest(l)===due(l)?l.data.zeit:''))
+ }
+ return b
+}
+function showPipeline(){
+ const all=leads.filter(mine),sum=list=>list.reduce((n,l)=>n+(l.sales?.monthly||0),0)
+ const open=all.filter(l=>active(l)&&phaseOf(l)!=='later')
+ el('heading').textContent='Pipeline'
+ el('summary').textContent=open.length+' offen · '+money(sum(open))+' pro Monat möglich · '+money(sum(all.filter(l=>phaseOf(l)==='won')))+' gewonnen'
+ const board=make('div','','board')
+ el('stages').replaceChildren()
+ lanes.forEach(([name,keys],i)=>{
+  const list=all.filter(l=>keys.includes(phaseOf(l))).sort(order),box=make('section','','lane'+(i===lane?' shown':'')),head=make('h3',name)
+  head.append(make('span',String(list.length)))
+  box.append(head,make('small',sum(list)?money(sum(list)):''),...list.map(deal))
+  board.append(box)
+  const b=button(name+' '+list.length,()=>{lane=i;render()})
+  b.setAttribute('aria-pressed',String(i===lane))
+  el('stages').append(b)
+ })
+ const parked=make('div','','parked')
+ for(const [name,key] of [['Später','later'],['Verloren','lost']]){
+  const list=all.filter(l=>phaseOf(l)===key).sort(order),box=make('details'),rows=make('div','','rows')
+  box.append(make('summary',name+' · '+list.length))
+  rows.append(...list.map(l=>row(l)))
+  if(list.length)box.append(rows)
+  parked.append(box)
+ }
+ el('content').replaceChildren(board,parked)
+}
+function showDirectory(){
+ const q=fold(el('search').value.trim()).split(/\s+/).filter(Boolean)
+ const kind=el('kind').value,place=el('place').value,league=el('league').value
+ el('league').hidden=!clubs.size||kind==='Studio'
+ const found=leads.filter(l=>{
+  if(l.team)return false
+  if(kind==='mine'?!l.own:kind==='clubs'?!l.club:kind&&kindOf(l)!==kind)return false
+  if(place==='abroad'?!l.club||l.club.land==='CH':place&&l.kanton!==place)return false
+  if(league&&!l.club?.ligen.includes(league))return false
+  if(!q.length)return true
+  const text=fold([l.name,l.ort,l.kanton,l.data.entscheid,l.club?.mail,...(l.club?.ligen||[]),...(l.club?.teams||[]),...(l.club?.personen||[]).flatMap(p=>[p.name,p.funktion])].join(' '))
+  return q.every(w=>text.includes(w))
+ }).sort((a,b)=>(a.club?a.club.prioritaet:9)-(b.club?b.club.prioritaet:9)||a.name.localeCompare(b.name,'de-CH'))
+ el('heading').textContent='Adressen'
+ el('summary').textContent=found.length.toLocaleString('de-CH')+(found.length===1?' Treffer':' Treffer')
+ const rows=make('div','','rows group')
+ for(const l of found.slice(0,limit)){
+  const info=[kindOf(l),l.club?.ligen[0],l.ort,l.kanton].filter(Boolean).join(' · ')
+  if(l.own)rows.append(row(l,info+' · '+phases[phaseOf(l)]))
+  else if(l.club?.teamLead)rows.append(row(l,info+' · geführt von '+l.club.teamLead.leitung))
+  else rows.append(takeRow(l,info))
+ }
+ if(found.length)el('content').replaceChildren(rows)
+ else{
+  const none=make('div','','empty')
+  none.append(make('strong','Keine Adresse gefunden'),make('br'),button('Filter zurücksetzen',()=>{for(const id of ['search','kind','place','league'])el(id).value='';render()}))
+  el('content').replaceChildren(none)
+ }
+ el('more').hidden=found.length<=limit
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
+ const n=leads.filter(l=>l.own&&active(l)&&nearest(l)&&nearest(l)<=day()).length
+ el('dueCount').hidden=!n;el('dueCount').textContent=n
+ el('filters').hidden=view!=='directory'
+ el('stages').hidden=view!=='pipeline'
+ el('more').hidden=true
+ ;({today:showToday,pipeline:showPipeline,directory:showDirectory})[view]()
+}
+function go(next){view=next;limit=60;render();window.scrollTo(0,0);if(next==='directory')syncList()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.view))
+el('more').onclick=()=>{limit+=60;render()}
+for(const id of ['search','kind','place','league'])el(id).oninput=()=>{limit=60;render()}
+function fillFilters(){
+ const add=(id,first,list)=>el(id).replaceChildren(...[['',first],...list].map(([v,t])=>new Option(t,v)))
+ add('kind','Alle Arten',[['mine','Meine Pipeline'],...(clubs.size?[['clubs','Alle Vereine'],...[...new Set([...clubs.values()].map(c=>c.sport))].sort().map(s=>[s,s])]:[]),['Studio','Studios']])
+ add('place','Ganze Schweiz',[...[...new Set(leads.map(l=>l.kanton).filter(k=>/^[A-Z]{2}$/.test(k)))].sort().map(k=>[k,k]),...(clubs.size?[['abroad','Clubs im Ausland']]:[])])
+ add('league','Alle Ligen',[...new Set([...clubs.values()].flatMap(c=>c.ligen))].sort((a,b)=>a.localeCompare(b,'de-CH',{numeric:true})).map(s=>[s,s]))
+ if(clubs.size)el('kind').value='clubs'
+}
+let toastTimer
+function toast(text,undo){
+ const box=el('toast')
+ box.querySelector('span').textContent=text
+ box.querySelector('button').hidden=!undo
+ box.querySelector('button').onclick=()=>{box.hidden=true;undo()}
+ box.hidden=false
+ clearTimeout(toastTimer)
+ toastTimer=setTimeout(()=>{box.hidden=true},undo?12000:5000)
+}
+
+/* Lead panel */
+let current=null,outcome='',original=''
+const factFields=['entscheid','software','preis','periode','problem']
+const fact=name=>el('facts').querySelector('[name='+name+']')
+const snapshot=()=>JSON.stringify([outcome,...['note','reason','monthly','trial','step','date','time','deadline','phase'].map(id=>el(id).value),...factFields.map(n=>fact(n).value)])
+const isDirty=()=>el('lead').open&&!!current?.own&&snapshot()!==original
+const nextPhase=()=>{
+ const o=outcomes[outcome]
+ return !o?el('phase').value:outcome==='none'?phaseOf(current)||'contact':o[1]
+}
+function refreshForm(){
+ const phase=nextPhase(),closed=phase==='lost'
+ el('reasonRow').hidden=outcome!=='lost'
+ el('moneyRow').hidden=!['offer','decision','trial','won'].includes(phase)
+ el('trialRow').hidden=phase!=='trial'
+ el('plan').hidden=closed
+ el('dateLabel').textContent=phase==='booked'?'Demo am':phase==='later'?'Wieder melden am':'Wann?'
+ el('timeLabel').textContent=phase==='booked'?'Uhrzeit (Schweiz)':'Uhrzeit, falls vereinbart'
+ for(const b of el('outcomes').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.key===outcome))
+ el('stepList').replaceChildren(...[...new Set((choices[phase]||[]).map(k=>outcomes[k][2]).filter(Boolean))].map(s=>new Option(s,s)))
+}
+function pick(key){
+ // A second tap takes the choice back.
+ const d=current.data
+ outcome=outcome===key?'':key
+ const o=outcomes[outcome]
+ el('step').value=o?o[2]:d.aktion||''
+ el('date').value=o?o[3]==null?'':ahead(o[3]):d.datum||''
+ el('time').value=o?'':d.zeit||''
+ el('trial').value=d.testende||''
+ el('logError').textContent=''
+ if(key==='trial'&&o){el('trial').value=shift(day(),30);planTrial()}
+ if(key==='check'&&o)planTrial()
+ refreshForm()
+ if(o&&['booked','moved'].includes(key))el('date').focus()
+}
+// The closing talk belongs one week before a trial ends.
+function planTrial(){
+ const end=el('trial').value
+ if(!end)return
+ const wanted=workday(shift(end,-7),-1)
+ el('date').value=wanted>day()?wanted:day()
+}
+el('trial').onchange=()=>{if(['trial','check'].includes(outcome))planTrial()}
+el('phase').onchange=refreshForm
+for(const [text,n] of [['Heute',0],['Morgen',1],['1 Woche',7],['1 Monat',30]])el('quick').append(button(text,()=>{el('date').value=n?ahead(n):day()}))
+
+function link(text,url,cls=''){
+ if(!/^(https?:|mailto:|tel:)/i.test(url||''))return null
+ const a=make('a',text,cls)
+ a.href=url
+ if(/^http/i.test(url)){a.target='_blank';a.rel='noopener noreferrer'}
+ return a
+}
+const callUrl=n=>'tel:'+n.replace(/[^+0-9]/g,'')
+function showContact(l){
+ const c=l.contact||l.club||{},bar=el('contactBar')
+ bar.replaceChildren()
+ if(!l.own)return
+ if(c.telefon)bar.append(link('Anrufen',callUrl(c.telefon),'button'))
+ bar.append(button('Mail',()=>writeMail(l)))
+ if(active(l)&&['','contact','interest','later'].includes(phaseOf(l)))bar.append(button('Demo anbieten',()=>writeMail(l,true)))
+}
+function showProfile(l){
+ const c=l.contact||l.club,box=el('profile').lastElementChild
+ box.replaceChildren()
+ if(!c){box.append(make('p',l.own?'Kontakt wird geladen …':'Kontaktangaben erscheinen nach der Übernahme.'));return}
+ const dl=make('dl')
+ const add=(name,value)=>{if(!value)return;const dd=make('dd');dd.append(value);dl.append(make('dt',name),dd)}
+ add('Ansprechperson',c.person)
+ add('Telefon',c.telefon&&link(c.telefon,callUrl(c.telefon)))
+ add('E-Mail',c.mail)
+ add('Website',link('Öffnen',c.website))
+ add('Team und Staff',link('Öffnen',c.staffSeite))
+ add('Adresse',c.adresse)
+ add('Spielort',[c.halle,c.spielort].filter(Boolean).join(', '))
+ add('Ligen',c.ligen?.join(', '))
+ add('Teams',c.teams?.length>1&&c.teams.join(', '))
+ add('Sprache',c.sprache)
+ add('Angebot',c.angebot)
+ add('Fläche',c.flaeche)
+ add('Software',c.software)
+ add('Hinweis',c.hinweis)
+ add('Bisher',c.bestandskontakt)
+ for(const p of c.personen||[]){
+  const who=make('span',p.name+' · '+p.team+' '),source=link('Quelle',p.quelle)
+  if(source)who.append(source)
+  add(p.funktion,who)
+ }
+ const sources=make('span')
+ for(const [i,u] of [c.mail_quelle,c.telefonQuelle,...(c.quellen||[])].filter(Boolean).entries()){const a=link(String(i+1),u);if(a)sources.append(a,' ')}
+ add('Quellen',sources.childNodes.length&&sources)
+ add('Stand',swiss(c.stand))
+ box.append(dl.children.length?dl:make('p','Noch keine Angaben vorhanden.'))
+}
+function showHistory(l){
+ const log=l.sales?.log||[]
+ el('history').hidden=!log.length
+ el('history').firstElementChild.textContent='Verlauf · '+log.length
+ el('history').lastElementChild.replaceChildren(...log.slice().reverse().map(e=>{
+  const d=e.data||{},p=make('p')
+  p.append(make('time',e.at?new Date(e.at).toLocaleString('de-CH',{timeZone:'Europe/Zurich',dateStyle:'medium',timeStyle:'short'}):'Früherer Stand'),
+   [phases[e.phase],e.note,d.aktion&&'Danach: '+d.aktion+(d.datum?' am '+swiss(d.datum)+(d.zeit?', '+d.zeit:''):''),
+    e.phase==='trial'&&d.testende&&'Testphase bis '+swiss(d.testende),e.monthly!=null&&money(e.monthly)+' pro Monat'].filter(Boolean).join('\n'))
+  return p
+ }))
+}
+function openLead(l,draft){
+ current=l;outcome=''
+ const d=l.data,phase=phaseOf(l),at=lanes.findIndex(([,keys])=>keys.includes(phase))
+ el('leadKind').textContent=[kindOf(l),l.club?.ligen[0]].filter(Boolean).join(' · ')
+ el('leadName').textContent=l.name
+ el('leadPlace').textContent=[l.ort,l.kanton,!active(l)||phase==='later'||l.team?phases[phase]:''].filter(Boolean).join(' · ')
+ el('steps').hidden=!mine(l)||at<0
+ el('steps').replaceChildren(...lanes.map(([name],i)=>{const li=make('li',name);if(i<at)li.className='done';if(i===at)li.setAttribute('aria-current','step');return li}))
+ const next=el('next')
+ next.hidden=!mine(l)&&!l.club?.teamLead
+ next.replaceChildren()
+ const shared=l.team||l.club?.teamLead
+ if(shared&&!l.own)next.append(make('small','Geführt von '+shared.leitung),make('strong',shared.stand),make('span',shared.aktion),...(shared.zeitraum?[make('span',shared.zeitraum,'when')]:[]))
+ else if(l.own){
+  next.append(make('small',active(l)?'Nächster Schritt':phases[phase]),make('strong',l.data.aktion||(active(l)?'Noch offen':'Abgeschlossen')))
+  if(due(l))next.append(stamp(due(l),d.zeit))
+  if(trialEnd(l))next.append(make('small','Testphase bis '+swiss(trialEnd(l))))
+  if(demoState(l))next.append(make('small',demoState(l)))
+  if(phase==='booked'&&due(l)&&d.zeit)next.append(button('In den Kalender eintragen',()=>download(new Blob([invite(l)],{type:'text/calendar;charset=utf-8'}),'Demo-Prometheus.ics')))
+ }
+ el('take').hidden=mine(l)||!!l.club?.teamLead
+ el('take').disabled=!ready
+ el('log').hidden=!l.own||!ready
+ el('outcomes').hidden=!choices[phase]?.length
+ el('outcomes').lastElementChild.replaceChildren(...(choices[phase]||[]).map(key=>{const b=button(outcomes[key][0],()=>pick(key));b.dataset.key=key;return b}))
+ el('note').value='';el('reason').value=''
+ el('monthly').value=l.sales?.monthly??'';el('trial').value=d.testende||'';el('trial').min=day()
+ el('step').value=d.aktion||'';el('date').value=d.datum||'';el('time').value=d.zeit||''
+ el('deadline').value=l.sales?.deadline||'';el('phase').value=phase
+ for(const n of factFields)fact(n).value=d[n]||(n==='periode'?'Monat':'')
+ el('logError').textContent=''
+ el('facts').open=false;el('history').open=false;el('profile').open=!l.own
+ el('profile').hidden=!!l.team&&!l.club
+ el('remove').hidden=!l.own||!!l.sales?.log?.length||Object.values(d).some(Boolean)
+ showContact(l);showProfile(l);showHistory(l)
+ refreshForm()
+ original=snapshot()
+ if(draft){
+  if(draft.outcome&&choices[phase]?.includes(draft.outcome))pick(draft.outcome)
+  for(const [id,v] of Object.entries(draft.fields))el(id).value=v
+  for(const [n,v] of Object.entries(draft.facts))fact(n).value=v
+  refreshForm()
+ }
+ if(!el('lead').open)el('lead').showModal()
+ el('lead').scrollTop=0
+ if(l.own&&!l.contact)loadContact(l)
+}
+function closeLead(){
+ if(saving||isDirty()&&!confirm('Nicht gespeicherte Angaben verwerfen?'))return
+ el('lead').close()
+ render()
+}
+el('leadClose').onclick=closeLead
+el('lead').oncancel=e=>{e.preventDefault();closeLead()}
+el('lead').onclick=e=>{if(e.target===el('lead')&&e.clientX<el('lead').getBoundingClientRect().left)closeLead()}
+window.addEventListener('beforeunload',e=>{if(isDirty()&&!leaving){e.preventDefault();e.returnValue=true}})
+
+async function take(l){
+ if(saving||!ready)return
+ saving=true;el('notice').textContent=''
+ let problem=''
+ try{
+  const result=await api({p_id:l.id,p_wahl:true})
+  if(result?.belegt){problem=l.name+' ist bereits vergeben.';leads=leads.filter(x=>x!==l)}
+  else if(!result?.ok){expired();return}
+  else{l.own=true;l.data=result.daten||{};l.tags=result.bezug||[];l.rev=result.revision;l.sales=null}
+ }catch{problem='Verbindung unterbrochen. Bitte nochmals tippen.'}
+ finally{saving=false}
+ if(problem&&el('lead').open)el('lead').close()
+ render()
+ if(problem){el('notice').textContent=problem;return}
+ openLead(l)
+}
+el('take').onclick=()=>take(current)
+el('remove').onclick=async()=>{
+ const l=current
+ if(saving)return
+ saving=true
+ try{
+  const result=await api({p_id:l.id,p_wahl:false})
+  if(result?.verlauf){el('logError').textContent='Dieser Kontakt hat bereits einen Verlauf. Bitte «Kein Interesse» oder «Später wieder» wählen.';return}
+  if(!result?.ok){expired();return}
+  l.own=false;l.sales=null;l.data={};l.tags=[];l.rev=null
+  el('lead').close();render()
+  toast(l.name+' ist wieder frei',()=>take(l))
+ }catch{el('logError').textContent='Verbindung unterbrochen. Bitte nochmals tippen.'}
+ finally{saving=false}
+}
+// Every change goes through here. Returns '' or a message for the user.
+async function store(l,data,phase,note,monthly,deadline){
+ try{
+  const result=await api({p_id:l.id,p_revision:l.rev,p_daten:data,p_phase:phase,p_notiz:note,p_monat:monthly,p_frist:deadline||null},'studio_sales')
+  if(result?.belegt)return 'Zu dieser Zeit findet im Team bereits eine Demo statt. Bitte eine andere Zeit wählen.'
+  if(result?.conflict)return 'Dieser Kontakt wurde inzwischen geändert. Bitte die Seite neu laden.'
+  if(result?.invalid)return 'Bitte Angaben prüfen.'
+  if(!result?.ok)return 'expired'
+  l.data=data;l.rev=result.revision;l.sales=result.sales
+  return ''
+ }catch{return 'Verbindung unterbrochen. Bitte nochmals speichern.'}
+}
+el('log').onsubmit=async e=>{
+ e.preventDefault()
+ if(saving||!ready)return
+ const l=current,phase=nextPhase(),v=id=>el(id).value.trim()
+ const stop=(id,text)=>{el('logError').textContent=text;el(id).focus()}
+ const price=fact('preis').value.replace(/[’'\s]/g,'').replace(',','.'),month=v('monthly').replace(/[’'\s]/g,'')
+ if(outcome==='lost'&&!v('reason'))return stop('reason','Bitte den Grund wählen.')
+ if(month&&!/^\d{1,6}$/.test(month))return stop('monthly','Bitte ganze Franken eingeben.')
+ if(price&&!/^\d{1,9}(\.\d{1,2})?$/.test(price)){el('facts').open=true;el('logError').textContent='Bitte die heutigen Kosten als Betrag eingeben.';fact('preis').focus();return}
+ if(phase==='trial'&&!v('trial'))return stop('trial','Bitte das Ende der Testphase wählen.')
+ if(!['won','lost'].includes(phase)&&!v('step'))return stop('step','Was ist der nächste Schritt?')
+ if(!['won','lost'].includes(phase)&&!v('date'))return stop('date','Bitte ein Datum wählen.')
+ if(phase==='booked'&&!v('time'))return stop('time','Bitte die Uhrzeit der Demo eintragen.')
+ if(['booked','moved'].includes(outcome)&&utcStamp(v('date'),v('time'))<=new Date())return stop('date','Dieser Termin liegt in der Vergangenheit.')
+ if(phase==='trial'&&v('date')>v('trial'))return stop('date','Der nächste Schritt liegt nach dem Ende der Testphase.')
+ const before={data:l.data,phase:phaseOf(l),monthly:l.sales?.monthly??null,deadline:l.sales?.deadline}
+ const data={...l.data,aktion:phase==='lost'?'':v('step'),datum:phase==='lost'?'':v('date'),zeit:phase==='lost'||!v('date')?'':v('time')}
+ for(const n of factFields)data[n]=n==='preis'?price:fact(n).value.trim()
+ if(phase==='trial')data.testende=v('trial')
+ const label=outcomes[outcome]?.[0]
+ const note=[label&&label+(outcome==='lost'?': '+v('reason'):''),v('note')].filter(Boolean).join('\n')
+ saving=true
+ const submit=el('log').querySelector('[type=submit]')
+ submit.disabled=true;el('logError').textContent=''
+ const problem=await store(l,data,phase,note,month?Number(month):null,v('deadline'))
+ saving=false;submit.disabled=false
+ if(problem==='expired'){keepDraft();expired();return}
+ if(problem){el('logError').textContent=problem;return}
+ el('lead').close()
+ showLane(l)
+ render()
+ el('lead-'+l.id)?.focus({preventScroll:true})
+ toast(l.name+' gespeichert',async()=>{
+  const failed=await store(l,before.data,before.phase,undone,before.monthly,before.deadline)
+  if(failed==='expired'){expired();return}
+  showLane(l);render()
+  failed?el('notice').textContent=failed:toast('Zurückgenommen')
+ })
+}
+function showLane(l){
+ const i=lanes.findIndex(([,keys])=>keys.includes(phaseOf(l)))
+ if(i>=0)lane=i
+}
+async function loadContact(l){
+ try{
+  l.contact=l.club||await api({p_id:l.id},'studio_profil')
+  if(el('lead').open&&current===l){showContact(l);showProfile(l)}
+ }catch{if(el('lead').open&&current===l)el('profile').lastElementChild.replaceChildren(make('p','Kontakt konnte nicht geladen werden.'))}
+}
+async function loadContacts(){
+ const pending=leads.filter(l=>l.own&&!l.contact)
+ const worker=async()=>{while(pending.length)await loadContact(pending.shift())}
+ await Promise.all([worker(),worker(),worker()])
+ if(!el('lead').open&&view==='today')render()
+}
+
+/* Demo: calendar file, offered slots, bookings by the customer */
 const demoMinutes=15
-function invite(){
- const start=utcStamp(notes.elements.datum.value,notes.elements.zeit.value)
- const stamp=d=>d.toISOString().replace(/[-:]|\.\d+/g,'')
+function invite(l){
+ const start=utcStamp(l.data.datum,l.data.zeit),iso=d=>d.toISOString().replace(/[-:]|\.\d+/g,'')
  const text=s=>s.replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,'\\n')
  // Lines may hold 75 bytes, umlauts count twice.
- const fold=line=>{
+ const wrap=line=>{
   let out='',size=0
-  for(const c of line){
-   const n=new TextEncoder().encode(c).length
-   if(size+n>74){out+='\r\n ';size=1}
-   out+=c;size+=n
-  }
+  for(const c of line){const n=new TextEncoder().encode(c).length;if(size+n>74){out+='\r\n ';size=1}out+=c;size+=n}
   return out
  }
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Peakforce GmbH//Prometheus Sales//DE','BEGIN:VEVENT',
-  'UID:demo-'+current[0]+'@prometheus.coach','SEQUENCE:'+Math.floor(Date.now()/60000)%1e9,'DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(start),
-  'DTEND:'+stamp(new Date(+start+demoMinutes*60000)),'SUMMARY:'+text('Demo Prometheus (Videocall) · '+current[1]),
-  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Demo','TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n')
+  'UID:demo-'+l.id+'@prometheus.coach','SEQUENCE:'+Math.floor(Date.now()/60000)%1e9,'DTSTAMP:'+iso(new Date()),'DTSTART:'+iso(start),
+  'DTEND:'+iso(new Date(+start+demoMinutes*60000)),'SUMMARY:'+text('Demo Prometheus (Videocall) · '+l.name),
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Demo','TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(wrap).join('\r\n')
 }
-function refreshInvite(){
- el('demoInvite').hidden=el('phase').value!=='booked'||!notes.elements.datum.value||!notes.elements.zeit.value
+function download(blob,name){
+ const a=make('a')
+ a.download=name;a.href=URL.createObjectURL(blob)
+ document.body.append(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-notes.elements.zeit.oninput=refreshInvite
-el('demoInvite').onclick=()=>{
- const link=make('a','')
- link.download='Demo-Prometheus.ics'
- link.href=URL.createObjectURL(new Blob([invite()],{type:'text/calendar;charset=utf-8'}))
- document.body.append(link)
- link.click()
- link.remove()
- setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+function demoState(l){
+ const d=demos[l.id]
+ if(!d||d.zurueck||!active(l))return ''
+ if(d.gewaehlt)return phaseOf(l)==='booked'&&l.data.datum+'T'+l.data.zeit===d.gewaehlt?'Vom Kunden gebucht':''
+ const open=d.zeiten.filter(z=>utcStamp(...z.split('T'))>new Date()).length
+ return open?open+(open===1?' Termin':' Termine')+' zur Wahl gestellt':'Terminvorschläge abgelaufen'
 }
-notes.addEventListener('invalid',e=>{
- if(el('extra').contains(e.target))el('extra').open=true
-},true)
-
-el('done').onclick=()=>{
- notes.elements.aktion.value=''
- notes.elements.datum.value=''
- refreshSteps()
- nextStep.focus()
-}
-
-// Only fetch the private document when Christian requests it.
-el('download').onclick=async()=>{
- const status=el('downloadStatus')
- el('download').disabled=true
- status.textContent='Dokument wird geladen …'
+async function syncDemos(){
+ if(!token||!ready||document.hidden||saving)return
  try{
-  const result=await api({p_token:token},'studio_vertragsentwurf')
-  if(!result?.docx){
-   status.textContent='Dokument nicht verfügbar. Bitte erneut anmelden.'
-   return
+  const result=await api({},'studio_demo')
+  if(!result?.ok||!result.demos||saving)return
+  const news=[]
+  let changed=false
+  for(const [id,d] of Object.entries(result.demos)){
+   const l=byId(id),old=demos[id]
+   if(!l)continue
+   if(d.gewaehlt&&old?.gewaehlt!==d.gewaehlt){
+    // Never replace a lead that is open. The next round picks it up.
+    if(el('lead').open&&current===l||el('mail').open&&mailLead===l)continue
+    l.data=d.daten;l.rev=d.revision;l.sales=d.sales
+    if(demosLoaded)news.push(l.name)
+   }
+   const next={zeiten:d.zeiten,gewaehlt:d.gewaehlt,zurueck:d.zurueck}
+   if(JSON.stringify(old)!==JSON.stringify(next)){demos[id]=next;changed=true}
   }
-  const bytes=Uint8Array.from(atob(result.docx),c=>c.charCodeAt(0))
-  const link=make('a','')
-  link.download='Vertriebsvertrag_CB-Sports-Consulting_Entwurf.docx'
-  link.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(()=>URL.revokeObjectURL(link.href),60000)
-  status.textContent='Download gestartet.'
- }catch{
-  status.textContent='Download fehlgeschlagen. Bitte erneut versuchen.'
- }finally{el('download').disabled=false}
+  demosLoaded=true
+  if(changed&&view!=='directory')render()
+  if(news.length)toast('Demo gebucht: '+news.join(', '))
+ }catch{} // The next round tries again.
 }
+// The address list is shared, so free entries are compared with the server.
+async function syncList(){
+ if(!token||!ready||view!=='directory'||document.hidden||saving||el('lead').open)return
+ try{
+  const fresh=await api({})
+  if(!fresh?.token){expired();return}
+  if(saving||el('lead').open||!Array.isArray(fresh.liste))return
+  const ids=new Set(fresh.liste.map(r=>r[0])),known=new Set(leads.map(l=>l.id)),size=leads.length
+  leads=leads.filter(l=>l.team||ids.has(l.id)).concat(fresh.liste.filter(r=>!known.has(r[0])&&!r[5]).map(fromRow).map(attachClub))
+  if(leads.length!==size||fresh.liste.some(r=>!known.has(r[0])))render()
+ }catch{}
+}
+for(const run of [syncDemos,syncList]){document.addEventListener('visibilitychange',run);setInterval(run,60000)}
 
+/* Mail */
 const templates=[
  ["Erstkontakt", "Welche drei Dinge würdet ihr an eurer Studiosoftware ändern?", "Wenn du an die letzte Woche bei {Gym} denkst, welche drei Dinge haben dich oder dein Team an eurer Software am meisten gestört?\n\nVielleicht erfasst ihr Daten doppelt, braucht zu lange für Trainingspläne oder merkt zu spät, wenn ein Mitglied kaum noch trainiert.\n\nDrei Stichworte genügen. Ich melde mich mit einem konkreten Beispiel dazu, wo Prometheus euch helfen könnte."],
  ["Nach dem Telefonat", "Was kostet euch bei {Gym} am meisten Zeit?", "Danke für das Gespräch. Welcher Arbeitsschritt kostet euch im Moment am meisten Zeit? Mich interessiert vor allem, wie ihr euch heute dabei behelft.\n\nWenn du mir ein Beispiel aus eurem letzten Arbeitstag gibst, bereite ich genau diesen Ablauf für unsere Demo vor."],
@@ -1234,282 +632,262 @@ function signature(){
  const [name,role]=isSeverin?['Severin Blindenbacher','Leitung Prometheus Teams']:['Christian Billinger','Geschäftsentwicklung und Sales']
  return [name,role,'Peakforce GmbH','Niederfelbenweg 4, 8702 Zollikon',el('mailPhone').value.trim(),'prometheus.coach'].filter(Boolean).join('\n')
 }
-function storedPhone(){
- try{return localStorage.getItem(phoneKey+el('account').value)||''}catch{return ''}
+const informalClub={
+ 'Austausch':['Unser bisheriger Austausch mit {Gym}','Ich möchte an unseren Austausch zu Prometheus anknüpfen. Was hat sich seitdem bei euch in der Trainingsplanung verändert?\n\nFalls ihr noch offene Punkte habt, nehme ich sie gerne mit eurem Staff auf.'],
+ 'Verein':['Wie stimmt ihr das Training bei {Gym} ab?','Wie entscheidet ihr nach einem Spiel, wer am nächsten Tag voll trainiert und wer weniger Belastung braucht?\n\nWo verliert ihr beim Austausch zwischen Head Coach, Athletik und Betreuung aktuell am meisten Zeit?\n\nWenn du mir einen konkreten Ablauf nennst, zeige ich dir gerne in 15 Minuten per Videocall, wie ihr ihn mit Prometheus gemeinsam planen könnt.']
 }
-templates.forEach(([label],i)=>el('mailChoice').add(new Option(label,i)))
-// Der persönliche Empfänger bleibt für den aktuellen Entwurf im Speicher.
+const templateFor={'':'Erstkontakt',contact:'Nach dem Telefonat',interest:'Demo vereinbaren',booked:'Demo vorbereiten',demo:'Nach der Demo',offer:'Offerte nachfassen',decision:'Entscheid abholen',won:'Willkommen',lost:'Absage beantworten',later:'Wieder Kontakt aufnehmen',trial:'Testphase abschliessen'}
 const recipients=new WeakMap()
-let mailVersion=0
-async function prepareAddress(r){
- const version=++mailVersion
- const to=el('mailTo'),source=el('mailSource'),reset=el('restoreMail')
- let edited=recipients.has(r)
- to.value=recipients.get(r)??''
- to.oninput=()=>{edited=true;recipients.set(r,to.value)}
- reset.hidden=true
- source.textContent='Kontakt wird geladen …'
- el('copyInfo').textContent=''
- try{
-  const profile=clubs.get(r[0])||r.contact||await api({p_token:token,p_id:r[0]},'studio_profil')
-  if(version!==mailVersion)return
-  if(!profile){source.textContent='Kontakt nicht verfügbar. Bitte erneut anmelden.';return}
-  r.contact=profile
-  const address=String(profile.mail||'').trim()
-  const valid=/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(address)
-  if(valid){
-   if(!edited&&!to.value)to.value=address
-   reset.onclick=()=>{to.value=address;to.dispatchEvent(new Event('input'))}
-   const track=to.oninput
-   function updateReset(){reset.hidden=to.value.trim()===address}
-   to.oninput=()=>{track();updateReset()}
-   updateReset()
-  }
-  source.replaceChildren(document.createTextNode(valid?(clubs.has(r[0])?'Vereinsadresse · ':'Studioadresse · '):'Adresse ergänzen · '))
-  try{
-   const url=new URL(profile.mail_quelle||profile.website||profile.quellen?.[0])
-   if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw Error()
-   const link=make('a',profile.mail_quelle?'Quelle öffnen':clubs.has(r[0])?'Vereinsseite öffnen':'Studio-Website öffnen')
-   link.href=url.href
-   link.target='_blank'
-   link.rel='noopener noreferrer'
-   source.append(link)
-  }catch{
-   source.textContent=valid?'Adresse aus dem Studioprofil':'Keine Adresse hinterlegt. '
-   if(!valid){
-    const find=make('a','Kontakt im Internet suchen')
-    find.target='_blank'
-    find.rel='noopener noreferrer'
-    find.href='https://www.google.ch/search?q='+encodeURIComponent([r[1],r[2],'Kontakt E-Mail'].join(' '))
-    source.append(find)
-   }
-  }
- }catch{
-  if(version===mailVersion)source.textContent='Verbindung unterbrochen. Adresse direkt eingeben.'
- }
+let mailLead,insertLink=()=>{}
+async function prepareAddress(l){
+ const to=el('mailTo'),source=el('mailSource')
+ to.value=recipients.get(l)??''
+ to.oninput=()=>recipients.set(l,to.value)
+ source.textContent='Adresse wird geladen …'
+ if(!l.contact)await loadContact(l)
+ if(mailLead!==l)return
+ const address=String(l.contact?.mail||'').trim(),valid=/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(address)
+ if(valid&&!recipients.has(l)&&!to.value)to.value=address
+ source.replaceChildren(valid?'Hinterlegt: '+address+' ':'Keine Adresse hinterlegt. ')
+ if(valid)source.append(button('Einsetzen',()=>{to.value=address;recipients.delete(l)},'quiet'))
+ const site=link(l.contact?.mail_quelle?'Quelle':'Website',l.contact?.mail_quelle||l.contact?.website)
+ source.append(site||(valid?'':link('Im Internet suchen','https://www.google.ch/search?q='+encodeURIComponent([l.name,l.ort,'Kontakt E-Mail'].join(' ')))))
 }
-el('copyMail').onclick=async()=>{
- try{
-  await navigator.clipboard.writeText(el('mailBody').value)
-  el('copyInfo').textContent='Text kopiert'
-  askSent()
- }catch{
-  el('mailBody').select()
-  el('copyInfo').textContent='Text markiert. Im Menü «Kopieren» wählen.'
-  askSent()
- }
-}
-function writeMail(r){
- if(clubs.has(r[0])&&!r[5])return
- const name=r[1]
- const phase=stage(r)
- const index=['','contact','interest','booked','demo','offer','decision','won','lost','later','trial'].indexOf(phase)
- const first=el('mailFirst'),body=el('mailBody'),choice=el('mailChoice'),tone=el('mailTone'),phone=el('mailPhone')
- el('mailName').textContent=name
- el('restoreMail').textContent=clubs.has(r[0])?'Vereinsadresse einsetzen':'Studioadresse einsetzen'
- prepareAddress(r)
- first.value=''
- tone.value=clubs.has(r[0])?'sie':'du'
- phone.value=storedPhone()
- el('mailPeople').replaceChildren(...(clubs.get(r[0])?.personen||[]).map(p=>new Option(p.funktion,p.name)))
- mailLead=r
- el('mailSent').hidden=true
- while(choice.options.length>templates.length)choice.remove(choice.options.length-1)
- const club=clubs.get(r[0])
- if(club){
-  choice.add(new Option('Verein · Trainingssteuerung','Verein'))
-  choice.add(new Option('Verein · Bestehender Austausch','Austausch'))
- }
- choice.selectedIndex=club&&index<2?templates.length+(club.bestandskontakt?1:0):Math.max(0,index)
+function writeMail(l,offerDemo){
+ if(!l.own)return
+ mailLead=l
+ const first=el('mailFirst'),body=el('mailBody'),choice=el('mailChoice'),tone=el('mailTone'),phone=el('mailPhone'),phase=phaseOf(l)
+ el('mailName').textContent=l.name
+ el('copyInfo').textContent='';el('mailSent').hidden=true
+ first.value='';tone.value=l.club?'sie':'du'
+ try{phone.value=localStorage.getItem(phoneKey+account)||''}catch{phone.value=''}
+ el('mailPeople').replaceChildren(...(l.club?.personen||[]).map(p=>new Option(p.funktion,p.name)))
+ choice.replaceChildren(...templates.map(([n])=>new Option(n,n)))
+ if(l.club)choice.append(new Option('Verein: Trainingssteuerung','Verein'),new Option('Verein: Bestehender Austausch','Austausch'))
+ choice.value=offerDemo?'Demo vereinbaren':l.club&&['','contact'].includes(phase)?l.club.bestandskontakt?'Austausch':'Verein':templateFor[phase]
+ prepareAddress(l)
  const greeting=()=>tone.value==='sie'?['Guten Tag',first.value.trim()].filter(Boolean).join(' '):'Hoi '+(first.value.trim()||'zusammen')
- // An open conversation may hold a newer date than the saved lead.
- const plan=dialog.open&&current===r?{...values(),phase:el('phase').value}:{...r[7],phase}
- const longDate=iso=>new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T00:00:00Z'))
- const appointment=plan.phase==='booked'&&plan.datum&&plan.zeit?' am '+longDate(plan.datum)+' um '+plan.zeit+' Uhr per Videocall':''
- const ending=plan.phase==='trial'&&plan.testende?'am '+longDate(plan.testende):'bald'
+ const appointment=phase==='booked'&&due(l)&&l.data.zeit?' am '+long.format(asDate(due(l)))+' um '+l.data.zeit+' Uhr per Videocall':''
+ const ending=trialEnd(l)?'am '+long.format(asDate(trialEnd(l))):'bald'
  let filled='',sender='',demoLink=''
  const linkText=()=>demoLink?'\n\n'+(tone.value==='sie'?'Hier können Sie direkt einen Termin wählen:':'Hier könnt ihr direkt einen Termin wählen:')+'\n'+demoLink:''
- // A new link replaces the previous one, which no longer works.
+ // Update greeting, sender or link in place, so edits to the text stay.
+ function swap(change){const untouched=body.value===filled;change();if(untouched)filled=body.value}
  insertLink=url=>swap(()=>{
   const old=demoLink
   demoLink=url
+  // A new link replaces the previous one, which no longer works.
   if(old&&body.value.includes(old)){body.value=body.value.replace(old,()=>url);return}
   const end=body.value.search(/\n\n(Freundliche|Beste) Grüsse\n/)
   body.value=end<0?body.value+linkText():body.value.slice(0,end)+linkText()+body.value.slice(end)
  })
- showSlots(r)
- // Update greeting or sender in place, so edits to the text stay.
- function swap(change){
-  const untouched=body.value===filled
-  change()
-  if(untouched)filled=body.value
- }
  first.oninput=()=>swap(()=>{body.value=body.value.replace(/^(Hoi|Guten Tag)[^\n]*/,greeting)})
  phone.oninput=()=>{
-  try{localStorage.setItem(phoneKey+el('account').value,phone.value.trim())}catch{}
-  swap(()=>{
-   const next=signature()
-   if(body.value.endsWith(sender)){body.value=body.value.slice(0,-sender.length)+next;sender=next}
-  })
+  try{localStorage.setItem(phoneKey+account,phone.value.trim())}catch{}
+  swap(()=>{const next=signature();if(body.value.endsWith(sender)){body.value=body.value.slice(0,-sender.length)+next;sender=next}})
  }
  function fill(){
-  const picked=choice.value==='Austausch'?
-   ['Austausch','Unser bisheriger Austausch mit {Gym}',
-    'Ich möchte an unseren Austausch zu Prometheus anknüpfen. Was hat sich seitdem bei euch in der Trainingsplanung verändert?\n\nFalls ihr noch offene Punkte habt, nehme ich sie gerne mit eurem Staff auf.']:
-   choice.value==='Verein'?
-   ['Verein','Wie stimmt ihr das Training bei {Gym} ab?',
-    'Wie entscheidet ihr nach einem Spiel, wer am nächsten Tag voll trainiert und wer weniger Belastung braucht?\n\nWo verliert ihr beim Austausch zwischen Head Coach, Athletik und Betreuung aktuell am meisten Zeit?\n\nWenn du mir einen konkreten Ablauf nennst, zeige ich dir gerne in 15 Minuten per Videocall, wie ihr ihn mit Prometheus gemeinsam planen könnt.']:
-   templates[choice.selectedIndex]
-  const [subject,text]=tone.value==='sie'?formal[picked[0]]:picked.slice(1)
-  el('mailSubject').value=subject.replaceAll('{Gym}',()=>name)
-  body.value=greeting()+'\n\n'+text.replaceAll('{Gym}',()=>name).replaceAll('{Termin}',()=>appointment).replaceAll('{Testende}',()=>ending)+linkText()+(tone.value==='sie'?'\n\nFreundliche Grüsse\n\n':'\n\nBeste Grüsse\n\n')+(sender=signature())
+  const [subject,text]=tone.value==='sie'?formal[choice.value]:informalClub[choice.value]||templates.find(([n])=>n===choice.value).slice(1)
+  const put=s=>s.replaceAll('{Gym}',()=>l.name).replaceAll('{Termin}',()=>appointment).replaceAll('{Testende}',()=>ending)
+  el('mailSubject').value=put(subject)
+  body.value=greeting()+'\n\n'+put(text)+linkText()+(tone.value==='sie'?'\n\nFreundliche Grüsse\n\n':'\n\nBeste Grüsse\n\n')+(sender=signature())
   filled=body.value
  }
- choice.onchange=fill
- let lastTone=tone.value
- tone.onchange=()=>{
-  if(body.value!==filled&&!confirm('Die Vorlage wird neu eingesetzt. Deine Änderungen am Text gehen verloren.')){tone.value=lastTone;return}
-  lastTone=tone.value
+ // Changing template or tone rewrites the text, so own edits need a yes.
+ let last=[choice.value,tone.value]
+ choice.onchange=tone.onchange=()=>{
+  if(body.value!==filled&&!confirm('Die Vorlage wird neu eingesetzt. Deine Änderungen am Text gehen verloren.')){[choice.value,tone.value]=last;return}
+  last=[choice.value,tone.value]
   fill()
  }
  fill()
- el('mailbox').showModal();el('mailbox').scrollTop=0
+ showSlots(l,offerDemo)
+ el('mail').showModal();el('mail').scrollTop=0
 }
-el('mailBack').onclick=()=>{el('mailbox').close();if(tab>=2)render()}
+function closeMail(){
+ if(saving)return
+ const l=mailLead
+ el('mail').close()
+ if(el('lead').open&&current===l&&!isDirty())openLead(l)
+}
+el('mailClose').onclick=closeMail
+el('mail').oncancel=e=>{e.preventDefault();closeMail()}
+el('copyMail').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('mailBody').value);el('copyInfo').textContent='Text kopiert'}
+ catch{el('mailBody').select();el('copyInfo').textContent='Text markiert. Im Menü «Kopieren» wählen.'}
+ askSent()
+}
 el('mailForm').onsubmit=e=>{
  e.preventDefault()
- const recipient=encodeURIComponent(el('mailTo').value.trim()).replace('%40','@')
- const body=el('mailBody').value.replace(/\n/g,'\r\n')
- location.href='mailto:'+recipient+'?subject='+encodeURIComponent(el('mailSubject').value)+'&body='+encodeURIComponent(body)
+ location.href='mailto:'+encodeURIComponent(el('mailTo').value.trim()).replace('%40','@')+'?subject='+encodeURIComponent(el('mailSubject').value)+'&body='+encodeURIComponent(el('mailBody').value.replace(/\n/g,'\r\n'))
  askSent()
 }
 // The mail leaves through the user's own program, so only they know whether it
 // was sent. One tap writes it to the history and plans the follow-up.
-let mailLead,sending=false
-// The customer picks one of up to three offered slots through a personal link.
-let insertLink=()=>{}
+function askSent(){
+ const l=mailLead,follow=ahead(5),plan=el('mailFollow')
+ if(!ready)return
+ plan.replaceChildren()
+ if(active(l)){
+  if(l.data.aktion&&due(l)>day())plan.add(new Option('Geplant lassen: '+l.data.aktion+' am '+swiss(due(l)),''))
+  plan.add(new Option('Nachfassen am '+swiss(follow),follow))
+ }else plan.add(new Option('Nur im Verlauf festhalten',''))
+ el('sentError').textContent='';el('mailSent').hidden=false
+ el('mailSent').scrollIntoView?.({block:'nearest'})
+}
+el('sentNo').onclick=()=>{el('mailSent').hidden=true}
+el('sentYes').onclick=async()=>{
+ const l=mailLead,date=el('mailFollow').value,phase=phaseOf(l)||'contact'
+ if(saving)return
+ const data=date?{...l.data,aktion:phase==='offer'?'Offerte nachfassen':'Mail nachfassen',datum:date,zeit:''}:l.data
+ const typed=el('lead').open&&current===l&&isDirty()?draftOf():null
+ const oldPlan=[l.data.aktion||'',l.data.datum||'',l.data.zeit||'']
+ saving=true;el('sentYes').disabled=true;el('sentError').textContent=''
+ const problem=await store(l,data,phase,'Mail gesendet: '+el('mailSubject').value.trim()+'\nAn: '+el('mailTo').value.trim().slice(0,254),l.sales?.monthly??null,l.sales?.deadline)
+ saving=false;el('sentYes').disabled=false
+ if(problem==='expired'){if(typed)keepDraft();expired();return}
+ if(problem){el('sentError').textContent=problem;return}
+ el('mail').close()
+ showLane(l);render()
+ if(el('lead').open&&current===l){
+  // Keep what was typed, but let the new plan through where nothing was changed.
+  if(typed){
+   if(typed.fields.step===oldPlan[0]&&typed.fields.date===oldPlan[1]&&typed.fields.time===oldPlan[2])for(const k of ['step','date','time'])delete typed.fields[k]
+   delete typed.fields.phase
+  }
+  openLead(l,typed)
+ }
+ toast('Mail festgehalten'+(date?' · Nachfassen am '+swiss(date):''))
+}
 const slotRows=[0,1,2].map(i=>{
- const row=make('div',''),date=make('input',''),at=make('input','')
- row.className='slot'
+ const box=make('div','','slot'),date=make('input'),at=make('input')
  date.type='date';at.type='time'
- date.setAttribute('aria-label','Vorschlag '+(i+1)+' Datum')
- at.setAttribute('aria-label','Vorschlag '+(i+1)+' Uhrzeit')
- row.append(date,at)
- el('slotRows').append(row)
+ date.setAttribute('aria-label','Vorschlag '+(i+1)+' Datum');at.setAttribute('aria-label','Vorschlag '+(i+1)+' Uhrzeit')
+ box.append(date,at);el('slotRows').append(box)
  return {date,at}
 })
-function slotState(r){
- const d=demos[r[0]],open=d&&!d.gewaehlt
- el('slotInfo').textContent=!d?'':d.gewaehlt?'Bereits gebucht: '+swiss(d.gewaehlt.slice(0,10))+', '+d.gewaehlt.slice(11)+' Uhr':
-  (d.zurueck?'Zurückgezogen: ':'Zur Wahl gestellt: ')+d.zeiten.map(z=>swiss(z.slice(0,10))+', '+z.slice(11)+' Uhr').join(' · ')
- el('slotUndo').hidden=!open
+function slotState(l){
+ const d=demos[l.id],when=z=>swiss(z.slice(0,10))+', '+z.slice(11)+' Uhr'
+ el('slotInfo').textContent=!d?'':d.gewaehlt?'Bereits gebucht: '+when(d.gewaehlt):(d.zurueck?'Zurückgezogen: ':'Zur Wahl gestellt: ')+d.zeiten.map(when).join(' · ')
+ el('slotUndo').hidden=!d||!!d.gewaehlt
  el('slotUndo').textContent=d?.zurueck?'Vorschläge wiederherstellen':'Vorschläge zurückziehen'
 }
-function showSlots(r){
- el('slotBox').hidden=!r[5]||!salesReady||!active(r)
- el('slotBox').open=stage(r)==='interest'
+function showSlots(l,open){
+ el('slotBox').hidden=!ready||!active(l)
+ el('slotBox').open=!!open
  el('slotError').textContent=''
- let n=1
+ let next=shift(day(),1)
  for(const {date,at} of slotRows){
-  do n++; while([0,6].includes(new Date(addDays(n)+'T00:00:00Z').getUTCDay()))
-  date.min=day();date.max=addDays(89);date.value=addDays(n);at.value=''
+  next=workday(shift(next,1))
+  date.min=day();date.max=shift(day(),89);date.value=next;at.value=''
  }
- slotState(r)
+ slotState(l)
 }
-async function slotCall(r,params,done){
- const buttons=[el('slotLink'),el('slotUndo'),el('mailBack')]
+async function slotCall(l,params,done){
+ if(saving)return
+ saving=true
+ const buttons=[el('slotLink'),el('slotUndo')]
  buttons.forEach(b=>b.disabled=true)
  el('slotError').textContent='Speichert …'
  try{
-  const result=await api({p_token:token,p_id:r[0],...params},'studio_demo')
-  if(mailLead!==r)return
+  const result=await api({p_id:l.id,...params},'studio_demo')
   if(!result?.ok){
    el('slotError').textContent=result?.gebucht?'Der Kunde hat bereits gebucht.':result?.belegt?'Eine dieser Zeiten ist im Team schon mit einer Demo belegt.':result?.invalid?'Bitte Zeiten in den nächsten 90 Tagen wählen.':'Sitzung abgelaufen. Bitte neu anmelden.'
    return
   }
   el('slotError').textContent=''
-  done(result)
-  slotState(r)
+  done(result);slotState(l)
  }catch{el('slotError').textContent='Verbindung unterbrochen. Bitte nochmals versuchen.'}
- finally{buttons.forEach(b=>b.disabled=false)}
+ finally{saving=false;buttons.forEach(b=>b.disabled=false)}
 }
 el('slotLink').onclick=()=>{
- const r=mailLead,slots=[...new Set(slotRows.filter(s=>s.date.value&&s.at.value).map(s=>s.date.value+'T'+s.at.value))].sort()
+ const l=mailLead,slots=[...new Set(slotRows.filter(s=>s.date.value&&s.at.value).map(s=>s.date.value+'T'+s.at.value))].sort()
  if(!slots.length){el('slotError').textContent='Bitte mindestens eine Uhrzeit eintragen.';slotRows[0].at.focus();return}
  if(slots.some(z=>utcStamp(...z.split('T'))<=new Date())){el('slotError').textContent='Eine Zeit liegt in der Vergangenheit.';return}
- return slotCall(r,{p_aktion:'anbieten',p_zeiten:slots},result=>{
-  demos[r[0]]={zeiten:slots,gewaehlt:null,zurueck:false}
+ return slotCall(l,{p_aktion:'anbieten',p_zeiten:slots},result=>{
+  demos[l.id]={zeiten:slots,gewaehlt:null,zurueck:false}
   insertLink('https://prometheus.coach/termin/#'+result.code)
-  el('slotError').textContent='✓ Link steht in der Mail.'
+  el('slotError').textContent='Der Link steht in der Mail.'
  })
 }
 el('slotUndo').onclick=()=>{
- const r=mailLead,d=demos[r[0]]
- return slotCall(r,{p_aktion:d.zurueck?'wiederherstellen':'zurueckziehen'},()=>{d.zurueck=!d.zurueck})
-}
-function followUpDate(){
- const d=new Date(addDays(5)+'T00:00:00Z'),weekday=d.getUTCDay()
- return addDays(5+(weekday===6?2:weekday===0?1:0))
-}
-function askSent(){
- const r=mailLead
- if(!r?.[5]||!salesReady)return
- const plan=el('mailFollow'),date=followUpDate()
- plan.replaceChildren()
- if(active(r)){
-  // A step that is already planned stays the default.
-  if(r[7]?.aktion&&due(r)>=day())plan.add(new Option('Geplant lassen: '+r[7].aktion+' am '+swiss(due(r)),''))
-  plan.add(new Option('Nachfassen am '+swiss(date),date))
- }else plan.add(new Option('Nur im Verlauf festhalten',''))
- el('sentError').textContent=''
- el('mailSent').hidden=false
- el('mailSent').scrollIntoView?.({block:'nearest'})
-}
-el('sentNo').onclick=()=>{el('mailSent').hidden=true}
-el('sentYes').onclick=async()=>{
- const r=mailLead
- if(sending||!r)return
- sending=true
- const before=r[7]||{},phaseBefore=stage(r)
- const phase=phaseBefore||'contact',date=el('mailFollow').value
- const data=date?{...before,aktion:phase==='offer'?'Offerte nachfassen':'Mail nachfassen',datum:date,zeit:''}:before
- const buttons=[el('sentYes'),el('sentNo'),el('mailBack')]
- buttons.forEach(b=>b.disabled=true)
- el('sentError').textContent='Speichert …'
- try{
-  const result=await api({p_token:token,p_id:r[0],p_revision:r[8],p_daten:data,p_phase:phase,
-   p_notiz:'Mail gesendet: '+el('mailSubject').value.trim()+'\nAn: '+el('mailTo').value.trim().slice(0,254),
-   p_monat:r[9]?.monthly??null,p_frist:r[9]?.deadline||null},'studio_sales')
-  if(!result?.ok){
-   el('sentError').textContent=result?.conflict?'Zwischenzeitlich geändert. Bitte Seite neu laden und im Verlauf nachtragen.':result?.invalid?'Bitte Angaben prüfen.':'Sitzung abgelaufen. Bitte neu anmelden und im Verlauf nachtragen.'
-   return
-  }
-  // The mail can be opened from an unsaved conversation. Keep what was typed there.
-  if(dialog.open&&current===r){
-   const clean=original===snapshot(),f=notes.elements
-   if(f.aktion.value===(before.aktion||'')&&f.datum.value===(before.datum||'')){
-    f.aktion.value=data.aktion||''
-    f.datum.value=data.datum||''
-    if(date)f.zeit.value=''
-   }
-   if(el('phase').value===phaseBefore)el('phase').value=phase
-   refreshSteps()
-   showLog(result.sales.log||[])
-   if(clean)original=snapshot()
-  }
-  r[7]=data;r[8]=result.revision;r[9]=result.sales
-  selectedLane=laneOf(r)
-  el('mailbox').close()
-  render()
-  el('status').textContent='✓ Mail an '+r[1]+' festgehalten'+(date?' · Nachfassen am '+swiss(date):'')
- }catch{el('sentError').textContent='Speichern unklar. Bitte Verbindung prüfen.'}
- finally{sending=false;buttons.forEach(b=>b.disabled=false)}
+ const l=mailLead,d=demos[l.id]
+ return slotCall(l,{p_aktion:d.zurueck?'wiederherstellen':'zurueckziehen'},()=>{d.zurueck=!d.zurueck})
 }
 
-resumeSession().finally(()=>{
- el('sessionStatus').hidden=true
- if(el('app').hidden){
-  el('photos').hidden=false
-  el('login').hidden=false
- }
-})
+/* Session. It belongs to this tab, the server decides when it ends. */
+const accessKey='prometheus.sales.session',draftKey='prometheus.sales.draft'
+let leaving=false
+const keep=(key,value)=>{try{value?sessionStorage.setItem(key,JSON.stringify(value)):sessionStorage.removeItem(key)}catch{}}
+const kept=key=>{try{return JSON.parse(sessionStorage.getItem(key))}catch{return null}}
+const draftOf=()=>({account,id:current.id,outcome,fields:Object.fromEntries(['note','reason','monthly','trial','step','date','time','deadline','phase'].map(id=>[id,el(id).value])),facts:Object.fromEntries(factFields.map(n=>[n,fact(n).value]))})
+// Typed text survives an expired session and returns after signing in.
+const keepDraft=()=>keep(draftKey,draftOf())
+function expired(){leaving=true;keep(accessKey,null);location.reload()}
+el('logout').onclick=async()=>{keep(accessKey,null);keep(draftKey,null);leaving=true;try{await api({p_ende:true})}finally{location.reload()}}
+el('eye').onclick=()=>{
+ const show=el('pw').type==='password'
+ el('pw').type=show?'text':'password'
+ el('eye').setAttribute('aria-pressed',String(show))
+ el('eye').setAttribute('aria-label',show?'Passwort ausblenden':'Passwort anzeigen')
+}
+el('contract').onclick=async()=>{
+ el('menu').open=false
+ try{
+  const result=await api({},'studio_vertragsentwurf')
+  if(!result?.docx)throw Error()
+  download(new Blob([Uint8Array.from(atob(result.docx),c=>c.charCodeAt(0))],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),'Vertriebsvertrag_CB-Sports-Consulting_Entwurf.docx')
+ }catch{el('notice').textContent='Der Vertragsentwurf konnte nicht geladen werden.'}
+}
+document.addEventListener('click',e=>{if(!el('menu').contains(e.target))el('menu').open=false})
+function attachClub(l){const c=clubs.get(l.id);if(c)l.club=l.contact=c;return l}
+async function signIn(ticket){
+ const submit=el('login').querySelector('[type=submit]'),say=text=>{el('loginError').textContent=text}
+ submit.disabled=true;say('')
+ token=''
+ try{
+  account=el('account').value;isSeverin=account==='severin'
+  if(ticket)token=ticket
+  const result=ticket?await api({}):await api({p_pass:el('pw').value},isSeverin?'studio_severin':'studio_web')
+  if(!result?.token){
+   token='';keep(accessKey,null)
+   say(ticket?'Sitzung abgelaufen. Bitte neu anmelden.':result?.pause?'Zu viele Versuche. Bitte in zehn Minuten erneut versuchen.':'Bitte Passwort prüfen.')
+   return
+  }
+  token=result.token
+  const [sales,directory]=await Promise.all([api({},'studio_sales').catch(()=>null),isSeverin?api({},'studio_vereine').catch(()=>null):null])
+  ready=!!sales?.ok
+  clubs=new Map(Object.entries(directory?.vereine||{}))
+  leads=(result.liste||[]).map(fromRow).map(attachClub)
+  for(const l of leads)if(l.own)l.sales=sales?.sales?.[l.id]||null
+  for(const k of directory?.team||[]){
+   const club=clubs.get(k.verein)
+   if(club)club.teamLead=k
+   leads.push({id:'team-'+k.id,name:k.name,ort:k.ort||'',kanton:'',own:false,tags:[],data:{},sales:{phase:k.phase},team:k,club})
+  }
+  el('notice').textContent=!ready?'Der Vertrieb ist gerade nicht verfügbar. Du kannst nur lesen.':isSeverin&&!directory?.ok?'Die Vereine sind gerade nicht verfügbar. Bitte später neu laden.':''
+  const page=new URL(location.href)
+  if(page.searchParams.has('konto')&&page.searchParams.get('konto')!==account){page.searchParams.set('konto',account);history.replaceState(history.state,'',page)}
+  keep(accessKey,{account,token})
+  el('who').textContent=isSeverin?'Severin':'Christian'
+  el('contract').hidden=isSeverin
+  el('pw').value='';el('login').hidden=true;el('app').hidden=false
+  fillFilters()
+  render()
+  const draft=kept(draftKey)
+  if(draft?.account===account&&byId(draft.id)?.own){openLead(byId(draft.id),draft);el('logError').textContent='Deine Eingaben sind noch da. Bitte nochmals speichern.'}
+  keep(draftKey,null)
+  loadContacts();syncDemos()
+ }catch{token='';say('Verbindung fehlgeschlagen. Bitte erneut versuchen.')}
+ finally{submit.disabled=false}
+}
+el('login').onsubmit=e=>{e.preventDefault();return signIn()}
+el('phase').replaceChildren(...Object.entries(phases).filter(([k])=>k!=='waiting').map(([k,n])=>new Option(n,k)))
+async function resume(){
+ const wanted=new URLSearchParams(location.search).get('konto'),old=kept(accessKey)
+ if(wanted==='severin')el('account').value='severin'
+ if(typeof old?.token!=='string'||!old.token||!['chris','severin'].includes(old.account)||wanted&&wanted!==old.account)return
+ el('account').value=old.account
+ await signIn(old.token)
+}
+resume().finally(()=>{el('boot').hidden=true;if(el('app').hidden)el('login').hidden=false})
