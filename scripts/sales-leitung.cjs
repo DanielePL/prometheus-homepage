@@ -10,7 +10,7 @@ w.fetch=async(url,o)=>{
  const m=url.split('/').pop(),p=JSON.parse(o.body);assert.equal(p.p_token,ticket);assert.equal(p.p_pass,undefined);let d
  if(m==='studio_web')d={token:ticket,liste:[['1','Frei','Bern','BE',false,false,[]],['a','Karte a','Bern','',true,false,[]]]}
  else if(m==='studio_vereine')d={ok:true,vereine:{},team:[]}
- else if(m==='studio_alle')d={ok:true,kopie:'kopie@example.org',team:[card('a','Daniele','contact'),card('b','Severin','offer'),card('c','Chloé','')]}
+ else if(m==='studio_alle')d={ok:true,kopie:'kopie@example.org',team:[card('a','Daniele','contact',{selbst:false}),card('b','Severin','offer'),card('c','Chloé','')]}
  else if(m==='studio_team'){saved.push(p);d={ok:true,revision:'n',sales:{phase:p.p_phase,monthly:p.p_monat,log:[]}}}
  else if(m==='studio_demo')d={ok:true,demos:{}}
  else d={ok:true,sales:{}}
@@ -22,7 +22,7 @@ w.fetch=async(url,o)=>{
  assert.equal(w.location.hash,'');assert.equal(w.location.search,'?konto=daniele');assert(!id('app').hidden);assert.equal(id('user').textContent,'Daniele')
  // Own deals appear once. Untouched contacts of others stay in the list.
  assert.equal(all('.entry').length,4);assert.equal(all('.deal').length,2);assert.match(id('lead-team-b').textContent,/Severin/);assert.doesNotMatch(id('lead-team-a').textContent,/Daniele/)
- assert(!id('who').hidden);id('who').value='Chloé';id('who').onchange();assert.equal(all('.deal').length,1);assert.match(all('.lane')[0].textContent,/Karte c/)
+ assert(!id('who').hidden);assert.deepEqual(Array.from(id('who').options,o=>o.text),['Alle Personen','Daniele','Severin','Chloé']);id('who').value='Chloé';id('who').onchange();assert.equal(all('.deal').length,1);assert.match(all('.lane')[0].textContent,/Karte c/)
  id('who').value='Daniele';id('who').onchange();assert.equal(all('.deal').length,1);id('who').value='';id('who').onchange()
  id('lead-team-b').click();Array.from(all('#contactBar button')).find(b=>b.textContent==='Mail').click();await settle()
  assert.equal(id('mailTo').value,'b@example.org');assert.match(id('mailBody').value,/Daniele Pauli\nGründer\nPeakforce GmbH/);assert(id('slotBox').hidden);assert.match(id('copyInfo').textContent,/Severin/)

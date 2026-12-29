@@ -62,7 +62,7 @@ let leads=[],clubs=new Map(),demos={},demosLoaded=false,view='pipeline',lane=0,l
 const byId=id=>leads.find(l=>l.id===id)
 const phaseOf=l=>l.sales?.phase??(l.tags.includes('kontakt')?'contact':'')
 // The sales lead sees everybody's cards and can narrow them to one person.
-const led=l=>l.team&&!l.team.selbst?l.team.leitung:''
+const led=l=>l.team&&!l.team.selbst&&!(isLead&&l.team.leitung==='Daniele')?l.team.leitung:''
 const mine=l=>l.own&&(el('who').value?(led(l)||'Daniele')===el('who').value:!isLead||!led(l)||phaseOf(l)!=='')
 const canMail=l=>l.own&&(!l.team||isLead)
 const phoneOf=l=>((l.contact||l.club)?.telefon||'').trim()
