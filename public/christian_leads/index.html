@@ -308,10 +308,23 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
  .clubBoard.pipeline.withTeam .lane:nth-child(n+7){grid-column:span 2}
  .clubBoard.pipeline.withTeam .lane h2{flex-wrap:wrap}
 }
+#teamDialog{width:min(94vw,540px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:none;border-radius:20px;padding:clamp(16px,4vw,25px);color:#152237;overflow-wrap:anywhere}
+#teamDialog::backdrop{background:#101f36a8}
+#teamDialog h2{margin:0;line-height:1.2}
+#teamProduct{color:#48617e;font-size:1rem}
+#teamContent dt{font-size:.92rem;font-weight:700;color:#47627f;margin-top:16px}
+#teamContent dd{margin:4px 0;font-size:1.08rem}
+#teamDialog form{margin:18px 0 0;max-width:none;padding:0}
+#teamDialog button{width:100%;min-height:46px;background:#193452;color:white}
+#list button.teamCard{text-align:left;width:100%;font-size:1rem;font-weight:450}
+#list button.teamCard:hover{border-color:#6588af}
+#list button.teamCard:focus-visible{outline:3px solid #2564b4;outline-offset:2px}
+#list button.teamCard>span:last-child{font-weight:650;color:#234e7e}
 </style>
-<div id="photos" aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
+<div id="photos" hidden aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
-<form id="login"><img src="/christian_leads/coach-white.png" alt="Prometheus" width="600" height="110"><h1>Prometheus Sales</h1>
+<p id="sessionStatus" role="status">Sitzung wird geprüft …</p>
+<form id="login" hidden><img src="/christian_leads/coach-white.png" alt="Prometheus" width="600" height="110"><h1>Prometheus Sales</h1>
 <label for="account">Zugang</label>
 <select id="account" autocomplete="username"><option value="chris">Chris</option><option value="severin">Severin</option></select>
 <label for="pw">Passwort</label>
@@ -357,6 +370,13 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 </section>
 <p id="info"></p><div id="list"></div><button id="more">Weitere anzeigen</button>
 </main>
+<dialog id="teamDialog" aria-labelledby="teamTitle">
+<h2 id="teamTitle"></h2>
+<p id="teamProduct"></p>
+<dl id="teamContent"></dl>
+<div id="teamProfile"></div>
+<form method="dialog"><button autofocus>Schliessen</button></form>
+</dialog>
 <dialog id="talk" aria-labelledby="gymTitle">
 <form id="notes">
 <h2 id="gymTitle" tabindex="-1" autofocus></h2>
@@ -408,5 +428,5 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <small role="status" id="copyInfo"></small>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=team878"></script>
+<script src="/christian_leads/app.js?v=session880"></script>
 </html>

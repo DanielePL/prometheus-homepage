@@ -188,15 +188,34 @@ notes.onsubmit=async e=>{
  finally{busy=false;controls.forEach(c=>c.disabled=false)}
 }
 
+function openTeamLead(r){
+ const k=r.shared,details=el('teamContent')
+ el('teamTitle').textContent=k.name
+ el('teamProduct').textContent=[k.produkt,k.ort,phaseLabel(r)].filter(Boolean).join(' · ')
+ details.replaceChildren()
+ for(const [label,value] of [['Zuständig',k.leitung],['Gesprächsstand',k.stand],
+   ['Nächster Schritt',k.aktion],['Zeitraum',k.zeitraum]]){
+  if(value)details.append(make('dt',label),make('dd',value))
+ }
+ const profile=el('teamProfile')
+ profile.replaceChildren()
+ if(k.verein&&clubs.has(k.verein))profile.append(clubFile([k.verein]))
+ el('teamDialog').showModal()
+ el('teamDialog').scrollTop=0
+}
 function teamCard(r){
  const k=r.shared
- const box=make('article','')
+ const box=make('button','')
+ box.type='button'
+ box.setAttribute('aria-haspopup','dialog')
  box.className='lead teamCard'
  box.id='row-'+r[0]
  box.append(make('small',k.produkt+' · '+k.leitung),make('strong',k.name),
   make('small',[k.ort,phaseLabel(r)].filter(Boolean).join(' · ')),
   make('span',k.stand),make('span',k.aktion))
  if(k.zeitraum)box.append(make('time',k.zeitraum))
+ box.append(make('span','Details anzeigen ›'))
+ box.onclick=()=>openTeamLead(r)
  return box
 }
 function card(r){
@@ -523,7 +542,11 @@ function clubCard(r){
  const action=make('button',r[5]?'Verlauf und nächste Aufgabe':'In meine Kontakte übernehmen')
  action.type='button'
  if(c.teamLead&&!r[5]){
-  item.append(make('strong','Zuständig · '+c.teamLead.leitung))
+  const shared=team.find(row=>row.shared===c.teamLead)
+  action.textContent='Details anzeigen · '+c.teamLead.leitung
+  action.setAttribute('aria-haspopup','dialog')
+  action.onclick=()=>openTeamLead(shared)
+  item.append(action)
   return item
  }
  action.disabled=!salesReady
@@ -795,7 +818,7 @@ async function signIn(ticket){
  finally{button.disabled=false;el('account').disabled=false}
 }
 
-function resumeSession(){
+async function resumeSession(){
  let previous
  try{previous=JSON.parse(sessionStorage.getItem(accessKey))}catch{return}
  if(!previous||typeof previous.token!=='string'||!previous.token)return
@@ -1153,4 +1176,10 @@ el('mailForm').onsubmit=e=>{
  location.href='mailto:'+recipient+'?subject='+encodeURIComponent(el('mailSubject').value)+'&body='+encodeURIComponent(body)
 }
 
-resumeSession()
+resumeSession().finally(()=>{
+ el('sessionStatus').hidden=true
+ if(el('app').hidden){
+  el('photos').hidden=false
+  el('login').hidden=false
+ }
+})

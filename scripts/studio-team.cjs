@@ -42,6 +42,9 @@ w.fetch=async (url,options)=>{
 }
 ;(async()=>{
  w.eval(read('app.js'))
+ assert(id('login').hidden&&id('photos').hidden&&id('app').hidden)
+ await ready()
+ assert(!id('login').hidden&&id('sessionStatus').hidden)
  assert.equal(id('account').value,'severin')
  id('pw').value='fixture'
  await id('login').onsubmit({preventDefault(){},target:id('login')})
@@ -53,7 +56,14 @@ w.fetch=async (url,options)=>{
  assert.equal(id('salesArea').hasAttribute('hidden'),false)
  assert.deepEqual(Array.from(w.document.querySelectorAll('nav button'),b=>b.textContent),['Home','Vereine','Heute','Übersicht'])
  assert.equal(w.document.querySelectorAll('.lead').length,2)
- assert.equal(w.document.querySelectorAll('button.lead').length,1)
+ assert.equal(w.document.querySelectorAll('button.lead').length,2)
+ w.document.querySelector('.teamCard').click()
+ assert(id('teamDialog').open)
+ assert.equal(id('teamTitle').textContent,'QA Partner')
+ assert.match(id('teamContent').textContent,/Noch offen/)
+ assert.match(id('teamContent').textContent,/Rückmeldung prüfen/)
+ assert.equal(id('teamDialog').querySelectorAll('input,textarea').length,0)
+ id('teamDialog').close()
  assert.match(w.document.querySelector('.teamCard').textContent,/QA Partner/)
  assert.match(w.document.querySelector('.teamCard').closest('section').textContent,/Antwort ausstehend/)
  assert.match(id('list').textContent,/Bestehender Verein/)

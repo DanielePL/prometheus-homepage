@@ -10,6 +10,12 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Sales Team · Teamkarten öffnen
+- ✅ 2026-12-29, Codex (lokal, Testdaten). Karte auf Home und in der Liste öffnen, Zuständigkeit und nächsten Schritt prüfen, Dialog schliessen.
+
+### 2026-12-29 · Sales Team · Start beim Neuladen
+- ✅ 2026-12-29, Codex (lokal, Chromium). Langsame Sitzungsprüfung mit gültiger und abgelaufener Sitzung sowie Abmeldung. Anmeldeformular und Fotos bleiben bis zum Ergebnis verborgen.
+
 ### 2026-12-29 · Sales Team · Sitzung
 - ✅ 2026-12-29, Codex (Chromium). Reload mit bestehender Sitzung, abgelaufene Sitzung und Abmeldung untersucht. Das Passwort wird nur zur Anmeldung übertragen.
 
