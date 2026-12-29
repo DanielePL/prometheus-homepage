@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Sales Team · Bestehende Akquisen
+- ✅ 2026-12-29, Codex (lokal, Testdaten). Persönliche und freigegebene Karten, ausstehende Antwort, Wechsel zum Studiovertrieb und Suche geprüft.
+
 ### 2026-12-29 · Sales Team · Home
 - ✅ 2026-12-29, Codex (lokal, Testdaten). Vereinsboard direkt nach Login, belegte Karten nach Phase, Wiedervorlage, Wechsel zur Vereinsliste, Übernahme und getrennte Studioansicht geprüft.
 

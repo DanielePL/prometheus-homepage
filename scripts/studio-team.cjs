@@ -31,7 +31,8 @@ w.fetch=async (url,options)=>{
   if(method==='studio_severin')list.push(['3','Testclub','Bern','BE',false,false,[]],
    ['4','Bestehender Verein','Bern','BE',false,true,[],{aktion:'Demo nachfassen',datum:'2026-01-16'},'v1'])
   data={token:'qa',liste:list}
- }else if(method==='studio_vereine')data={ok:true,vereine:{'3':club,'4':{...club,sport:'Fussball'}}}
+ }else if(method==='studio_vereine')data={ok:true,vereine:{'3':club,'4':{...club,sport:'Fussball'}},
+   team:[{id:'5',name:'QA Partner',phase:'waiting',leitung:'Testleitung',stand:'Noch offen',aktion:'Rückmeldung prüfen',produkt:'Enterprise'}]}
  else if(method==='studio_profil')data=await contact
  else if(method==='studio_sales')data={ok:true,sales:{'4':{phase:'demo'}}}
  else if(params.p_wahl&&params.p_id==='3')data={ok:true,revision:'verein',daten:{aktion:'Sportleitung anrufen',datum:'2027-01-08'}}
@@ -47,7 +48,10 @@ w.fetch=async (url,options)=>{
  assert.equal(loginMethod,'studio_severin')
  assert.equal(id('salesArea').hasAttribute('hidden'),false)
  assert.deepEqual(Array.from(w.document.querySelectorAll('nav button'),b=>b.textContent),['Home','Vereine','Heute','Übersicht'])
- assert.equal(w.document.querySelectorAll('.lead').length,1)
+ assert.equal(w.document.querySelectorAll('.lead').length,2)
+ assert.equal(w.document.querySelectorAll('button.lead').length,1)
+ assert.match(w.document.querySelector('.teamCard').textContent,/QA Partner/)
+ assert.match(w.document.querySelector('.teamCard').closest('section').textContent,/Antwort ausstehend/)
  assert.match(id('list').textContent,/Bestehender Verein/)
  assert.match(id('list').textContent,/Demo nachfassen/)
  assert.match(id('list').textContent,/16.01.2026/)
@@ -67,7 +71,7 @@ w.fetch=async (url,options)=>{
  await id('list').querySelector('button').onclick()
  assert.match(id('list').textContent,/Sportleitung anrufen · 08.01.2027/)
  tab(0)
- assert.equal(w.document.querySelectorAll('.lead').length,2)
+ assert.equal(w.document.querySelectorAll('.lead').length,3)
  assert.match(id('list').textContent,/Testclub/)
  assert.doesNotMatch(id('list').textContent,/Teststudio/)
  tab(1)

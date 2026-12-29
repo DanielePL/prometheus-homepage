@@ -188,7 +188,19 @@ notes.onsubmit=async e=>{
  finally{busy=false;controls.forEach(c=>c.disabled=false)}
 }
 
+function teamCard(r){
+ const k=r.shared
+ const box=make('article','')
+ box.className='lead teamCard'
+ box.id='row-'+r[0]
+ box.append(make('small',k.produkt+' · '+k.leitung),make('strong',k.name),
+  make('small',[k.ort,phaseLabel(r)].filter(Boolean).join(' · ')),
+  make('span',k.stand),make('span',k.aktion))
+ if(k.zeitraum)box.append(make('time',k.zeitraum))
+ return box
+}
 function card(r){
+ if(r.shared)return teamCard(r)
  const item=make('article','')
  item.id='row-'+r[0]
  const button=make('button',''),title=make('span',r[1])
@@ -338,6 +350,7 @@ function pipeline(found){
   const amount=leads.reduce((sum,r)=>sum+(r[9]?.monthly||0),0)
   if(!clubsBoard||amount)lane.append(make('small',money(amount)+' / Monat'))
   for(const r of leads){
+   if(r.shared){lane.append(teamCard(r));continue}
    const b=make('button','')
    b.className='lead'
    b.id='row-'+r[0]
@@ -365,10 +378,12 @@ function pipeline(found){
 }
 // Das Clubverzeichnis und eine Übernahme sind zwei verschiedene Dinge.
 // Erst eine ausdrückliche Auswahl erzeugt eine Zeile in der persönlichen Pipeline.
-let clubs=new Map(),sportFilter=''
+let clubs=new Map(),sportFilter='',team=[]
 const clubArea=()=>clubs.size>0&&el('salesArea').value==='clubs'
 function contacts(){
- return rows.filter(r=>r[5]&&(!clubs.size||clubs.has(r[0])===clubArea()))
+ const own=rows.filter(r=>r[5]&&(!clubs.size||clubs.has(r[0])===clubArea()))
+ if(!clubArea()||tab===3)return own
+ return own.concat(team)
 }
 function updateArea(){
  const listTab=tabs[2]
@@ -388,12 +403,25 @@ el('addClub').onclick=()=>{
 }
 function loadClubs(response){
  clubs=new Map(Object.entries(response?.vereine||{}))
+ team=(response.team||[]).map(k=>{
+  const r=['team-'+k.id,k.name,k.ort,'',false,false,[],{aktion:k.aktion},null,{phase:k.phase}]
+  r.shared=k
+  if(k.verein&&clubs.has(k.verein))clubs.get(k.verein).teamLead=k
+  return r
+ })
+ if(team.some(r=>stage(r)==='waiting')){
+  lanes.splice(4,0,['Antwort ausstehend',['waiting'],'#916314'])
+  el('stageFilter').add(new Option('Antwort ausstehend','waiting'))
+  document.body.classList.add('withTeam')
+ }
  if(clubs.size)updateArea()
  const leagues=[...new Set([...clubs.values()].flatMap(c=>c.ligen))].sort((a,b)=>a.localeCompare(b,'de-CH',{numeric:true}))
  el('competition').replaceChildren(new Option('Alle Ligen',''))
  for(const league of leagues)el('competition').add(new Option(league,league))
 }
 function phaseLabel(r){
+ if(r.shared&&stage(r)==='booked')return 'Präsentation geplant'
+ if(r.shared&&stage(r)==='waiting')return 'Antwort ausstehend'
  return clubs.has(r[0])&&!stage(r)?'Kontaktverlauf prüfen':phases[stage(r)]
 }
 function clubLabel(r){
@@ -479,7 +507,8 @@ function clubCard(r){
   if(filters.due[1](r,day()))next.className='clubDue'
   item.append(next)
  }
- if(c.bestandskontakt)item.append(make('p',c.bestandskontakt))
+ if(c.teamLead)item.append(make('p',c.teamLead.produkt+' · '+c.teamLead.stand))
+ else if(c.bestandskontakt)item.append(make('p',c.bestandskontakt))
  for(const job of ['Head Coach','Athletik','Sportleitung','Geschäftsleitung']){
   const persons=c.personen.filter(p=>p.rolle===job)
   if(!persons.length)continue
@@ -492,6 +521,10 @@ function clubCard(r){
  item.append(clubFile(r))
  const action=make('button',r[5]?'Verlauf und nächste Aufgabe':'In meine Kontakte übernehmen')
  action.type='button'
+ if(c.teamLead&&!r[5]){
+  item.append(make('strong','Zuständig · '+c.teamLead.leitung))
+  return item
+ }
  action.disabled=!salesReady
  action.onclick=async()=>{
   if(r[5]){edit(r);return}
@@ -580,7 +613,7 @@ function render(){
  document.body.classList.toggle('clubBoard',tab===2&&clubArea())
  el('search').closest('aside')?.classList.toggle('clubHead',tab===5)
  if(clubs.size){
-  const suffix=clubArea()?'Vereine':'Studios'
+  const suffix=clubArea()?(team.length&&tab===2?'Vereine & Enterprise':'Vereine'):'Studios'
   if(tab>=2&&tab<=4)el('heading').textContent=['Pipeline','Heute','Übersicht'][tab-2]+' · '+suffix
   const todayISO=day()
   for(const opt of el('salesArea').options){
@@ -601,13 +634,14 @@ function render(){
  if(q)found=found.filter(r=>{
   const fields=[r[1],r[2],r[3]]
   if(mine&&clubs.has(r[0]))fields.push(...clubs.get(r[0]).personen.map(p=>p.name))
+  if(r.shared)fields.push(r.shared.produkt,r.shared.leitung,r.shared.stand,r.shared.zeitraum)
   if(mine)fields.push(r[7]?.entscheid,r[7]?.aktion,r.contact?.person,r.contact?.telefon)
   const text=fold(fields.join(' '))
   return q.split(/\s+/).every(word=>text.includes(word))
  })
  Array.from(el('regions').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===(q?1:tab))))
  el('search').placeholder=mine?'Name, Studio oder Ort suchen':'Studio oder Ort suchen'
- if(clubArea())el('search').placeholder='Verein, Person oder Ort suchen'
+ if(clubArea())el('search').placeholder='Verein, Firma, Person oder Ort suchen'
  el('search').setAttribute('aria-label',el('search').placeholder)
  el('info').textContent=today?(found.length?'Heute und überfällig · '+found.length:'Heute ist nichts mehr fällig.'):(found.length?'Treffer · '+found.length:'Keine Treffer')
  const kanban=tab===2&&!asList&&salesReady&&(network.length>0||clubArea())
@@ -774,6 +808,7 @@ function board(network){
   b.textContent=name+' · '+network.filter(r=>test(r,t)).length
   b.setAttribute('aria-pressed',String(filter===key))
  }
+ if(network.some(r=>stage(r)==='waiting'))report.append(make('small','Antwort ausstehend · '+network.filter(r=>stage(r)==='waiting').length))
  const priority=r=>!active(r)?5:firstDate(r)&&firstDate(r)<=t?0:urgent(r)?1:due(r)?2:3
  return network.filter(r=>filters[filter][1](r,t)&&(selected==='*'||stage(r)===selected))
   .sort((a,b)=>priority(a)-priority(b)||(firstDate(a)||'9999').localeCompare(firstDate(b)||'9999'))

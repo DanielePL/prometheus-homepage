@@ -300,6 +300,14 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
  .clubBoard.pipeline #list:after{content:'';flex:0 0 max(13%,calc(100% - 345px))}
  .clubBoard #lanePicker{flex:1 0 100%;width:100%;font-size:1rem}
 }
+.teamCard{border:1px solid #d5dfe9;background:white;border-radius:14px;display:grid;gap:8px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
+.teamCard time{font-weight:650;color:#1c4d6c}
+@media(min-width:1100px){
+ .clubBoard.pipeline.withTeam #list{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .clubBoard.pipeline.withTeam .lane{grid-column:span 1}
+ .clubBoard.pipeline.withTeam .lane:nth-child(n+7){grid-column:span 2}
+ .clubBoard.pipeline.withTeam .lane h2{flex-wrap:wrap}
+}
 </style>
 <div id="photos" aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
@@ -400,5 +408,5 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <small role="status" id="copyInfo"></small>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=clubhome875"></script>
+<script src="/christian_leads/app.js?v=team877"></script>
 </html>
