@@ -42,14 +42,14 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  id('pw').value='fixture';await id('login').onsubmit({preventDefault(){}});await settle()
  assert.equal(loginMethod,'studio_severin');assert.equal(id('pw').value,'')
  assert.deepEqual(JSON.parse(w.sessionStorage.getItem('prometheus.sales.session')),{account:'severin',token:'qa'})
- // Today: overdue first, team leads visible.
- assert.match(id('content').textContent,/Überfällig1Alter VereinDemo nachfassen/)
- assert.match(id('content').textContent,/QA Partner/);assert.equal(id('dueCount').textContent,'1')
+ // The board opens first. The due filter leaves only what is late.
+ assert.equal(id('due').textContent,'Fällig 1');id('due').click();assert.equal(all('.deal').length,1);assert.match(all('.deal')[0].textContent,/Alter VereinDemo nachfassenSeit 16\.01\.2026/)
+ id('due').click();assert.equal(id('lead-team-5').draggable,false)
  id('lead-team-5').click();assert(id('log').hidden&&id('take').hidden);assert.match(id('next').textContent,/Testleitung.*Noch offen.*Rückmeldung/)
  id('leadClose').click()
- // Pipeline: six stages, shared lead under interest.
- go('pipeline');assert.deepEqual(all('.lane h3').map(h=>h.firstChild.textContent),['Kontakt','Interesse','Demo','Offerte','Testphase','Gewonnen'])
- assert.match(all('.lane')[1].textContent,/QA Partner/);assert.match(all('.lane')[2].textContent,/Alter Verein/)
+ // Pipeline: six columns, shared lead under interest.
+ go('pipeline');assert.deepEqual(all('.lane h3').map(h=>h.firstChild.textContent),['Neu','Kontakt','Interesse','Demo','Offerte','Testphase'])
+ assert.match(all('.lane')[2].textContent,/QA Partner/);assert.match(all('.lane')[3].textContent,/Alter Verein/)
  // Addresses: search by person, take over, no script links.
  go('directory');await settle()
  id('search').value='muster testliga';id('search').oninput();assert.equal(all('.row').length,2)
@@ -84,12 +84,26 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  id('date').value='2030-08-12';await submit();assert.match(id('logError').textContent,/nach dem Ende/)
  id('date').value='2030-08-02';id('monthly').value="1'190";await submit()
  assert.equal(saved.at(-1).p_monat,1190);assert.equal(saved.at(-1).p_daten.testende,'2030-08-11')
- go('pipeline');assert.match(all('.lane')[4].textContent,/Testclub/)
+ go('pipeline');assert.match(all('.lane')[5].textContent,/Testclub/)
  // Lost needs a reason and clears the plan. It can be taken up again.
  id('lead-3').click();press('Kein Interesse');assert(id('plan').hidden);await submit();assert.match(id('logError').textContent,/Grund/)
  id('reason').value='Preis';await submit();assert.equal(saved.at(-1).p_notiz,'Kein Interesse: Preis');assert.equal(saved.at(-1).p_daten.datum,'')
- assert.match(all('.parked details')[1].textContent,/Verloren · 1.*Testclub/)
- id('lead-3').click();press('Wieder aufnehmen');await submit();assert.equal(saved.at(-1).p_phase,'contact')
+ assert.match(all('.trays button')[2].textContent,/Verloren 1/);all('.trays button')[2].click();assert.match(id('content').textContent,/Testclub/)
+ id('lead-3').click();press('Wieder aufnehmen');await submit();assert.equal(saved.at(-1).p_phase,'contact');press('Zurück zur Pipeline')
+ // Dragging: saves at once with step and date, undo restores, own column is inert.
+ const drag=async(card,box)=>{
+  const fire=(node,type)=>{const e=new w.Event(type,{bubbles:true,cancelable:true});e.dataTransfer={setData(){}};node.dispatchEvent(e);return e}
+  fire(card,'dragstart');const over=fire(box,'dragover').defaultPrevented;if(over)fire(box,'drop');fire(card,'dragend');await settle();return over
+ }
+ let n=saved.length
+ assert.equal(await drag(id('lead-3'),all('.lane')[1]),false);assert.equal(await drag(id('lead-3'),all('.lane')[0]),false);assert.equal(saved.length,n)
+ assert(await drag(id('lead-3'),all('.lane')[4]));assert.equal(saved.at(-1).p_phase,'offer');assert.equal(saved.at(-1).p_daten.aktion,'Offerte nachfassen');assert(saved.at(-1).p_daten.datum>today);assert.match(all('.lane')[4].textContent,/Testclub/)
+ press('Rückgängig');await settle();assert.equal(saved.at(-1).p_phase,'contact');assert.match(all('.lane')[1].textContent,/Testclub/)
+ // Demo and loss need details, so the panel opens and nothing is saved yet.
+ n=saved.length;await drag(id('lead-3'),all('.lane')[3]);assert(id('lead').open);assert.equal(id('step').value,'Demo durchführen');assert.equal(saved.length,n)
+ w.confirm=()=>true;id('leadClose').click();await drag(id('lead-3'),all('.trays button')[2]);assert(!id('reasonRow').hidden);id('leadClose').click();assert.equal(saved.length,n)
+ // A refused move leaves the card where it was.
+ answer={conflict:true};await drag(id('lead-3'),all('.lane')[4]);assert.match(id('notice').textContent,/inzwischen geändert/);assert.match(all('.lane')[1].textContent,/Testclub/)
  // Unknown stored answers stay untouched.
  id('lead-4').click();press('Offerte gesendet');await submit();assert.equal(saved.at(-1).p_daten.druck,'9')
  // Mail: every template formal and informal, own edits are protected.
@@ -119,13 +133,14 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  visible(true);await ping()
  demoList={3:{zeiten:demoCalls[0].p_zeiten,gewaehlt:'2030-03-04T10:00',zurueck:false,revision:'kunde',daten:{aktion:'Demo durchführen',datum:'2030-03-04',zeit:'10:00'},sales:{phase:'booked',log:[]}}}
  await ping();visible(false)
- assert.match(id('toast').textContent,/Demo gebucht: Testclub/);assert.match(all('.lane')[2].textContent,/Vom Kunden gebucht/)
+ assert.match(id('toast').textContent,/Demo gebucht: Testclub/);assert.match(all('.lane')[3].textContent,/Vom Kunden gebucht/)
  // Typed text survives an expired session.
  id('lead-4').click();id('note').value='Nicht verlieren';answer='expired';await submit()
  const draft=JSON.parse(w.sessionStorage.getItem('prometheus.sales.draft'));assert.equal(draft.fields.note,'Nicht verlieren');assert.equal(w.sessionStorage.getItem('prometheus.sales.session'),null)
  id('pw').value='fixture';await id('login').onsubmit({preventDefault(){}});await settle();assert(id('lead').open);assert.equal(id('note').value,'Nicht verlieren')
  id('leadClose').click()
- taken=true;go('directory');id('kind').value='';id('kind').oninput();id('search').value='teststudio';id('search').oninput();press('Übernehmen');await settle()
+ taken=true;w.document.querySelector('[data-view=pipeline]').click();n=saved.length
+ go('directory');id('kind').value='';id('kind').oninput();id('search').value='teststudio';id('search').oninput();press('Übernehmen');await settle()
  assert.match(id('notice').textContent,/vergeben/);assert.equal(all('.row').length,0)
  console.log('Sales Severin OK')
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>w.close())

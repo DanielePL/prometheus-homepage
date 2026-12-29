@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'self'; connect-src https://rzfqgjdnmbxsopeqfhth.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Prometheus Sales</title>
-<link rel="stylesheet" href="/christian_leads/sales.css?v=901">
+<link rel="stylesheet" href="/christian_leads/sales.css?v=902">
 </head>
 <body>
 <p id="boot" role="status">Wird geladen …</p>
@@ -27,7 +27,6 @@
 <header>
 <img src="/christian_leads/coach-white.png" alt="Prometheus" width="600" height="110">
 <nav aria-label="Bereiche">
-<button type="button" data-view="today">Heute<b id="dueCount" hidden></b></button>
 <button type="button" data-view="pipeline">Pipeline</button>
 <button type="button" data-view="directory">Adressen</button>
 </nav>
@@ -37,7 +36,7 @@
 </div></details>
 </header>
 <main>
-<div class="title"><h1 id="heading" tabindex="-1"></h1><p id="summary"></p></div>
+<div class="title"><h1 id="heading" tabindex="-1"></h1><p id="summary"></p><button type="button" id="due" hidden></button></div>
 <p id="notice" class="error" role="alert"></p>
 <section id="filters" aria-label="Adressen filtern" hidden>
 <input type="search" id="search" aria-label="Name, Ort oder Person suchen" placeholder="Name, Ort oder Person suchen">
@@ -54,7 +53,6 @@
 <dialog id="lead" aria-labelledby="leadName">
 <div class="top"><div><small id="leadKind"></small><h2 id="leadName" tabindex="-1" autofocus></h2><small id="leadPlace"></small></div>
 <button type="button" id="leadClose" class="quiet">Schliessen</button></div>
-<ol id="steps" aria-label="Stand"></ol>
 <div id="contactBar"></div>
 <div id="next"></div>
 <button type="button" id="take" class="main" hidden>In meine Pipeline</button>
@@ -117,6 +115,6 @@
 </dialog>
 
 <div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
-<script src="/christian_leads/app.js?v=901"></script>
+<script src="/christian_leads/app.js?v=902"></script>
 </body>
 </html>

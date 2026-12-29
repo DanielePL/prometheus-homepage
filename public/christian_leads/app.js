@@ -1,5 +1,5 @@
 'use strict'
-// Prometheus Sales. Three views (today, pipeline, addresses) and one lead panel.
+// Prometheus Sales. One board with cards, the address list and one lead panel.
 // All rules about ownership, phases and demo collisions live on the server.
 const el=id=>document.getElementById(id)
 const make=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
@@ -31,7 +31,9 @@ function utcStamp(date,at){
 }
 
 const phases={'':'Neu',contact:'Kontaktiert',interest:'Interesse',booked:'Demo geplant',demo:'Demo durchgeführt',offer:'Offerte gesendet',decision:'Entscheid ausstehend',trial:'Testphase läuft',won:'Gewonnen',lost:'Verloren',later:'Später',waiting:'Antwort ausstehend'}
-const lanes=[['Kontakt',['','contact']],['Interesse',['interest','waiting']],['Demo',['booked','demo']],['Offerte',['offer','decision']],['Testphase',['trial']],['Gewonnen',['won']]]
+// Columns: [name, phases shown, what dropping a card here means].
+const lanes=[['Neu',[''],''],['Kontakt',['contact'],'again'],['Interesse',['interest','waiting'],'interest'],['Demo',['booked','demo'],'booked'],['Offerte',['offer','decision'],'offer'],['Testphase',['trial'],'trial']]
+const trays=[['Gewonnen','won'],['Später','later'],['Verloren','lost']]
 // One tap on what happened sets phase, next step and date.
 // [label, phase, next step, days ahead]. A missing phase keeps the current one.
 const outcomes={
@@ -56,7 +58,7 @@ const choices={'':['none','interest','booked','later','lost'],contact:['none','i
  trial:['won','check','lost'],won:[],lost:['again'],later:['again','none','booked','lost']}
 
 let token='',account='',isSeverin=false,ready=false,saving=false
-let leads=[],clubs=new Map(),demos={},demosLoaded=false,view='today',lane=0,limit=60
+let leads=[],clubs=new Map(),demos={},demosLoaded=false,view='pipeline',lane=0,limit=60,onlyDue=false,tray='',dragged=null
 const byId=id=>leads.find(l=>l.id===id)
 const phaseOf=l=>l.sales?.phase??(l.tags.includes('kontakt')?'contact':'')
 const mine=l=>l.own||!!l.team
@@ -132,70 +134,104 @@ function suggestions(){
   .sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name,'de-CH')).slice(0,5).map(([,l])=>l)
 }
 const undone='Letzten Eintrag zurückgenommen'
-function weekLine(){
- const from=shift(day(),-((asDate(day()).getUTCDay()+6)%7))
- let talks=0,booked=0,won=0
- for(const l of leads)(l.sales?.log||[]).forEach((e,i,log)=>{
-  if(e.note===undone||log[i+1]?.note===undone||!e.at||zurich.format(new Date(e.at))<from)return
-  talks++
-  if(e.phase!==log[i-1]?.phase){if(e.phase==='booked')booked++;if(e.phase==='won')won++}
- })
- return 'Diese Woche: '+talks+(talks===1?' Kontakt':' Kontakte')+' · '+booked+(booked===1?' Demo':' Demos')+' vereinbart · '+won+' gewonnen'
-}
-function showToday(){
- const own=leads.filter(l=>l.own),t=day(),open=own.filter(active).sort(order)
- const planned=open.concat(own.filter(l=>phaseOf(l)==='won'&&l.data.aktion&&due(l))).sort(order)
- const late=planned.filter(l=>nearest(l)&&nearest(l)<t),now=planned.filter(l=>nearest(l)===t)
- el('heading').textContent='Heute'
- el('summary').textContent=weekLine()
- const parts=[...group('Überfällig',late),...group('Heute',now),
-  ...group('Ohne Termin',open.filter(l=>!nearest(l))),
-  ...group('Nächste 7 Tage',planned.filter(l=>nearest(l)>t&&nearest(l)<=shift(t,7))),
-  ...group('Vom Team geführt',leads.filter(l=>l.team&&active(l)))]
- if(!late.length&&!now.length){
-  const fresh=suggestions().map(l=>takeRow(l,[kindOf(l),l.club?.ligen?.[0],l.ort,l.club?.bestandskontakt].filter(Boolean).join(' · ')))
-  parts.unshift(...group('Als Nächstes kontaktieren',fresh,own.length?'Für heute ist alles erledigt. Diese Adressen sind noch frei.':'Übernimm eine Adresse und halte danach jeden Kontakt mit einem Tipp fest.'))
+const isDue=l=>l.own&&(active(l)||phaseOf(l)==='won')&&!!nearest(l)&&nearest(l)<=day()
+function card(l,free){
+ const b=make('div','','deal')
+ b.id='lead-'+l.id;b.tabIndex=0;b.setAttribute('role','button')
+ b.onclick=()=>openLead(l)
+ b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLead(l)}}
+ b.append(make('strong',l.name))
+ if(free){
+  b.classList.add('free')
+  b.append(make('small',[kindOf(l),l.ort].filter(Boolean).join(' · ')))
+ }else{
+  b.append(make('span',headline(l)))
+  const foot=make('div','','foot')
+  if(l.team)foot.append(make('span',l.team.zeitraum||phases[phaseOf(l)],'when'),make('small',l.team.leitung))
+  else{
+   foot.append(stamp(nearest(l),nearest(l)===due(l)?l.data.zeit:''))
+   if(l.sales?.monthly!=null)foot.append(make('small',money(l.sales.monthly)))
+  }
+  b.append(foot)
+  const extra=['demo','decision'].includes(phaseOf(l))?phases[phaseOf(l)]:demoState(l)
+  if(extra&&!l.team)b.append(make('small',extra))
  }
- el('content').replaceChildren(...parts)
-}
-function deal(l){
- const b=button('',()=>openLead(l),'deal')
- b.id='lead-'+l.id
- b.append(make('small',[kindOf(l),l.ort].filter(Boolean).join(' · ')),make('strong',l.name),make('span',headline(l)))
- if(l.team)b.append(make('small',[phases[phaseOf(l)],l.team.leitung].filter(Boolean).join(' · ')))
- else{
-  if(['demo','decision'].includes(phaseOf(l)))b.append(make('small',phases[phaseOf(l)]))
-  if(demoState(l))b.append(make('small',demoState(l)))
-  if(l.sales?.monthly!=null)b.append(make('small',money(l.sales.monthly)+' pro Monat'))
-  if(active(l)||due(l))b.append(stamp(nearest(l),nearest(l)===due(l)?l.data.zeit:''))
+ if(!l.team&&ready){
+  b.draggable=true
+  b.ondragstart=e=>{dragged=l;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',l.name);b.classList.add('moving');el('content').classList.add('dragging')}
+  b.ondragend=()=>{dragged=null;b.classList.remove('moving');el('content').classList.remove('dragging')}
  }
  return b
+}
+// A column or tray that accepts cards. A card dropped where it already is stays.
+function target(box,keys,key){
+ const fits=()=>dragged&&key&&!(dragged.own&&keys.includes(phaseOf(dragged)))
+ box.ondragover=e=>{if(fits()){e.preventDefault();box.classList.add('over')}}
+ box.ondragleave=e=>{if(!box.contains(e.relatedTarget))box.classList.remove('over')}
+ box.ondrop=e=>{e.preventDefault();box.classList.remove('over');if(fits())return move(dragged,key)}
+}
+async function move(l,key){
+ if(!l.own&&!await claim(l))return
+ // These need a date or a reason, so the panel opens with the choice made.
+ if(['booked','trial','lost'].includes(key)){render();openLead(l);pick(key);return}
+ const o=outcomes[key],before=stateOf(l)
+ saving=true
+ const problem=await store(l,{...l.data,aktion:o[2],datum:ahead(o[3]),zeit:''},o[1],key==='again'?'In Kontakt verschoben':o[0],before.monthly,before.deadline)
+ saving=false
+ if(problem==='expired'){expired();return}
+ showLane(l);render()
+ if(problem){el('notice').textContent=problem;return}
+ el('notice').textContent=''
+ el('lead-'+l.id)?.focus({preventScroll:true})
+ toast(l.name+': '+o[2]+' am '+swiss(l.data.datum),()=>restore(l,before))
+}
+const stateOf=l=>({data:l.data,phase:phaseOf(l),monthly:l.sales?.monthly??null,deadline:l.sales?.deadline})
+async function restore(l,before){
+ if(saving)return
+ saving=true
+ const failed=await store(l,before.data,before.phase,undone,before.monthly,before.deadline)
+ saving=false
+ if(failed==='expired'){expired();return}
+ showLane(l);render()
+ failed?el('notice').textContent=failed:toast('Zurückgenommen')
 }
 function showPipeline(){
  const all=leads.filter(mine),sum=list=>list.reduce((n,l)=>n+(l.sales?.monthly||0),0)
  const open=all.filter(l=>active(l)&&phaseOf(l)!=='later')
- el('heading').textContent='Pipeline'
- el('summary').textContent=open.length+' offen · '+money(sum(open))+' pro Monat möglich · '+money(sum(all.filter(l=>phaseOf(l)==='won')))+' gewonnen'
- const board=make('div','','board')
  el('stages').replaceChildren()
- lanes.forEach(([name,keys],i)=>{
-  const list=all.filter(l=>keys.includes(phaseOf(l))).sort(order),box=make('section','','lane'+(i===lane?' shown':'')),head=make('h3',name)
-  head.append(make('span',String(list.length)))
-  box.append(head,make('small',sum(list)?money(sum(list)):''),...list.map(deal))
-  board.append(box)
+ if(tray){
+  const [name,key]=trays.find(([,k])=>k===tray),list=all.filter(l=>phaseOf(l)===key).sort(order),rows=make('div','','rows group')
+  el('heading').textContent=name;el('summary').textContent=String(list.length)
+  rows.append(...list.map(l=>row(l)))
+  el('content').replaceChildren(button('Zurück zur Pipeline',()=>{tray='';render()},'back'),list.length?rows:make('p','Noch keine Einträge.'))
+  return
+ }
+ el('heading').textContent='Pipeline'
+ el('summary').textContent=open.length+' offen'+(sum(open)?' · '+money(sum(open))+' pro Monat':'')
+ const board=make('div','','board')
+ lanes.forEach(([name,keys,key],i)=>{
+  const list=open.filter(l=>keys.includes(phaseOf(l))&&(!onlyDue||isDue(l))).sort(order)
+  const box=make('section','','lane'+(i===lane?' shown':'')),head=make('h3',name),cards=make('div','','cards')
+  head.append(make('span',[list.length,sum(list)&&money(sum(list))].filter(Boolean).join(' · ')||'0'))
+  cards.append(...list.map(l=>card(l)))
+  if(!i&&!onlyDue){
+   const fresh=suggestions()
+   if(fresh.length)cards.append(make('small','Vorschläge','label'),...fresh.map(l=>card(l,true)))
+   cards.append(button('Alle Adressen',()=>go('directory'),'quiet'))
+  }
+  box.append(head,cards);target(box,keys,key);board.append(box)
   const b=button(name+' '+list.length,()=>{lane=i;render()})
   b.setAttribute('aria-pressed',String(i===lane))
   el('stages').append(b)
  })
- const parked=make('div','','parked')
- for(const [name,key] of [['Später','later'],['Verloren','lost']]){
-  const list=all.filter(l=>phaseOf(l)===key).sort(order),box=make('details'),rows=make('div','','rows')
-  box.append(make('summary',name+' · '+list.length))
-  rows.append(...list.map(l=>row(l)))
-  if(list.length)box.append(rows)
-  parked.append(box)
+ const foot=make('div','','trays')
+ for(const [name,key] of trays){
+  const list=all.filter(l=>phaseOf(l)===key),late=list.filter(l=>key==='later'?due(l)&&due(l)<=day():isDue(l)).length
+  const b=button(name+' '+list.length,()=>{tray=key;render();window.scrollTo(0,0)})
+  if(late)b.append(make('span',late+' fällig','when late'))
+  target(b,[key],key);foot.append(b)
  }
- el('content').replaceChildren(board,parked)
+ el('content').replaceChildren(board,foot)
 }
 function showDirectory(){
  const q=fold(el('search').value.trim()).split(/\s+/).filter(Boolean)
@@ -229,14 +265,19 @@ function showDirectory(){
 }
 function render(){
  document.querySelectorAll('nav button').forEach(b=>b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
- const n=leads.filter(l=>l.own&&active(l)&&nearest(l)&&nearest(l)<=day()).length
- el('dueCount').hidden=!n;el('dueCount').textContent=n
+ const n=leads.filter(isDue).length
+ document.body.classList.toggle('onBoard',view==='pipeline'&&!tray)
+ el('due').hidden=view!=='pipeline'||!!tray||!n&&!onlyDue
+ el('due').textContent='Fällig '+n;el('due').setAttribute('aria-pressed',String(onlyDue))
  el('filters').hidden=view!=='directory'
- el('stages').hidden=view!=='pipeline'
+ el('stages').hidden=view!=='pipeline'||!!tray
  el('more').hidden=true
- ;({today:showToday,pipeline:showPipeline,directory:showDirectory})[view]()
+ ;({pipeline:showPipeline,directory:showDirectory})[view]()
 }
-function go(next){view=next;limit=60;render();window.scrollTo(0,0);if(next==='directory')syncList()}
+el('due').onclick=()=>{onlyDue=!onlyDue;if(onlyDue)lane=firstLane(isDue);render()}
+// Phones show one column at a time: start where something waits.
+const firstLane=test=>Math.max(0,lanes.findIndex(([,keys])=>leads.some(l=>test(l)&&keys.includes(phaseOf(l)))))
+function go(next){view=next;tray='';el('notice').textContent='';limit=60;render();window.scrollTo(0,0);if(next==='directory')syncList()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.view))
 el('more').onclick=()=>{limit+=60;render()}
 for(const id of ['search','kind','place','league'])el(id).oninput=()=>{limit=60;render()}
@@ -368,25 +409,22 @@ function showHistory(l){
 }
 function openLead(l,draft){
  current=l;outcome=''
- const d=l.data,phase=phaseOf(l),at=lanes.findIndex(([,keys])=>keys.includes(phase))
+ const d=l.data,phase=phaseOf(l)
  el('leadKind').textContent=[kindOf(l),l.club?.ligen[0]].filter(Boolean).join(' · ')
  el('leadName').textContent=l.name
- el('leadPlace').textContent=[l.ort,l.kanton,!active(l)||phase==='later'||l.team?phases[phase]:''].filter(Boolean).join(' · ')
- el('steps').hidden=!mine(l)||at<0
- el('steps').replaceChildren(...lanes.map(([name],i)=>{const li=make('li',name);if(i<at)li.className='done';if(i===at)li.setAttribute('aria-current','step');return li}))
+ el('leadPlace').textContent=[l.ort,l.kanton,mine(l)?phases[phase]:''].filter(Boolean).join(' · ')
  const next=el('next')
  next.hidden=!mine(l)&&!l.club?.teamLead
  next.replaceChildren()
  const shared=l.team||l.club?.teamLead
  if(shared&&!l.own)next.append(make('small','Geführt von '+shared.leitung),make('strong',shared.stand),make('span',shared.aktion),...(shared.zeitraum?[make('span',shared.zeitraum,'when')]:[]))
  else if(l.own){
-  next.append(make('small',active(l)?'Nächster Schritt':phases[phase]),make('strong',l.data.aktion||(active(l)?'Noch offen':'Abgeschlossen')))
-  if(due(l))next.append(stamp(due(l),d.zeit))
   if(trialEnd(l))next.append(make('small','Testphase bis '+swiss(trialEnd(l))))
   if(demoState(l))next.append(make('small',demoState(l)))
   if(phase==='booked'&&room)next.append(link('Videocall öffnen',room,'button'))
   if(phase==='booked'&&due(l)&&d.zeit)next.append(button('In den Kalender eintragen',()=>download(new Blob([invite(l)],{type:'text/calendar;charset=utf-8'}),'Demo-Prometheus.ics')))
  }
+ if(!next.childNodes.length)next.hidden=true
  el('take').hidden=mine(l)||!!l.club?.teamLead
  el('take').disabled=!ready
  el('log').hidden=!l.own||!ready
@@ -405,7 +443,7 @@ function openLead(l,draft){
  refreshForm()
  original=snapshot()
  if(draft){
-  if(draft.outcome&&choices[phase]?.includes(draft.outcome))pick(draft.outcome)
+  if(draft.outcome&&outcomes[draft.outcome])pick(draft.outcome)
   for(const [id,v] of Object.entries(draft.fields))el(id).value=v
   for(const [n,v] of Object.entries(draft.facts))fact(n).value=v
   refreshForm()
@@ -424,22 +462,23 @@ el('lead').oncancel=e=>{e.preventDefault();closeLead()}
 el('lead').onclick=e=>{if(e.target===el('lead')&&e.clientX<el('lead').getBoundingClientRect().left)closeLead()}
 window.addEventListener('beforeunload',e=>{if(isDirty()&&!leaving){e.preventDefault();e.returnValue=true}})
 
-async function take(l){
- if(saving||!ready)return
+async function claim(l){
+ if(saving||!ready)return false
  saving=true;el('notice').textContent=''
  let problem=''
  try{
   const result=await api({p_id:l.id,p_wahl:true})
   if(result?.belegt){problem=l.name+' ist bereits vergeben.';leads=leads.filter(x=>x!==l)}
-  else if(!result?.ok){expired();return}
+  else if(!result?.ok){expired();return false}
   else{l.own=true;l.data=result.daten||{};l.tags=result.bezug||[];l.rev=result.revision;l.sales=null}
  }catch{problem='Verbindung unterbrochen. Bitte nochmals tippen.'}
  finally{saving=false}
  if(problem&&el('lead').open)el('lead').close()
  render()
- if(problem){el('notice').textContent=problem;return}
- openLead(l)
+ el('notice').textContent=problem
+ return !problem
 }
+async function take(l){if(await claim(l)){showLane(l);render();openLead(l)}}
 el('take').onclick=()=>take(current)
 el('remove').onclick=async()=>{
  const l=current
@@ -482,7 +521,7 @@ el('log').onsubmit=async e=>{
  if(phase==='booked'&&!v('time'))return stop('time','Bitte die Uhrzeit der Demo eintragen.')
  if(['booked','moved'].includes(outcome)&&utcStamp(v('date'),v('time'))<=new Date())return stop('date','Dieser Termin liegt in der Vergangenheit.')
  if(phase==='trial'&&v('date')>v('trial'))return stop('date','Der nächste Schritt liegt nach dem Ende der Testphase.')
- const before={data:l.data,phase:phaseOf(l),monthly:l.sales?.monthly??null,deadline:l.sales?.deadline}
+ const before=stateOf(l)
  const data={...l.data,aktion:phase==='lost'?'':v('step'),datum:phase==='lost'?'':v('date'),zeit:phase==='lost'||!v('date')?'':v('time')}
  for(const n of factFields)data[n]=n==='preis'?price:fact(n).value.trim()
  if(phase==='trial')data.testende=v('trial')
@@ -499,12 +538,7 @@ el('log').onsubmit=async e=>{
  showLane(l)
  render()
  el('lead-'+l.id)?.focus({preventScroll:true})
- toast(l.name+' gespeichert',async()=>{
-  const failed=await store(l,before.data,before.phase,undone,before.monthly,before.deadline)
-  if(failed==='expired'){expired();return}
-  showLane(l);render()
-  failed?el('notice').textContent=failed:toast('Zurückgenommen')
- })
+ toast(l.name+' gespeichert',()=>restore(l,before))
 }
 function showLane(l){
  const i=lanes.findIndex(([,keys])=>keys.includes(phaseOf(l)))
@@ -516,13 +550,6 @@ async function loadContact(l){
   if(el('lead').open&&current===l){showContact(l);showProfile(l)}
  }catch{if(el('lead').open&&current===l)el('profile').lastElementChild.replaceChildren(make('p','Kontakt konnte nicht geladen werden.'))}
 }
-async function loadContacts(){
- const pending=leads.filter(l=>l.own&&!l.contact)
- const worker=async()=>{while(pending.length)await loadContact(pending.shift())}
- await Promise.all([worker(),worker(),worker()])
- if(!el('lead').open&&view==='today')render()
-}
-
 /* Demo: calendar file, offered slots, bookings by the customer */
 const demoMinutes=15
 function invite(l){
@@ -553,10 +580,10 @@ function demoState(l){
  return open?open+(open===1?' Termin':' Termine')+' zur Wahl gestellt':'Terminvorschläge abgelaufen'
 }
 async function syncDemos(){
- if(!token||!ready||document.hidden||saving)return
+ if(!token||!ready||document.hidden||saving||dragged)return
  try{
   const result=await api({},'studio_demo')
-  if(!result?.ok||!result.demos||saving)return
+  if(!result?.ok||!result.demos||saving||dragged)return
   room=/^https:\/\//.test(result.link||'')?result.link:''
   const news=[]
   let changed=false
@@ -579,7 +606,7 @@ async function syncDemos(){
 }
 // The address list is shared, so free entries are compared with the server.
 async function syncList(){
- if(!token||!ready||view!=='directory'||document.hidden||saving||el('lead').open)return
+ if(!token||!ready||view!=='directory'||document.hidden||saving||dragged||el('lead').open)return
  try{
   const fresh=await api({})
   if(!fresh?.token){expired();return}
@@ -877,11 +904,12 @@ async function signIn(ticket){
   el('contract').hidden=isSeverin
   el('pw').value='';el('login').hidden=true;el('app').hidden=false
   fillFilters()
+  lane=firstLane(isDue)||firstLane(l=>l.own)
   render()
   const draft=kept(draftKey)
   if(draft?.account===account&&byId(draft.id)?.own){openLead(byId(draft.id),draft);el('logError').textContent='Deine Eingaben sind noch da. Bitte nochmals speichern.'}
   keep(draftKey,null)
-  loadContacts();syncDemos()
+  syncDemos()
  }catch{token='';say('Verbindung fehlgeschlagen. Bitte erneut versuchen.')}
  finally{submit.disabled=false}
 }

@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Sales · Board mit Karten über die ganze Seite
+- [ ] Anmelden: Es öffnet das Board mit Neu, Kontakt, Interesse, Demo, Offerte und Testphase. Am Computer eine Karte in eine andere Spalte ziehen: nächster Schritt und Datum stehen, «Rückgängig» stellt den alten Stand her. Auf Demo, Testphase oder Verloren gezogen öffnet sich der Kontakt für Termin oder Grund. Am Handy Karte antippen und «Was ist passiert?» wählen.
+  Automatisch geprüft (jsdom und Chromium mit Testdaten, 320 bis 1728 Pixel). Offen: echte Anmeldung von Severin und Christian, echtes Handy.
+
 ### 2026-12-29 · Sales · Komplette Überarbeitung für Severin und Christian
 - ✅ 2026-12-29, Claude im Auftrag von Daniele (Playwright Chromium, lokal, Testdaten, 320, 390, 820 und 1400 px; dazu beide Prüfskripte). Heute, Pipeline und Adressen, Kontakt mit einem Tipp festhalten, Rückgängig, Mail mit Terminlink, Entwurf nach abgelaufener Sitzung.
 - [ ] Severin und Christian: mit dem eigenen Zugang am Handy anmelden, eine Adresse übernehmen, einen Kontakt festhalten und wieder zurücknehmen.
