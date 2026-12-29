@@ -88,10 +88,10 @@ function profiles(t) {
       portrait: '/images/team/portraits/matt-lisowski.webp',
       role: t('Sales & Strategic Partnerships', 'Vertrieb und strategische Partnerschaften', 'Ventes et partenariats stratégiques', 'Vendite e partnership strategiche'),
       bio: t(
-        'Matt owns Tiger Fitness and equips gyms through LED Pro. His projects span dozens of commercial and military fitness facilities. He launched Street Barbell and built outdoor fitness parks in Miami.',
-        'Matt ist Inhaber von Tiger Fitness und richtet mit LED Pro Fitnessanlagen ein. Zu seinen Projekten zählen Dutzende kommerzielle und militärische Trainingsanlagen. Er rief Street Barbell ins Leben und baute Outdoor-Fitnessparks in Miami.',
-        'Propriétaire de Tiger Fitness, Matt équipe des salles avec LED Pro. Il a participé à l’aménagement de dizaines de salles de fitness, y compris pour les forces armées. Il a lancé Street Barbell et construit des parcs de fitness en plein air à Miami.',
-        'Matt è titolare di Tiger Fitness e allestisce palestre con LED Pro. Ha lavorato a decine di strutture sportive commerciali e militari. Ha lanciato Street Barbell e realizzato parchi fitness all’aperto a Miami.',
+        'Matt has worked in fitness since 2010. He brought Streetbarbell strength equipment to Miami, sponsored Mr. Olympia and designed custom spaces for functional fitness. Since 2024, he has worked with LED Pro to design and install lighting for gyms across Europe and the US.',
+        'Matt ist seit 2010 in der Fitnessbranche tätig. Er brachte Streetbarbell-Kraftgeräte nach Miami, war Sponsor von Mr. Olympia und entwickelte massgeschneiderte Raumkonzepte für Functional Fitness. Seit 2024 realisiert er mit LED Pro Lichtkonzepte für Fitnessstudios in Europa und den USA.',
+        'Matt travaille dans le fitness depuis 2010. Il a introduit les appareils de musculation Streetbarbell à Miami, sponsorisé Mr. Olympia et conçu des espaces sur mesure pour l’entraînement fonctionnel. Depuis 2024, il réalise avec LED Pro des projets d’éclairage pour des salles de fitness en Europe et aux États-Unis.',
+        'Matt lavora nel settore del fitness dal 2010. Ha portato a Miami le attrezzature per la forza di Streetbarbell, ha sponsorizzato Mr. Olympia e ha progettato spazi su misura per l’allenamento funzionale. Dal 2024 realizza con LED Pro progetti di illuminazione per palestre in Europa e negli Stati Uniti.',
       ),
     },
     {
