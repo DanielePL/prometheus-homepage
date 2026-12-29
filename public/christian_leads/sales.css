@@ -118,7 +118,7 @@ main{padding:18px 20px 60px}
 /* Lead and mail */
 dialog{border:0;padding:0;color:inherit;background:var(--paper)}
 dialog::backdrop{background:#14171c8c}
-#lead[open],#mail[open]{position:fixed;inset:0 0 0 auto;width:min(100vw,560px);max-width:none;height:100dvh;max-height:none;margin:0;padding:20px 22px 0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:18px}
+#lead[open],#mail[open]{position:fixed;inset:0;width:min(100vw - 32px,680px);max-width:none;height:fit-content;max-height:calc(100dvh - 48px);margin:auto;padding:20px 22px 0;border-radius:14px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:18px}
 #log,#mailForm{display:grid;gap:14px}
 .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
 .top small{display:block}
@@ -168,7 +168,7 @@ dialog::backdrop{background:#14171c8c}
  .trays{gap:6px}.trays button{padding:6px;flex-wrap:wrap}
 }
 @media(max-width:480px){
- #lead[open],#mail[open]{padding:16px 16px 0}
+ #lead[open],#mail[open]{width:100vw;height:100dvh;max-height:none;border-radius:0;padding:16px 16px 0}
  .save{margin:0 -16px;padding-inline:16px}
  #profile dl{grid-template-columns:1fr;gap:0}#profile dd{margin-bottom:8px}
  .row>button:first-child{padding-inline:12px;grid-template-columns:minmax(0,1fr)}

@@ -459,7 +459,11 @@ function closeLead(){
 }
 el('leadClose').onclick=closeLead
 el('lead').oncancel=e=>{e.preventDefault();closeLead()}
-el('lead').onclick=e=>{if(e.target===el('lead')&&e.clientX<el('lead').getBoundingClientRect().left)closeLead()}
+// A click on the dark area closes the card, a click on its padding does not.
+el('lead').onclick=e=>{
+ const box=el('lead').getBoundingClientRect()
+ if(e.target===el('lead')&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))closeLead()
+}
 window.addEventListener('beforeunload',e=>{if(isDirty()&&!leaving){e.preventDefault();e.returnValue=true}})
 
 async function claim(l){
