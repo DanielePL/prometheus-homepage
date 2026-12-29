@@ -22,31 +22,31 @@ function profiles(t) {
       name: 'Daniele Pauli',
       portrait: '/images/team/daniele-pauli.png',
       role: t(
-        'Founder of Prometheus · Product',
-        'Gründer von Prometheus · Produkt',
-        'Fondateur de Prometheus · Produit',
-        'Fondatore di Prometheus · Prodotto',
+        'Founder of Prometheus · Product Strategy',
+        'Gründer von Prometheus · Produktstrategie',
+        'Fondateur de Prometheus · Stratégie produit',
+        'Fondatore di Prometheus · Strategia di prodotto',
       ),
       bio: t(
-        'Daniele has been in fitness since the 1990s. He ran a private gym in Zürich, competed in strength sports and spent 22 years coaching. He also trained and examined the next generation of fitness professionals.',
-        'Daniele ist seit den 1990er-Jahren im Fitnessbereich tätig. Er betrieb ein Privatstudio in Zürich, bestritt Kraftsportwettkämpfe und war 22 Jahre als Coach tätig. Er bildete Trainer aus und nahm Prüfungen ab.',
-        'Actif depuis les années 1990, Daniele a dirigé une salle privée à Zurich et participé à des compétitions de force. Coach pendant 22 ans, il a aussi formé et évalué de futurs entraîneurs.',
-        'Attivo dagli anni Novanta, Daniele ha gestito una palestra privata a Zurigo e ha gareggiato negli sport di forza. Ha lavorato per 22 anni come coach, formando ed esaminando futuri istruttori.',
+        'Daniele draws on 22 years of coaching, hands-on gym management and international competition in strength sports. He has trained fitness professionals and served as an examiner.',
+        'Daniele verbindet 22 Jahre Coaching mit Erfahrung in der Studioleitung und im internationalen Kraftsport. Er hat Trainerinnen und Trainer ausgebildet und Prüfungen abgenommen.',
+        'Daniele associe 22 ans de coaching à son expérience de la gestion de salles et des compétitions internationales de force. Il a formé de futurs entraîneurs et évalué leurs compétences lors des examens.',
+        'Daniele unisce 22 anni di coaching all’esperienza nella gestione di palestre e nelle competizioni internazionali di forza. Ha formato futuri istruttori e ne ha valutato le competenze agli esami.',
       ),
     },
     {
       name: 'Christian Billinger',
       role: t(
-        'Gym operations & business development',
-        'Studiobetrieb und Geschäftsentwicklung',
-        'Exploitation et développement commercial',
-        'Gestione e sviluppo commerciale',
+        'Fitness Industry & Business Development',
+        'Fitnessbranche und Geschäftsentwicklung',
+        'Secteur du fitness et développement commercial',
+        'Settore fitness e sviluppo commerciale',
       ),
       bio: t(
-        'Christian has worked in fitness since the 1980s. A former gym owner and competitive athlete, he has helped open dozens of fitness facilities.',
-        'Christian ist seit den 1980er-Jahren in der Branche. Er betrieb eigene Studios, nahm an Wettkämpfen teil und half beim Aufbau von Dutzenden Fitnessanlagen.',
-        'Christian travaille dans le fitness depuis les années 1980. Ancien compétiteur et propriétaire de salles, il a contribué à l’ouverture de dizaines de centres.',
-        'Christian lavora nel fitness dagli anni Ottanta. Ex agonista e proprietario di palestre, ha contribuito all’apertura di decine di centri.',
+        'Active in fitness since the 1980s, Christian brings four decades of experience in gym operations, facility development and competitive sport. He has helped open dozens of gyms.',
+        'Christian ist seit den 1980er-Jahren im Fitnessbereich tätig. Er bringt vier Jahrzehnte Erfahrung im Studiobetrieb, im Aufbau von Fitnessanlagen und im Wettkampfsport mit. Er hat bei der Eröffnung von Dutzenden Studios mitgewirkt.',
+        'Actif depuis les années 1980, Christian cumule quatre décennies d’expérience dans la gestion et l’aménagement de salles ainsi que dans le sport de compétition. Il a participé à l’ouverture de dizaines de centres.',
+        'Attivo nel fitness dagli anni Ottanta, Christian ha quattro decenni di esperienza nella gestione e nell’allestimento di palestre e nello sport agonistico. Ha contribuito all’apertura di decine di centri.',
       ),
     },
     {
@@ -59,10 +59,10 @@ function profiles(t) {
         'Tecnologia e infrastruttura',
       ),
       bio: t(
-        'Thomas ran his own gym and helped equip dozens more. He knows both sides of a technical issue at reception, from the equipment on site to the software behind it.',
-        'Thomas führte selbst ein Studio und richtete Dutzende weitere mit ein. Er kennt die Technik vor Ort ebenso wie die Software am Empfang.',
-        'Thomas a dirigé sa propre salle et participé à l’équipement de dizaines d’autres. Il connaît aussi bien les installations sur place que le logiciel à l’accueil.',
-        'Thomas ha gestito una palestra e ha contribuito ad allestirne decine di altre. Conosce sia gli impianti sul posto sia il software alla reception.',
+        'Thomas combines hands-on gym management with technical expertise. He has helped equip dozens of gyms and knows how access systems, hardware and software work together.',
+        'Thomas verbindet praktische Erfahrung in der Studioleitung mit technischem Fachwissen. Er hat Dutzende Fitnessanlagen mit eingerichtet und weiss, wie Zutrittssysteme, Hardware und Software zusammenspielen.',
+        'Thomas allie expérience de la gestion de salles et savoir-faire technique. Il a contribué à équiper des dizaines de centres et connaît les interactions entre contrôle d’accès, matériel et logiciels.',
+        'Thomas unisce l’esperienza nella gestione di palestre alle competenze tecniche. Ha contribuito ad allestire decine di centri e sa come integrare controllo degli accessi, hardware e software.',
       ),
     },
     {
@@ -83,12 +83,12 @@ function profiles(t) {
     },
     {
       name: 'Matt Lisowsky',
-      role: t('Prometheus sales', 'Vertrieb Prometheus', 'Ventes Prometheus', 'Vendite Prometheus'),
+      role: t('Sales & Strategic Partnerships', 'Vertrieb und strategische Partnerschaften', 'Ventes et partenariats stratégiques', 'Vendite e partnership strategiche'),
       bio: t(
-        'Matt owns Tiger Fitness and equips gyms through LED Pro. He has helped fit out dozens of facilities, including military gyms. He launched Street Barbell and built outdoor fitness parks in Miami.',
-        'Matt ist Inhaber von Tiger Fitness und richtet mit LED Pro Fitnessanlagen ein. Er hat Dutzende Studios ausgestattet, auch für Armeen. Er rief Street Barbell ins Leben und baute Outdoor-Fitnessparks in Miami.',
-        'Matt est propriétaire de Tiger Fitness et équipe des salles avec LED Pro. Il a aménagé des dizaines de centres, dont des installations militaires. Il a lancé Street Barbell et construit des parcs de fitness en plein air à Miami.',
-        'Matt è titolare di Tiger Fitness e allestisce palestre con LED Pro. Ha attrezzato decine di centri, anche militari. Ha lanciato Street Barbell e realizzato parchi fitness all’aperto a Miami.',
+        'Matt owns Tiger Fitness and equips gyms through LED Pro. His projects span dozens of commercial and military fitness facilities. He launched Street Barbell and built outdoor fitness parks in Miami.',
+        'Matt ist Inhaber von Tiger Fitness und richtet mit LED Pro Fitnessanlagen ein. Zu seinen Projekten zählen Dutzende kommerzielle und militärische Trainingsanlagen. Er rief Street Barbell ins Leben und baute Outdoor-Fitnessparks in Miami.',
+        'Propriétaire de Tiger Fitness, Matt équipe des salles avec LED Pro. Il a participé à l’aménagement de dizaines de salles de fitness, y compris pour les forces armées. Il a lancé Street Barbell et construit des parcs de fitness en plein air à Miami.',
+        'Matt è titolare di Tiger Fitness e allestisce palestre con LED Pro. Ha lavorato a decine di strutture sportive commerciali e militari. Ha lanciato Street Barbell e realizzato parchi fitness all’aperto a Miami.',
       ),
     },
   ]
@@ -116,18 +116,18 @@ export default function PrometheusTeam({ about = false, lang = 'en' }) {
               )}
             </span>
             <Heading id='team-heading'>
-              {t('We built gyms', 'Wir bauten Studios,', 'Avant de créer ce logiciel,', 'Prima del software')}
+              {t('Decades in fitness.', 'Jahrzehnte im Fitnessbereich.', 'Des décennies dans le fitness.', 'Decenni nel fitness.')}
               <br />
-              {t('before we built ', 'bevor wir ', 'nous avons ouvert ', 'abbiamo realizzato ')}
-              <em>{t('software.', 'Software entwickelten.', 'des salles de sport.', 'palestre.')}</em>
+              {t('Built into ', 'Heute in ', 'Au cœur de ', 'Oggi in ')}
+              <em>Prometheus.</em>
             </Heading>
           </div>
           <p>
             {t(
-              'Between them, Christian and Daniele have 50 years of experience running fitness businesses and more than 70 years of training. Both wanted a better way to manage their members.',
-              'Christian und Daniele bringen zusammen 50 Jahre Betriebserfahrung und über 70 Jahre Trainingserfahrung mit. Beide wollten ihre Mitglieder einfacher verwalten.',
-              'À eux deux, Christian et Daniele cumulent 50 ans de gestion de salles et plus de 70 ans d’entraînement. Tous deux voulaient simplifier la gestion des adhésions.',
-              'Insieme, Christian e Daniele hanno 50 anni di esperienza nella gestione di palestre e oltre 70 di allenamento. Entrambi volevano semplificare la gestione degli iscritti.',
+              'Christian and Daniele bring a combined 50 years in gym operations and over 70 years of training. Our team pairs that experience with expertise in sports science, technology and international business development.',
+              'Christian und Daniele bringen zusammen 50 Jahre Betriebserfahrung und über 70 Jahre Trainingserfahrung mit. Unser Team verbindet diese Praxis mit Sportwissenschaft, Technik und internationaler Geschäftsentwicklung.',
+              'À eux deux, Christian et Daniele cumulent 50 ans de gestion de salles et plus de 70 ans d’entraînement. Notre équipe y associe ses compétences en sciences du sport, en technologie et en développement commercial international.',
+              'Insieme, Christian e Daniele hanno 50 anni di esperienza nella gestione di palestre e oltre 70 di allenamento. Il nostro team unisce questa esperienza alle competenze in scienze dello sport, tecnologia e sviluppo commerciale internazionale.',
             )}
           </p>
         </header>
@@ -142,19 +142,19 @@ export default function PrometheusTeam({ about = false, lang = 'en' }) {
           <li>
             <b>1986</b>
             {t(
-              'Christian commissioned a custom member management system for his gym.',
-              'Christian liess für sein Studio eine eigene Mitgliederverwaltung entwickeln.',
-              'Christian a fait développer un logiciel de gestion des membres pour sa salle.',
-              'Christian ha commissionato un software su misura per gestire gli iscritti della sua palestra.',
+              'Christian commissioned his first custom fitness CRM.',
+              'Christian liess sein erstes eigenes Fitness-CRM entwickeln.',
+              'Christian a fait développer son premier CRM sur mesure pour le fitness.',
+              'Christian ha commissionato il suo primo CRM su misura per il fitness.',
             )}
           </li>
           <li>
             <b>2010</b>
             {t(
-              'Daniele commissioned his own fitness CRM for his private gym in Zürich.',
-              'Daniele liess ein eigenes Fitness-CRM für sein Zürcher Privatstudio entwickeln.',
-              'Daniele a fait développer son propre CRM pour sa salle privée à Zurich.',
-              'Daniele ha commissionato un CRM per la sua palestra privata a Zurigo.',
+              'Daniele commissioned his first custom fitness CRM.',
+              'Daniele liess sein erstes eigenes Fitness-CRM entwickeln.',
+              'Daniele a fait développer son premier CRM sur mesure pour le fitness.',
+              'Daniele ha commissionato il suo primo CRM su misura per il fitness.',
             )}
           </li>
           <li>
