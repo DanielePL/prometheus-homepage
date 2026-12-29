@@ -53,7 +53,7 @@ async function save(r,params,tag){
    el('error').textContent='Dieses Studio hat bereits Einträge und bleibt bei dir.'
    return false
   }
-  if(!result?.ok){location.reload();return}
+  if(!result?.ok){forgetAndReload();return}
   if(tag)r[6]=result.bezug
   else {r[9]=null;r[5]=params.p_wahl;r[6]=result.bezug||[];r[7]=result.daten||{};r[8]=result.revision}
   return true
@@ -420,6 +420,7 @@ function loadClubs(response){
  for(const league of leagues)el('competition').add(new Option(league,league))
 }
 function phaseLabel(r){
+ if(r.shared&&stage(r)==='contact')return 'Erstgespräch'
  if(r.shared&&stage(r)==='booked')return 'Präsentation geplant'
  if(r.shared&&stage(r)==='waiting')return 'Antwort ausstehend'
  return clubs.has(r[0])&&!stage(r)?'Kontaktverlauf prüfen':phases[stage(r)]
@@ -688,7 +689,7 @@ async function syncStudios(){
  try{
   const fresh=await api({p_token:token})
   if(version!==refreshNumber||tab>1||saving||el('mailbox').open)return
-  if(!fresh?.token){location.reload();return}
+  if(!fresh?.token){forgetAndReload();return}
   if(!Array.isArray(fresh.liste))return
   const own=new Map(rows.filter(r=>r[5]).map(r=>[r[0],r]))
   const previous=new Map(rows.map(r=>[r[0],r]))
@@ -721,22 +722,45 @@ tabs.forEach((b,i)=>b.onclick=()=>go([3,2,1,4][i]))
 Array.from(el('regions').children).forEach((b,i)=>b.onclick=()=>go(i))
 el('search').oninput=reset
 el('more').onclick=()=>{limit+=60;render()}
-el('logout').onclick=async()=>{try{await api({p_token:token,p_ende:true})}finally{location.reload()}}
+// Die bestehende Sitzung gilt nur in diesem Tab. Die Ablaufzeit prüft der Server.
+const accessKey='prometheus.sales.session'
+function remember(session){
+ try{
+  if(session)sessionStorage.setItem(accessKey,JSON.stringify(session))
+  else sessionStorage.removeItem(accessKey)
+ }catch{} // Bei gesperrtem Browserspeicher funktioniert die manuelle Anmeldung weiter.
+}
+function forgetAndReload(){
+ remember(null)
+ location.reload()
+}
+el('logout').onclick=async()=>{
+ remember(null)
+ try{await api({p_token:token,p_ende:true})}finally{location.reload()}
+}
 el('eye').onclick=()=>{
  const show=el('pw').type==='password'
  el('pw').type=show?'text':'password'
  el('eye').setAttribute('aria-pressed',String(show))
  el('eye').setAttribute('aria-label',show?'Passwort ausblenden':'Passwort anzeigen')
 }
-el('login').onsubmit=async e=>{
+el('login').onsubmit=e=>{
  e.preventDefault()
- const button=e.target.querySelector('button[type=submit]')
+ return signIn()
+}
+async function signIn(ticket){
+ const button=el('login').querySelector('button[type=submit]')
  button.disabled=true;el('loginerror').textContent='Liste wird geladen …'
  try{
   isSeverin=el('account').value==='severin'
   asList=!isSeverin
   el('account').disabled=true
-  const result=await api({p_pass:el('pw').value},isSeverin?'studio_severin':'studio_web')
+  const result=ticket?await api({p_token:ticket}):await api({p_pass:el('pw').value},isSeverin?'studio_severin':'studio_web')
+  if(ticket&&(!result?.token||result.token!==ticket)){
+   remember(null)
+   el('loginerror').textContent='Sitzung abgelaufen. Bitte erneut anmelden.'
+   return
+  }
   if(!result?.token){el('loginerror').textContent=result?.pause?'Zu viele Versuche. Bitte in zehn Minuten erneut versuchen.':'Bitte Passwort prüfen.';return}
   const sales=await api({p_token:result.token},'studio_sales').catch(()=>null)
   salesReady=!!sales?.ok
@@ -747,17 +771,39 @@ el('login').onsubmit=async e=>{
   }
   if(isSeverin){
    const directory=await api({p_token:result.token},'studio_vereine').catch(()=>null)
+   if(ticket&&!directory?.ok){
+    el('loginerror').textContent='Vereine konnten nicht geladen werden. Bitte erneut anmelden.'
+    return
+   }
    if(directory?.ok)loadClubs(directory)
    else el('error').textContent='Vereinsprofile momentan nicht verfügbar. Bitte später nochmals anmelden.'
   }
   tab=isSeverin&&clubs.size?2:isSeverin?1:(result.liste||[]).some(r=>r[5])?3:1
   clearInterval(rotate);el('photos').hidden=true;token=result.token;rows=(result.liste||[]).sort((a,b)=>(a[2]||'ZZZ').localeCompare(b[2]||'ZZZ','de')||a[1].localeCompare(b[1],'de'))
+  const account=el('account').value
+  const page=new URL(location.href)
+  if(page.searchParams.has('konto')&&page.searchParams.get('konto')!==account){
+   page.searchParams.set('konto',account)
+   history.replaceState(history.state,'',page)
+  }
+  remember({account,token})
   el('pw').value='';el('login').hidden=true;el('logout').hidden=false;el('app').hidden=false
   if(tab===2)go(2)
   else render()
   loadNetwork()
  }catch{el('loginerror').textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.'}
  finally{button.disabled=false;el('account').disabled=false}
+}
+
+function resumeSession(){
+ let previous
+ try{previous=JSON.parse(sessionStorage.getItem(accessKey))}catch{return}
+ if(!previous||typeof previous.token!=='string'||!previous.token)return
+ if(!Array.from(el('account').options).some(o=>o.value===previous.account))return
+ const requested=new URLSearchParams(location.search).get('konto')
+ if(requested&&requested!==previous.account)return
+ el('account').value=previous.account
+ return signIn(previous.token)
 }
 
 const phases={'':'Persönlich bekannt',contact:'Kontaktiert',interest:'Interesse bestätigt',booked:'Demo vereinbart',demo:'Demo durchgeführt',offer:'Offerte erstellt',decision:'Entscheid ausstehend',won:'Gewonnen',lost:'Verloren',later:'Später kontaktieren'}
@@ -1106,3 +1152,5 @@ el('mailForm').onsubmit=e=>{
  const body=el('mailBody').value.replace(/\n/g,'\r\n')
  location.href='mailto:'+recipient+'?subject='+encodeURIComponent(el('mailSubject').value)+'&body='+encodeURIComponent(body)
 }
+
+resumeSession()

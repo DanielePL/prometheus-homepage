@@ -46,6 +46,10 @@ w.fetch=async (url,options)=>{
  id('pw').value='fixture'
  await id('login').onsubmit({preventDefault(){},target:id('login')})
  assert.equal(loginMethod,'studio_severin')
+ assert.equal(w.sessionStorage.length,1)
+ const session=JSON.parse(w.sessionStorage.getItem(w.sessionStorage.key(0)))
+ assert.deepEqual(session,{account:'severin',token:'qa'})
+ assert.equal(id('pw').value,'')
  assert.equal(id('salesArea').hasAttribute('hidden'),false)
  assert.deepEqual(Array.from(w.document.querySelectorAll('nav button'),b=>b.textContent),['Home','Vereine','Heute','Übersicht'])
  assert.equal(w.document.querySelectorAll('.lead').length,2)
