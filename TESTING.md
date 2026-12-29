@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Supportbereich
+- ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360 und 1440 px). Alle vier Startseiten und Mindbody ohne Boxsack-Geschichte geprüft. Empfangsbild, SOS IT und sieben Teamprofile vorhanden.
+
 ### 2026-12-29 · Sieben Teamporträts
 - ✅ 2026-12-29, Codex (Chrome, lokaler Produktionsbuild bei 360 und 1440 px). Sieben verschiedene Porträts auf den vier Startseiten, About und Mindbody geladen und dekodiert. Bildausschnitte auf der deutschen Seite geprüft.
 

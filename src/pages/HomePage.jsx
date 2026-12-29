@@ -238,24 +238,6 @@ export default function HomePage({ lang = 'en', legacy = false }) {
                   'Reception con sacco da boxe blu',
                 )}
               />
-              <details>
-                <summary>
-                  {t(
-                    'Why the blue punching bag?',
-                    'Warum der blaue Boxsack?',
-                    'Pourquoi ce sac de frappe bleu ?',
-                    'Perché il sacco da boxe blu?',
-                  )}
-                </summary>
-                <p>
-                  {t(
-                    'Passengers on trams 2 and 4 could see a blue punching bag through the window of our private gym in Zürich’s Seefeld district. It brought us more clients than all our press coverage.',
-                    'Im Zürcher Seefeld sah man aus dem Tram 2 und 4 den blauen Boxsack in unserem Privatstudio. Er brachte uns mehr Kunden als alle Presseberichte zusammen.',
-                    'À Zurich, les passagers des trams 2 et 4 voyaient le sac de frappe bleu de notre salle privée du Seefeld. Il nous a apporté plus de clients que tous nos articles de presse.',
-                    'A Zurigo, dai tram 2 e 4 si vedeva il sacco blu della nostra palestra privata nel Seefeld. Ci ha portato più clienti di tutti gli articoli di giornale messi insieme.',
-                  )}
-                </p>
-              </details>
             </div>
             <div>
               <small>{support} · {t('Switzerland', 'Schweiz', 'Suisse', 'Svizzera')}</small>

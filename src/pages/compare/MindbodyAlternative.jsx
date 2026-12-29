@@ -64,11 +64,6 @@ Please send us a cost comparison and a short video.`
       <section id="support" className="mb-pair">
         <div>
           <img src="/images/gym/mb-desk.webp" width="1448" height="1086" loading="lazy" alt="Gym reception with a blue punching bag by the window" />
-          <details>
-            <summary>Why the blue punching bag?</summary>
-            <p>In Zürich’s Seefeld district, passengers on trams 2 and 4 could see a blue punching bag through the window of the private gym we ran. That one bag brought us more clients than our press coverage ever did.</p>
-            <p>We kept it in the picture as a reminder of how people found us. Back then, we walked over to buzz them in thousands of times. That’s why we care about something as simple as a check-in.</p>
-          </details>
         </div>
         <div>
           <span className="mb-label">Direct support</span>
