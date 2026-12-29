@@ -17,7 +17,7 @@ async function api(zeit){
 }
 function show(d){
  picked=''
- el('confirm').hidden=el('slots').hidden=el('calendar').hidden=true
+ el('confirm').hidden=el('slots').hidden=el('calendar').hidden=el('room').hidden=true
  if(!d?.ok){
   el('title').textContent='Dieser Link ist nicht mehr gültig'
   el('intro').textContent='Bitte auf die Einladung antworten, dann folgt ein neuer Link.'
@@ -31,8 +31,9 @@ function show(d){
   }
   booked=d
   el('title').textContent='Der Termin ist reserviert'
-  el('intro').textContent=label(d.gewaehlt.start)+' mit '+d.person+'. Der Link zum Videocall folgt per Mail. Passt es doch nicht, genügt eine kurze Antwort auf die Einladung.'
+  el('intro').textContent=label(d.gewaehlt.start)+' mit '+d.person+'. '+(d.link?'Wir treffen uns im Videocall. Der Link steht auch im Kalendereintrag. ':'Der Link zum Videocall folgt per Mail. ')+'Passt es doch nicht, genügt eine kurze Antwort auf die Einladung.'
   el('calendar').hidden=false
+  if(/^https:\/\//.test(d.link||'')){el('room').href=el('room').textContent=d.link;el('room').hidden=false}
   return
  }
  el('title').textContent='Demotermin für '+d.name
@@ -77,7 +78,7 @@ el('calendar').onclick=()=>{
  const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Peakforce GmbH//Prometheus//DE','BEGIN:VEVENT',
   'UID:demo-'+stamp(start)+'@prometheus.coach','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(start),
   'DTEND:'+stamp(new Date(+start+minutes*60000)),'SUMMARY:Demo Prometheus (Videocall)','DESCRIPTION:Mit '+booked.person.replace(/[\\;,]/g,'\\$&'),
-  'END:VEVENT','END:VCALENDAR',''].join('\r\n')
+  ...(booked.link?['LOCATION:'+booked.link]:[]),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
  const a=document.createElement('a')
  a.download='Demo-Prometheus.ics'
  a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}))

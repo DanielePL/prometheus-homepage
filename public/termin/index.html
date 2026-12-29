@@ -22,6 +22,8 @@ button[aria-pressed=true]{border-color:#ffa160;background:#3a2a20}
 #confirm,#calendar{background:hsl(21 90% 39%);border-color:transparent;text-align:center}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid #ffa160;outline-offset:2px}
+#room{color:#ffa160;overflow-wrap:anywhere;display:inline-block;padding:10px 0}
+p:has(>#room[hidden]){display:none}
 #error{color:#ffc7a3}
 #error:empty{display:none}
 footer{margin-top:40px;font-size:.875rem;color:#a4abb6;text-align:center}
@@ -36,9 +38,10 @@ footer{margin-top:40px;font-size:.875rem;color:#a4abb6;text-align:center}
 <div id="slots" role="group" aria-label="Freie Termine" hidden></div>
 <p id="error" role="alert"></p>
 <button type="button" id="confirm" hidden disabled>Termin bestätigen</button>
+<p><a id="room" target="_blank" rel="noopener noreferrer" hidden></a></p>
 <button type="button" id="calendar" hidden>In den Kalender eintragen</button>
 </main>
 <footer>Peakforce GmbH · Niederfelbenweg 4 · 8702 Zollikon</footer>
-<script src="/termin/app.js?v=895"></script>
+<script src="/termin/app.js?v=896"></script>
 </body>
 </html>

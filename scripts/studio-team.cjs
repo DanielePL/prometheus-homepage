@@ -22,7 +22,7 @@ w.fetch=async(url,o)=>{
  else if(p.p_token!=='qa')d=null
  else if(m==='studio_vereine')d={ok:true,vereine:{3:club,4:{...club,sport:'Fussball'}},team:[{id:'5',name:'QA Partner',phase:'waiting',leitung:'Testleitung',stand:'Noch offen',aktion:'Rückmeldung prüfen',produkt:'Enterprise'}]}
  else if(m==='studio_profil')d={mail:'studio@example.org'}
- else if(m==='studio_demo'){if(p.p_id){demoCalls.push(p);d={ok:true,code:'a'.repeat(31)+demoCalls.length}}else d={ok:true,demos:demoList}}
+ else if(m==='studio_demo'){if(p.p_id){demoCalls.push(p);d={ok:true,code:'a'.repeat(31)+demoCalls.length}}else d={ok:true,link:'https://example.org/raum',demos:demoList}}
  else if(m==='studio_sales'&&p.p_id){
   if(answer){d=answer;answer=null;if(d==='expired')d=null}
   else{saved.push(p);(logs[p.p_id]??=[]).push({at:new Date().toISOString(),phase:p.p_phase,note:p.p_notiz,data:p.p_daten});d={ok:true,revision:'r'+saved.length,sales:{phase:p.p_phase,monthly:p.p_monat,deadline:p.p_frist,log:logs[p.p_id]}}}
@@ -32,10 +32,11 @@ w.fetch=async(url,o)=>{
  else d={token:'qa',liste:list}
  return {ok:true,json:async()=>structuredClone(d)}
 }
+const show=v=>Object.defineProperty(w.document,'hidden',{value:!v,configurable:true})
 const submit=()=>id('log').onsubmit({preventDefault(){}})
 ;(async()=>{
  w._virtualConsole?.removeAllListeners('jsdomError')
- w.eval(read('app.js'));await settle()
+ show(true);w.eval(read('app.js'));await settle()
  assert(!id('login').hidden&&id('app').hidden);assert.equal(id('account').value,'severin')
  id('eye').click();assert.equal(id('pw').type,'text')
  id('pw').value='fixture';await id('login').onsubmit({preventDefault(){}});await settle()
@@ -74,8 +75,9 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  id('time').value='14:30';answer={belegt:true};await submit();assert.match(id('logError').textContent,/bereits eine Demo/);assert(id('lead').open)
  await submit();assert.equal(saved.at(-1).p_phase,'booked');assert.equal(saved.at(-1).p_daten.zeit,'14:30')
  let blob;w.Blob=class{constructor(p){blob=p.join('')}};w.URL.createObjectURL=()=>'#';w.URL.revokeObjectURL=()=>{}
- id('lead-3').click();press('In den Kalender eintragen');assert.match(blob,/DTSTART:20300705T123000Z\r\nDTEND:20300705T124500Z/)
- press('Mail');assert.match(id('mailBody').value,/Demo am Freitag, 5\. Juli 2030 um 14:30 Uhr per Videocall\./);id('mailClose').click()
+ id('lead-3').click();press('In den Kalender eintragen');assert.match(blob,/DTSTART:20300705T123000Z\r\nDTEND:20300705T124500Z[^]*LOCATION:https:\/\/example.org\/raum/)
+ assert.equal(id('next').querySelector('a').href,'https://example.org/raum')
+ press('Mail');assert.match(id('mailBody').value,/Demo am Freitag, 5\. Juli 2030 um 14:30 Uhr per Videocall\.[^]*zum Videocall:\nhttps:\/\/example\.org\/raum\n/);id('mailClose').click()
  // Trial ends, closing talk one week before.
  press('Demo durchgeführt');await submit();id('lead-3').click();press('Testphase gestartet')
  id('trial').value='2030-08-11';id('trial').onchange();assert.equal(id('date').value,'2030-08-02')

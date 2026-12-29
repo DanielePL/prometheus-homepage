@@ -117,7 +117,7 @@ dialog::backdrop{background:#14171c8c}
 #next{display:grid;gap:3px;padding:14px 16px;border-radius:10px;background:var(--ground)}
 #next .when{justify-self:start;background:#e2e4e9}
 #next .when.late{background:var(--late-bg)}#next .when.now{background:var(--now-bg)}#next .when.good{background:#d5ecdf}
-#next button{justify-self:start;margin-top:8px}
+#next button,#next .button{justify-self:start;margin-top:8px}
 #outcomes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #outcomes button:last-child:nth-child(odd){grid-column:1/-1}
 #outcomes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}

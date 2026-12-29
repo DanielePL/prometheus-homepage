@@ -247,6 +247,7 @@ function fillFilters(){
  add('league','Alle Ligen',[...new Set([...clubs.values()].flatMap(c=>c.ligen))].sort((a,b)=>a.localeCompare(b,'de-CH',{numeric:true})).map(s=>[s,s]))
  if(clubs.size)el('kind').value='clubs'
 }
+let room='' // Link to the video call, known only after signing in.
 let toastTimer
 function toast(text,undo){
  const box=el('toast')
@@ -383,6 +384,7 @@ function openLead(l,draft){
   if(due(l))next.append(stamp(due(l),d.zeit))
   if(trialEnd(l))next.append(make('small','Testphase bis '+swiss(trialEnd(l))))
   if(demoState(l))next.append(make('small',demoState(l)))
+  if(phase==='booked'&&room)next.append(link('Videocall öffnen',room,'button'))
   if(phase==='booked'&&due(l)&&d.zeit)next.append(button('In den Kalender eintragen',()=>download(new Blob([invite(l)],{type:'text/calendar;charset=utf-8'}),'Demo-Prometheus.ics')))
  }
  el('take').hidden=mine(l)||!!l.club?.teamLead
@@ -535,7 +537,7 @@ function invite(l){
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Peakforce GmbH//Prometheus Sales//DE','BEGIN:VEVENT',
   'UID:demo-'+l.id+'@prometheus.coach','SEQUENCE:'+Math.floor(Date.now()/60000)%1e9,'DTSTAMP:'+iso(new Date()),'DTSTART:'+iso(start),
   'DTEND:'+iso(new Date(+start+demoMinutes*60000)),'SUMMARY:'+text('Demo Prometheus (Videocall) · '+l.name),
-  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Demo','TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(wrap).join('\r\n')
+  ...(room?['LOCATION:'+text(room)]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Demo','TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR',''].map(wrap).join('\r\n')
 }
 function download(blob,name){
  const a=make('a')
@@ -555,6 +557,7 @@ async function syncDemos(){
  try{
   const result=await api({},'studio_demo')
   if(!result?.ok||!result.demos||saving)return
+  room=/^https:\/\//.test(result.link||'')?result.link:''
   const news=[]
   let changed=false
   for(const [id,d] of Object.entries(result.demos)){
@@ -689,8 +692,9 @@ function writeMail(l,offerDemo){
  function fill(){
   const [subject,text]=tone.value==='sie'?formal[choice.value]:informalClub[choice.value]||templates.find(([n])=>n===choice.value).slice(1)
   const put=s=>s.replaceAll('{Gym}',()=>l.name).replaceAll('{Termin}',()=>appointment).replaceAll('{Testende}',()=>ending)
+  const call=choice.value==='Demo vorbereiten'&&appointment&&room?'\n\nHier geht es zum Videocall:\n'+room:''
   el('mailSubject').value=put(subject)
-  body.value=greeting()+'\n\n'+put(text)+linkText()+(tone.value==='sie'?'\n\nFreundliche Grüsse\n\n':'\n\nBeste Grüsse\n\n')+(sender=signature())
+  body.value=greeting()+'\n\n'+put(text)+call+linkText()+(tone.value==='sie'?'\n\nFreundliche Grüsse\n\n':'\n\nBeste Grüsse\n\n')+(sender=signature())
   filled=body.value
  }
  // Changing template or tone rewrites the text, so own edits need a yes.
