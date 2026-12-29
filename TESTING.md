@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Sales Team · Kunde wählt den Demotermin
+- ✅ 2026-12-29, Claude im Auftrag von Daniele (Playwright Chromium, lokal, Testdaten, 320, 390 und 1400 px, Browser in anderer Zeitzone; dazu beide Prüfskripte und SQL-Test). Zeiten vorschlagen, Link in der Mail, Wahl auf /termin/, Kalenderdatei, Anzeige in der Pipeline, ungültiger Link.
+- [ ] Severin oder Christian: Link an die eigene Adresse senden, am Handy öffnen und einen Termin bestätigen.
+
 ### 2026-12-29 · Sales Team · Testphase und Demo mit Uhrzeit
 - ✅ 2026-12-29, Claude im Auftrag von Daniele (Playwright Chromium, lokal, Testdaten, 320, 390, 1100 und 1400 px; dazu beide Prüfskripte). Demo speichert nur mit Uhrzeit, Kalenderdatei stimmt in Sommer- und Winterzeit. Testphase verlangt ein Ende und plant den Abschluss eine Woche vorher. Pipeline mit und ohne Teamkarten.
 - [ ] Severin am eigenen Handy: Demo mit Uhrzeit speichern und «Demo in den Kalender eintragen» öffnen.

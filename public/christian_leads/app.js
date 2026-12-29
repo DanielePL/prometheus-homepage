@@ -292,7 +292,7 @@ function card(r){
  }
  const last=r[9]?.log?.slice().reverse().find(e=>e.note)?.note||d.problem
  if(last)item.append(make('p',last.length>130?last.slice(0,127)+'…':last))
- item.append(make('small',phaseLabel(r)),phone)
+ item.append(make('small',[phaseLabel(r),demoState(r)].filter(Boolean).join(' · ')),phone)
  const editButton=make('button','Gespräch festhalten')
  editButton.className='talkButton'
  editButton.disabled=!salesReady
@@ -327,6 +327,44 @@ function card(r){
  item.append(info,compose,details)
  return item
 }
+// Slots offered to a customer. A booking made through the link changes the
+// lead on the server, so it is fetched together with the state.
+let demos={},demosLoaded=false
+const demoState=r=>{
+ const d=demos[r[0]]
+ if(!d||d.zurueck||!active(r))return ''
+ if(d.gewaehlt)return stage(r)==='booked'&&r[7]?.datum+'T'+r[7]?.zeit===d.gewaehlt?'✓ Vom Kunden gebucht':''
+ const open=d.zeiten.filter(z=>utcStamp(...z.split('T'))>new Date()).length
+ return open?open+(open===1?' Termin':' Termine')+' zur Wahl gestellt':'Terminvorschläge abgelaufen'
+}
+async function syncDemos(){
+ if(!token||!salesReady||document.hidden||saving||busy||sending)return
+ try{
+  const result=await api({p_token:token},'studio_demo')
+  if(!result?.ok||!result.demos||saving||busy||sending)return
+  const news=[]
+  let changed=false
+  for(const [id,d] of Object.entries(result.demos)){
+   const r=rows.find(row=>row[0]===id)
+   if(!r)continue
+   const old=demos[id]
+   if(d.gewaehlt&&old?.gewaehlt!==d.gewaehlt){
+    // Never replace a lead that is being edited. The next round picks it up.
+    if(dialog.open&&current===r||el('mailbox').open&&mailLead===r)continue
+    r[7]=d.daten;r[8]=d.revision;r[9]=d.sales
+    if(demosLoaded){news.push(r[1]);selectedLane=laneOf(r)}
+   }
+   const next={zeiten:d.zeiten,gewaehlt:d.gewaehlt,zurueck:d.zurueck}
+   if(JSON.stringify(old)!==JSON.stringify(next)){demos[id]=next;changed=true}
+  }
+  demosLoaded=true
+  if(!changed)return
+  if(tab>=2)render()
+  if(news.length)el('status').textContent='✓ Demotermin gebucht: '+news.join(', ')
+ }catch{} // The next round tries again.
+}
+document.addEventListener('visibilitychange',syncDemos)
+setInterval(syncDemos,60000)
 // Keep contact details in memory only for this session.
 async function loadContact(r){
  try{
@@ -397,6 +435,7 @@ function pipeline(found){
    if(club)b.append(make('small',[club.sport,club.ligen[0]].filter(Boolean).join(' · ')))
    b.append(make('strong',r[1]),make('small',[r[2],phaseLabel(r)].filter(Boolean).join(' · ')))
    if(active(r))b.append(make('span',r[7]?.aktion||'Nächsten Schritt wählen'))
+   if(demoState(r))b.append(make('small',demoState(r)))
    const line=make('span','')
    if(active(r)){
     const when=due(r)
@@ -840,6 +879,7 @@ async function signIn(ticket){
   if(tab===2)go(2)
   else render()
   loadNetwork()
+  syncDemos()
  }catch{el('loginerror').textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.'}
  finally{button.disabled=false;el('account').disabled=false}
 }
@@ -1191,7 +1231,7 @@ const formal={
 // number stays on the device and never becomes part of this public file.
 const phoneKey='prometheus.sales.phone.'
 function signature(){
- const [name,role]=isSeverin?['Severin Blindenbacher','Leitung Prometheus Teams']:['Christian Billinger','Geschäftsentwicklung']
+ const [name,role]=isSeverin?['Severin Blindenbacher','Leitung Prometheus Teams']:['Christian Billinger','Geschäftsentwicklung und Sales']
  return [name,role,'Peakforce GmbH','Niederfelbenweg 4, 8702 Zollikon',el('mailPhone').value.trim(),'prometheus.coach'].filter(Boolean).join('\n')
 }
 function storedPhone(){
@@ -1287,7 +1327,17 @@ function writeMail(r){
  const longDate=iso=>new Intl.DateTimeFormat('de-CH',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T00:00:00Z'))
  const appointment=plan.phase==='booked'&&plan.datum&&plan.zeit?' am '+longDate(plan.datum)+' um '+plan.zeit+' Uhr':''
  const ending=plan.phase==='trial'&&plan.testende?'am '+longDate(plan.testende):'bald'
- let filled='',sender=''
+ let filled='',sender='',demoLink=''
+ const linkText=()=>demoLink?'\n\n'+(tone.value==='sie'?'Hier können Sie direkt einen Termin wählen:':'Hier könnt ihr direkt einen Termin wählen:')+'\n'+demoLink:''
+ // A new link replaces the previous one, which no longer works.
+ insertLink=url=>swap(()=>{
+  const old=demoLink
+  demoLink=url
+  if(old&&body.value.includes(old)){body.value=body.value.replace(old,()=>url);return}
+  const end=body.value.search(/\n\n(Freundliche|Beste) Grüsse\n/)
+  body.value=end<0?body.value+linkText():body.value.slice(0,end)+linkText()+body.value.slice(end)
+ })
+ showSlots(r)
  // Update greeting or sender in place, so edits to the text stay.
  function swap(change){
   const untouched=body.value===filled
@@ -1312,7 +1362,7 @@ function writeMail(r){
    templates[choice.selectedIndex]
   const [subject,text]=tone.value==='sie'?formal[picked[0]]:picked.slice(1)
   el('mailSubject').value=subject.replaceAll('{Gym}',()=>name)
-  body.value=greeting()+'\n\n'+text.replaceAll('{Gym}',()=>name).replaceAll('{Termin}',()=>appointment).replaceAll('{Testende}',()=>ending)+(tone.value==='sie'?'\n\nFreundliche Grüsse\n\n':'\n\nBeste Grüsse\n\n')+(sender=signature())
+  body.value=greeting()+'\n\n'+text.replaceAll('{Gym}',()=>name).replaceAll('{Termin}',()=>appointment).replaceAll('{Testende}',()=>ending)+linkText()+(tone.value==='sie'?'\n\nFreundliche Grüsse\n\n':'\n\nBeste Grüsse\n\n')+(sender=signature())
   filled=body.value
  }
  choice.onchange=fill
@@ -1325,7 +1375,7 @@ function writeMail(r){
  fill()
  el('mailbox').showModal();el('mailbox').scrollTop=0
 }
-el('mailBack').onclick=()=>el('mailbox').close()
+el('mailBack').onclick=()=>{el('mailbox').close();if(tab>=2)render()}
 el('mailForm').onsubmit=e=>{
  e.preventDefault()
  const recipient=encodeURIComponent(el('mailTo').value.trim()).replace('%40','@')
@@ -1336,6 +1386,67 @@ el('mailForm').onsubmit=e=>{
 // The mail leaves through the user's own program, so only they know whether it
 // was sent. One tap writes it to the history and plans the follow-up.
 let mailLead,sending=false
+// The customer picks one of up to three offered slots through a personal link.
+let insertLink=()=>{}
+const slotRows=[0,1,2].map(i=>{
+ const row=make('div',''),date=make('input',''),at=make('input','')
+ row.className='slot'
+ date.type='date';at.type='time'
+ date.setAttribute('aria-label','Vorschlag '+(i+1)+' Datum')
+ at.setAttribute('aria-label','Vorschlag '+(i+1)+' Uhrzeit')
+ row.append(date,at)
+ el('slotRows').append(row)
+ return {date,at}
+})
+function slotState(r){
+ const d=demos[r[0]],open=d&&!d.gewaehlt
+ el('slotInfo').textContent=!d?'':d.gewaehlt?'Bereits gebucht: '+swiss(d.gewaehlt.slice(0,10))+', '+d.gewaehlt.slice(11)+' Uhr':
+  (d.zurueck?'Zurückgezogen: ':'Zur Wahl gestellt: ')+d.zeiten.map(z=>swiss(z.slice(0,10))+', '+z.slice(11)+' Uhr').join(' · ')
+ el('slotUndo').hidden=!open
+ el('slotUndo').textContent=d?.zurueck?'Vorschläge wiederherstellen':'Vorschläge zurückziehen'
+}
+function showSlots(r){
+ el('slotBox').hidden=!r[5]||!salesReady||!active(r)
+ el('slotBox').open=stage(r)==='interest'
+ el('slotError').textContent=''
+ let n=1
+ for(const {date,at} of slotRows){
+  do n++; while([0,6].includes(new Date(addDays(n)+'T00:00:00Z').getUTCDay()))
+  date.min=day();date.max=addDays(89);date.value=addDays(n);at.value=''
+ }
+ slotState(r)
+}
+async function slotCall(r,params,done){
+ const buttons=[el('slotLink'),el('slotUndo'),el('mailBack')]
+ buttons.forEach(b=>b.disabled=true)
+ el('slotError').textContent='Speichert …'
+ try{
+  const result=await api({p_token:token,p_id:r[0],...params},'studio_demo')
+  if(mailLead!==r)return
+  if(!result?.ok){
+   el('slotError').textContent=result?.gebucht?'Der Kunde hat bereits gebucht.':result?.invalid?'Bitte Zeiten in den nächsten 90 Tagen wählen.':'Sitzung abgelaufen. Bitte neu anmelden.'
+   return
+  }
+  el('slotError').textContent=''
+  done(result)
+  slotState(r)
+ }catch{el('slotError').textContent='Verbindung unterbrochen. Bitte nochmals versuchen.'}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+el('slotLink').onclick=()=>{
+ const r=mailLead,slots=[...new Set(slotRows.filter(s=>s.date.value&&s.at.value).map(s=>s.date.value+'T'+s.at.value))].sort()
+ if(!slots.length){el('slotError').textContent='Bitte mindestens eine Uhrzeit eintragen.';slotRows[0].at.focus();return}
+ if(slots.some(z=>utcStamp(...z.split('T'))<=new Date())){el('slotError').textContent='Eine Zeit liegt in der Vergangenheit.';return}
+ return slotCall(r,{p_aktion:'anbieten',p_zeiten:slots},result=>{
+  demos[r[0]]={zeiten:slots,gewaehlt:null,zurueck:false}
+  insertLink('https://prometheus.coach/termin/#'+result.code)
+  el('slotError').textContent='✓ Link steht in der Mail.'
+ })
+}
+el('slotUndo').onclick=()=>{
+ const r=mailLead,d=demos[r[0]]
+ return slotCall(r,{p_aktion:d.zurueck?'wiederherstellen':'zurueckziehen'},()=>{d.zurueck=!d.zurueck})
+}
 function followUpDate(){
  const d=new Date(addDays(5)+'T00:00:00Z'),weekday=d.getUTCDay()
  return addDays(5+(weekday===6?2:weekday===0?1:0))

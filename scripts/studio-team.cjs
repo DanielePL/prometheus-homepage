@@ -20,7 +20,8 @@ const club = {sport:'Eishockey',land:'CH',prioritaet:1,ligen:['Testliga'],teams:
  personen:[{rolle:'Head Coach',name:'QA Muster',funktion:'Head Coach',team:'Testteam',quelle:'https://example.org/'}],
  quellen:['https://example.org/'], stand:'2026-12-29'}
 let loginMethod
-const saved=[]
+const saved=[],demoCalls=[]
+let demoList={}
 let completeProfile
 const contact = new Promise(resolve=>{completeProfile=resolve})
 w.fetch=async (url,options)=>{
@@ -35,6 +36,8 @@ w.fetch=async (url,options)=>{
  }else if(method==='studio_vereine')data={ok:true,vereine:{'3':club,'4':{...club,sport:'Fussball'}},
    team:[{id:'5',name:'QA Partner',phase:'waiting',leitung:'Testleitung',stand:'Noch offen',aktion:'Rückmeldung prüfen',produkt:'Enterprise'}]}
  else if(method==='studio_profil')data=await contact
+ else if(method==='studio_demo'&&params.p_id){demoCalls.push(params);data={ok:true,code:'a'.repeat(31)+demoCalls.length}}
+ else if(method==='studio_demo')data={ok:true,demos:demoList}
  else if(method==='studio_sales'&&params.p_id){
   saved.push(params)
   data={ok:true,revision:'v'+(saved.length+1),sales:{phase:params.p_phase,log:[{note:params.p_notiz,data:params.p_daten}]}}
@@ -220,7 +223,33 @@ w.fetch=async (url,options)=>{
  assert.match(id('list').textContent,/Testphase endet · 10\.02\.2030/)
  w.document.querySelector('.compose').click()
  assert.match(id('mailBody').value,/endet am Sonntag, 10\. Februar 2030\./)
+ // Offered slots: the link goes above the greeting and a newer one replaces it.
+ await id('slotLink').onclick()
+ assert.equal(demoCalls.length,0);assert.match(id('slotError').textContent,/Uhrzeit/)
+ const at=w.document.querySelectorAll('.slot input[type=time]')
+ at[0].value='10:00';at[2].value='14:30'
+ await id('slotLink').onclick()
+ assert.equal(demoCalls[0].p_zeiten.length,2)
+ assert.match(id('mailBody').value,/direkt einen Termin wählen:\nhttps:\/\/prometheus\.coach\/termin\/#a{31}1\n\nBeste Grüsse/)
+ await id('slotLink').onclick()
+ assert.match(id('mailBody').value,/#a{31}2\n/);assert.doesNotMatch(id('mailBody').value,/#a{31}1/)
+ id('mailTone').value='sie';id('mailTone').onchange()
+ assert.match(id('mailBody').value,/Hier können Sie direkt einen Termin wählen:\n.*2\n\nFreundliche/)
+ await id('slotUndo').onclick()
+ assert.equal(demoCalls.at(-1).p_aktion,'zurueckziehen');assert.match(id('slotUndo').textContent,/wiederherstellen/)
+ await id('slotUndo').onclick()
  id('mailBack').click()
+ assert.match(id('list').textContent,/2 Termine zur Wahl gestellt/)
+ // A booking through the link arrives without a reload.
+ Object.defineProperty(w.document,'hidden',{value:false,configurable:true})
+ fire(w.document,'visibilitychange')
+ await ready();await ready()
+ demoList={'1':{zeiten:demoCalls[0].p_zeiten,gewaehlt:'2030-03-04T10:00',zurueck:false,revision:'kunde',daten:{aktion:'Demo durchführen',datum:'2030-03-04',zeit:'10:00'},sales:{phase:'booked',log:[]}}}
+ fire(w.document,'visibilitychange')
+ await ready();await ready()
+ Object.defineProperty(w.document,'hidden',{value:true,configurable:true})
+ assert.match(id('status').textContent,/Demotermin gebucht: Teststudio/)
+ assert.match(id('list').textContent,/04\.03\.2030, 10:00 Uhr/);assert.match(id('list').textContent,/Vom Kunden gebucht/)
  tab(1)
  await ready()
  await w.document.querySelector('[aria-pressed=false].studio').onclick()
