@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-29 · Vereinsvertrieb
+- ✅ 2026-12-29, Codex (Chromium, 320, 390 und 1400 px, lokal mit Testzugriff). Start bei Vereinen, Sportart und Funktionen filtern, Club übernehmen, Pipeline öffnen und zu den Studios wechseln. Studioaufgaben und Vereinskontakte bleiben im jeweils gewählten Bereich.
+
 ### 2026-12-29 · Sales Team · Vereine
 - ✅ 2026-12-29, Codex (Chromium, lokal mit Testzugriff, 320, 390 und 1400 px). Suche nach Person, Sport, Rolle und Verlauf, Vereinsprofil, bewusste Übernahme, editierbare Vereinsadresse und getrennte Studioliste geprüft.
 - [ ] Mit dem Vertrieb den bisherigen Austausch vor der ersten Ansprache abgleichen.

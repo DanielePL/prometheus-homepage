@@ -33,6 +33,7 @@ w.fetch=async (url,options)=>{
  }else if(method==='studio_vereine')data={ok:true,vereine:{'3':club}}
  else if(method==='studio_profil')data=await contact
  else if(method==='studio_sales')data={ok:true,sales:{}}
+ else if(params.p_wahl&&params.p_id==='3')data={ok:true,revision:'verein',daten:{aktion:'Sportleitung anrufen',datum:'2027-01-08'}}
  else if(params.p_wahl)data={ok:false,belegt:true}
  else data={token:'qa',liste:list}
  return {ok:true,json:async()=>data}
@@ -43,18 +44,33 @@ w.fetch=async (url,options)=>{
  id('pw').value='fixture'
  await id('login').onsubmit({preventDefault(){},target:id('login')})
  assert.equal(loginMethod,'studio_severin')
- assert.equal(id('clubsTab').hasAttribute('hidden'),false)
+ assert.equal(id('salesArea').hasAttribute('hidden'),false)
+ assert.deepEqual(Array.from(w.document.querySelectorAll('nav button'),b=>b.textContent),['Vereine','Pipeline','Heute','Übersicht'])
  assert.match(id('info').textContent,/1 Eishockey/)
+ tab(1)
+ assert.equal(id('list').children.length,0)
+ assert.match(id('info').textContent,/Verein auswählen/)
+ tab(0)
+ id('clubSport').children[2].click()
+ assert.equal(id('list').children.length,0)
+ id('clubSport').children[1].click()
  assert.equal(id('list').children.length,1)
  assert.equal(id('list').querySelectorAll('button').length,1)
  assert.equal(list.find(r=>r[0]==='3')[5],false)
  id('search').value='muster'
  id('search').oninput()
  assert.match(id('list').textContent,/Testclub/)
+ await id('list').querySelector('button').onclick()
+ assert.match(id('list').textContent,/Sportleitung anrufen · 08.01.2027/)
+ tab(1)
+ assert.match(id('list').textContent,/Testclub/)
+ assert.doesNotMatch(id('list').textContent,/Teststudio/)
+ tab(0)
  id('roleFilter').value='Athletik'
  id('roleFilter').onchange()
  assert.equal(id('list').children.length,0)
- tab(2)
+ id('salesArea').value='gyms'
+ id('salesArea').onchange()
  assert.equal(id('list').children.length,2)
  tab(3)
  assert(id('contract').hidden)
@@ -78,7 +94,7 @@ w.fetch=async (url,options)=>{
  id('nextWeek').click()
  assert.match(id('notes').elements.datum.value,/^\d{4}-\d{2}-\d{2}$/)
  id('talk').close()
- tab(2)
+ tab(0)
  await ready()
  await w.document.querySelector('[aria-pressed=false].studio').onclick()
  assert.equal(id('list').children.length,1)

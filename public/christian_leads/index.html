@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://rzfqgjdnmbxsopeqfhth.supabase.co; base-uri 'none'; form-action 'none'">
-<title>Meine Studios · Prometheus</title>
+<title>Sales Team · Prometheus</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:720px;padding:0 16px 70px;background:#f4f6f9;color:#152237;font:1.25rem/1.5 system-ui,sans-serif}
 header{display:flex;align-items:center;justify-content:space-between;margin:24px 0;color:#a33c10;font-size:1.0625rem;font-weight:800;letter-spacing:2px}
@@ -246,10 +246,8 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
  .pipeline .lane:nth-child(n+6){grid-column:span 5;border-top:3px solid var(--tone)}
  #lanePicker{display:none}
 }
-#clubsTab{margin:14px 0 4px;min-height:44px}
-#clubsTab[aria-current=true]{background:#172d47;color:white}
 #clubTools{margin:16px 0 0;background:none;padding:0}
-#clubTools>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#clubFilters>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #clubTools select{width:100%;min-width:0;font:inherit;font-size:1rem;border:1px solid #afbfce;border-radius:10px;min-height:46px;color:inherit;background:white;padding:8px}
 #clubTools small{margin-top:12px;line-height:1.55;font-size:.98rem}
 #list .clubRecord{background:white;border:1px solid #dfe6f1;margin:0 0 14px;padding:17px;border-radius:17px;font-size:1rem;overflow-wrap:anywhere}
@@ -266,17 +264,28 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 .clubRole strong{display:block}
 .clubRecord .reviewClub,.clubRecord .existingClub{display:inline-block;margin-bottom:8px;border-radius:7px;padding:4px 9px;background:#edf2f8;color:#364f70;font-size:.91rem;font-weight:600}
 .clubRecord .existingClub{background:#ffefd6;color:#894309}
-@media(max-width:375px){#clubTools>div{grid-template-columns:1fr}}
+@media(max-width:375px){#clubFilters>div{grid-template-columns:1fr}}
 #list .clubRecord p strong{color:#415775;font-size:.95rem}
 #clubTools label{min-width:0}
-#clubsTab[aria-current="true"]::before{content:"✓ ";color:#a7e8ce}
-#clubTools select,#clubsTab{font-size:1rem}
+#clubTools select{font-size:1rem}
 #clubTools>small{display:block;color:#40546c}
 #clubTools .badges{display:flex;gap:8px;flex-wrap:wrap}
 #app:has(#clubTools:not([hidden])) #list{min-width:0}
 .clubFile p{overflow-wrap:anywhere}
 .clubFile summary:focus-visible{outline:2px solid #185287}
 .clubFile a{max-width:100%}
+.pageTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pageTitle #heading{margin:0}
+#salesArea{min-height:44px;background:white;border:1px solid #afbfce;border-radius:10px;padding:8px;font:600 1rem system-ui;color:#172d47;max-width:100%}
+#clubSport{display:flex;gap:6px;margin:10px 0}
+#clubSport button{flex:1;min-width:0;min-height:46px;font-size:clamp(.875rem,3.8vw,1.05rem);padding:5px 2px}
+#clubSport button[aria-pressed=true]{color:white;background:#193452}
+#clubFilters{border:0;background:none;margin-top:6px;padding:0}
+#clubFilters summary{padding:10px 4px;color:#25496f;cursor:pointer;font-size:1rem}
+#list .clubRecord .clubDue{color:#982b27;font-weight:650}
+#app.clubSales nav button{font-size:clamp(.86rem,3.7vw,1.06rem)}
+#app.clubSales #clubTools{margin-top:10px}
+@media(min-width:700px){#app.clubSales #list:has(.clubRecord){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}}
 </style>
 <div id="photos" aria-hidden="true"><img src="/login/garage-mountains.jpg" alt="" class="show" fetchpriority="high"><img alt=""></div>
 <header>PROMETHEUS<button id="logout" hidden>Abmelden</button></header>
@@ -288,8 +297,11 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <button id="eye" type="button" aria-label="Passwort anzeigen" aria-pressed="false" aria-controls="pw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/></svg></button></div>
 <button type="submit">Anmelden</button><div id="loginerror" role="alert"></div></form>
 <main hidden id="app">
-<h1 id="heading"></h1>
-<button type="button" id="clubsTab" aria-current="false" hidden>Vereine</button>
+<div class="pageTitle"><h1 id="heading"></h1>
+<select id="salesArea" aria-label="Vertriebsbereich wechseln" hidden>
+<option value="clubs">Vereine</option><option value="gyms">Studios</option>
+</select></div>
+
 <input type="search" id="search">
 <div id="regions"><button>Region</button> <button>Schweiz</button></div>
 <nav aria-label="Bereiche"><button>Heute</button><button>Kontakte</button><button>Studios</button><button>Übersicht</button></nav>
@@ -308,15 +320,18 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 </section>
 <div hidden id="pipelineTools"><button id="displayMode">Pipeline anzeigen</button><select id="lanePicker" aria-label="Verkaufsphase wählen"></select></div>
 <section id="clubTools" aria-label="Vereinsliste" hidden>
-<div>
-<select id="clubSport" aria-label="Sportart"><option value="">Beide Sportarten</option><option>Eishockey</option><option>Fussball</option></select>
+<div id="clubSport" role="group" aria-label="Sportart">
+<button type="button" value="" aria-pressed="true">Alle</button>
+<button type="button" value="Eishockey" aria-pressed="false">Eishockey</button>
+<button type="button" value="Fussball" aria-pressed="false">Fussball</button>
+</div>
+<select id="clubCheck" aria-label="Kontaktstatus und Auswahl"><option value="">Schweiz · Alle</option><option value="priority">Spitzenligen</option><option value="history">Bestehender Kontakt</option><option value="check">Verlauf noch prüfen</option><option value="own">Meine Kontakte</option><option value="foreign">Gastclubs im Ausland</option><option value="due">Heute und überfällig</option><option value="missing">Ohne Termin in der Pipeline</option></select>
+<details id="clubFilters"><summary>Nach Liga und Funktion filtern</summary><div>
 <select id="competition" aria-label="Liga"></select>
 <select id="roleFilter" aria-label="Ansprechperson"><option value="">Alle Funktionen</option>
 <option>Head Coach</option><option>Athletik</option><option>Sportleitung</option><option>Geschäftsleitung</option>
 <option>Teamleitung</option><option value="mail">Mit Vereinsmail</option></select>
-<select id="clubCheck" aria-label="Auswahl"><option value="">Schweiz · Alle</option><option value="priority">Spitzenligen</option><option value="history">Bestehender Kontakt</option><option value="check">Verlauf noch prüfen</option><option value="own">Meine Kontakte</option><option value="foreign">Gastclubs im Ausland</option></select>
-</div>
-<small>Vor der Ansprache bisherige Kontakte im Team abklären. Ein Profil zählt erst nach der Übernahme in der Pipeline.</small>
+</div></details>
 </section>
 <p id="info"></p><div id="list"></div><button id="more">Weitere anzeigen</button>
 </main>
@@ -337,9 +352,9 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <details id="extra"><summary>Weitere Informationen</summary>
 <fieldset id="offen"><legend>Wie offen ist das Studio für einen Wechsel?</legend>
 <small>1 · Keine Chance, bleibt bei seiner Software<br>10 · Will sofort zu uns wechseln</small></fieldset>
-<label>Welche Software nutzt das Studio?
+<label><span id="softwareQuestion">Welche Software nutzt das Studio?</span>
 <input name="software" maxlength="200" placeholder="z. B. Magicline"></label>
-<label for="preis">Was zahlt das Studio heute in CHF?</label>
+<label id="priceQuestion" for="preis">Was zahlt das Studio heute in CHF?</label>
 <div class="cost"><input id="preis" name="preis" placeholder="Betrag" inputmode="decimal" maxlength="15"><select name="periode" aria-label="Zeitraum"><option value="Monat">pro Monat</option><option value="Jahr">pro Jahr</option></select></div>
 <label>Was stört im Alltag? Was hält vom Wechsel ab?
 <textarea name="problem" maxlength="1200" rows="3" placeholder="Am besten in den Worten des Kunden"></textarea></label>
@@ -371,5 +386,5 @@ nav button,nav button:last-child{grid-column:auto;border:0;padding:4px 0;font-si
 <small role="status" id="copyInfo"></small>
 </form>
 </dialog>
-<script src="/christian_leads/app.js?v=vereine873"></script>
+<script src="/christian_leads/app.js?v=vereine874"></script>
 </html>

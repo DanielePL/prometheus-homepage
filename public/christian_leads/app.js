@@ -127,6 +127,10 @@ for(const key of ['offen','druck']){
 }
 function edit(r){
  current=r
+ const club=clubs.has(r[0])
+ el('offen').querySelector('legend').textContent=club?'Wie offen ist der Verein für einen Wechsel?':'Wie offen ist das Studio für einen Wechsel?'
+ el('softwareQuestion').textContent=club?'Welche Software nutzt der Verein?':'Welche Software nutzt das Studio?'
+ el('priceQuestion').textContent=club?'Was zahlt der Verein heute in CHF?':'Was zahlt das Studio heute in CHF?'
  notes.reset()
  el('extra').open=false
  const d=r[7]||{}
@@ -238,7 +242,7 @@ function card(r){
  }
  const last=r[9]?.log?.slice().reverse().find(e=>e.note)?.note||d.problem
  if(last)item.append(make('p',last.length>130?last.slice(0,127)+'…':last))
- item.append(make('small',phases[stage(r)]),phone)
+ item.append(make('small',phaseLabel(r)),phone)
  const editButton=make('button','Gespräch festhalten')
  editButton.className='talkButton'
  editButton.disabled=!salesReady
@@ -321,7 +325,7 @@ function pipeline(found){
    const b=make('button','')
    b.className='lead'
    b.id='row-'+r[0]
-   b.append(make('strong',r[1]),make('small',[r[2],phases[stage(r)]].filter(Boolean).join(' · ')))
+   b.append(make('strong',r[1]),make('small',[r[2],phaseLabel(r)].filter(Boolean).join(' · ')))
    if(active(r))b.append(make('span',r[7]?.aktion||'Nächsten Schritt wählen'))
    const line=make('span','')
    if(active(r)){
@@ -342,17 +346,35 @@ function pipeline(found){
 }
 // Das Clubverzeichnis und eine Übernahme sind zwei verschiedene Dinge.
 // Erst eine ausdrückliche Auswahl erzeugt eine Zeile in der persönlichen Pipeline.
-let clubs=new Map()
+let clubs=new Map(),sportFilter=''
+const clubArea=()=>clubs.size>0&&el('salesArea').value==='clubs'
+function contacts(){
+ return rows.filter(r=>r[5]&&(!clubs.size||clubs.has(r[0])===clubArea()))
+}
+function updateArea(){
+ const listTab=tabs[2]
+ listTab.textContent=clubArea()?'Vereine':'Studios'
+ listTab.onclick=()=>go(clubArea()?5:1)
+ el('salesArea').value='clubs'
+ el('salesArea').hidden=false
+ el('app').classList.add('clubSales')
+ listTab.parentElement.prepend(listTab,tabs[1],tabs[0])
+ tabs[1].textContent='Pipeline'
+}
+el('salesArea').onchange=()=>go(clubArea()?5:1)
 function loadClubs(response){
  clubs=new Map(Object.entries(response?.vereine||{}))
- el('clubsTab').hidden=!isSeverin||!clubs.size
+ if(clubs.size)updateArea()
  const leagues=[...new Set([...clubs.values()].flatMap(c=>c.ligen))].sort((a,b)=>a.localeCompare(b,'de-CH',{numeric:true}))
  el('competition').replaceChildren(new Option('Alle Ligen',''))
  for(const league of leagues)el('competition').add(new Option(league,league))
 }
+function phaseLabel(r){
+ return clubs.has(r[0])&&!stage(r)?'Kontaktverlauf prüfen':phases[stage(r)]
+}
 function clubLabel(r){
  const c=clubs.get(r[0])
- if(r[9]?.log?.length||r[9]?.phase)return phases[stage(r)]
+ if(stage(r))return phases[stage(r)]
  if(c.bestandskontakt)return 'Bestehender Kontakt'
  return r[5]?'In Kontakten · Stand prüfen':'Kontaktverlauf prüfen'
 }
@@ -428,6 +450,11 @@ function clubCard(r){
  const status=make('span',clubLabel(r))
  status.className=c.bestandskontakt?'existingClub':'reviewClub'
  item.append(status)
+ if(r[5]&&active(r)){
+  const next=make('p',[r[7]?.aktion||'Nächsten Schritt wählen',swiss(due(r))||'Ohne Termin'].join(' · '))
+  if(filters.due[1](r,day()))next.className='clubDue'
+  item.append(next)
+ }
  if(c.bestandskontakt)item.append(make('p',c.bestandskontakt))
  for(const job of ['Head Coach','Athletik','Sportleitung','Geschäftsleitung']){
   const persons=c.personen.filter(p=>p.rolle===job)
@@ -459,14 +486,16 @@ function clubCard(r){
  return item
 }
 function clubResults(q){
- const sport=el('clubSport').value,league=el('competition').value
+ const sport=sportFilter,league=el('competition').value
  const wanted=el('roleFilter').value,group=el('clubCheck').value
  const result=rows.filter(r=>{
   const c=clubs.get(r[0])
   if(!c||sport&&c.sport!==sport||league&&!c.ligen.includes(league))return false
   if(group==='history'&&!c.bestandskontakt)return false
-  if(group==='check'&&(c.bestandskontakt||r[5]))return false
+  if(group==='check'&&(c.bestandskontakt||stage(r)||r[9]?.log?.some(e=>e.note||e.phase)))return false
   if(group==='own'&&!r[5])return false
+  if(group==='due'&&(!r[5]||!filters.due[1](r,day())))return false
+  if(group==='missing'&&(!r[5]||!filters.missing[1](r)))return false
   if(group==='priority'&&c.prioritaet>1)return false
   if(group==='foreign'?c.land==='CH':c.land!=='CH')return false
   if(wanted==='mail'&&!c.mail)return false
@@ -482,18 +511,20 @@ function clubResults(q){
 function renderClubs(q){
  const found=clubResults(q)
  const n=found.filter(r=>clubs.get(r[0]).sport==='Eishockey').length
- el('heading').textContent='Vereine'
+ el('heading').textContent='Vereinsliste'
+ for(const b of el('clubSport').children)b.setAttribute('aria-pressed',String(b.value===sportFilter))
  el('search').placeholder='Verein, Ort, Liga oder Person suchen'
  el('search').setAttribute('aria-label',el('search').placeholder)
- el('info').textContent=found.length+' Vereine · '+n+' Eishockey · '+(found.length-n)+' Fussball'
+ el('info').textContent=found.length+(found.length===1?' Verein':' Vereine')
+ if(!sportFilter)el('info').append(' · '+n+' Eishockey · '+(found.length-n)+' Fussball')
+ el('clubFilters').querySelector('summary').textContent=[el('competition').value,el('roleFilter').value&&el('roleFilter').selectedOptions[0].textContent].filter(Boolean).join(' · ')||'Liga und Funktion filtern'
  if(!found.length){
   const clear=make('button','Alle Schweizer Vereine anzeigen')
   clear.type='button'
   clear.onclick=()=>{
-   for(const name of ['clubSport','clubCheck','competition','roleFilter'])el(name).value=''
-   el('clubSport').onchange()
+   for(const name of ['clubCheck','competition','roleFilter'])el(name).value=''
    el('search').value=''
-   reset()
+   chooseSport('')
   }
   el('info').append(make('br',''),clear)
  }
@@ -501,9 +532,9 @@ function renderClubs(q){
  el('more').hidden=found.length<=limit
  count()
 }
-el('clubsTab').onclick=()=>go(5)
-el('clubSport').onchange=()=>{
- const sport=el('clubSport').value
+for(const b of el('clubSport').children)b.onclick=()=>chooseSport(b.value)
+function chooseSport(sport){
+ sportFilter=sport
  const relevant=new Set([...clubs.values()].filter(c=>!sport||c.sport===sport).flatMap(c=>c.ligen))
  for(const opt of el('competition').options)opt.hidden=!!opt.value&&!relevant.has(opt.value)
  el('competition').value=''
@@ -513,7 +544,7 @@ for(const id of ['competition','roleFilter','clubCheck'])el(id).onchange=reset
 
 function render(){
  const q=fold(el('search').value.trim())
- const network=rows.filter(r=>r[5])
+ const network=contacts()
  const mine=tab>=2
  const today=tab===3&&!q
  el('contract').hidden=isSeverin||tab!==4
@@ -522,11 +553,19 @@ function render(){
  el('heading').textContent=['Studios','Studios','Meine Kontakte',isSeverin?'Hoi Severin':'Hoi Christian','Übersicht'][tab]
  el('clubTools').hidden=tab!==5
  el('search').closest('aside')?.classList.toggle('clubHead',tab===5)
- el('clubsTab').setAttribute('aria-current',String(tab===5))
+ if(clubs.size){
+  const suffix=clubArea()?'Vereine':'Studios'
+  if(tab>=2&&tab<=4)el('heading').textContent=['Pipeline','Heute','Übersicht'][tab-2]+' · '+suffix
+  const todayISO=day()
+  for(const opt of el('salesArea').options){
+   const n=rows.filter(r=>r[5]&&clubs.has(r[0])===(opt.value==='clubs')&&filters.due[1](r,todayISO)).length
+   opt.textContent=(opt.value==='clubs'?'Vereine':'Studios')+(n?' · '+n+' fällig':'')
+  }
+ }
+ tabs.forEach((b,i)=>b.setAttribute('aria-current',String(i===[2,2,1,0,3,2][tab])))
  if(tab===5){
   document.body.classList.remove('pipeline')
   el('pipelineTools').hidden=true
-  tabs.forEach(b=>b.setAttribute('aria-current','false'))
   renderClubs(q)
   return
  }
@@ -540,9 +579,9 @@ function render(){
   const text=fold(fields.join(' '))
   return q.split(/\s+/).every(word=>text.includes(word))
  })
- tabs.forEach((b,i)=>b.setAttribute('aria-current',String(i===([2,2,1,0,3][tab]))))
  Array.from(el('regions').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===(q?1:tab))))
  el('search').placeholder=mine?'Name, Studio oder Ort suchen':'Studio oder Ort suchen'
+ if(clubArea())el('search').placeholder='Verein, Person oder Ort suchen'
  el('search').setAttribute('aria-label',el('search').placeholder)
  el('info').textContent=today?(found.length?'Heute und überfällig · '+found.length:'Heute ist nichts mehr fällig.'):(found.length?'Treffer · '+found.length:'Keine Treffer')
  const kanban=tab===2&&!asList&&salesReady&&network.length>0
@@ -551,13 +590,18 @@ function render(){
  el('lanePicker').hidden=!kanban
  document.body.classList.toggle('pipeline',kanban)
  if(kanban){
-  el('heading').textContent='Sales Pipeline'
+  if(!clubs.size)el('heading').textContent='Sales Pipeline'
   pipeline(found)
   el('more').hidden=true
   count()
   return
  }
- if(today&&!found.length){
+ if((today||tab===2)&&!network.length&&clubArea()&&!q){
+  el('info').textContent='Noch keine Vereine in deiner Pipeline.'
+  const choose=make('button','Verein auswählen')
+  choose.onclick=()=>go(5)
+  el('info').append(make('br',''),choose)
+ }else if(today&&!found.length){
   const next=make('button',network.length?'Alle Kontakte anzeigen':'Studios auswählen')
   next.onclick=()=>go(network.length?2:1)
   el('info').append(make('br',''),next)
@@ -601,7 +645,10 @@ document.addEventListener('visibilitychange',syncStudios)
 setInterval(syncStudios,60000)
 function go(i){
  if(i<=1)queueMicrotask(syncStudios)
- if(i===2&&!rows.some(r=>r[5]&&laneOf(r)===selectedLane))selectedLane=Math.max(0,...rows.filter(r=>r[5]).map(laneOf).slice(0,1))
+ if(i===2){
+  const network=contacts()
+  if(!network.some(r=>laneOf(r)===selectedLane))selectedLane=network.length?laneOf(network[0]):0
+ }
  tab=i;filter='all';el('stageFilter').value='*';el('search').value='';reset()
 }
 tabs.forEach((b,i)=>b.onclick=()=>go([3,2,1,4][i]))
@@ -702,6 +749,7 @@ function extras(){
 function snapshot(){return JSON.stringify([values(),extras()])}
 function showSales(r){
  const s=r[9]||{}, log=s.log||[]
+ el('phase').options[0].textContent=clubs.has(r[0])?'Kontaktverlauf prüfen':phases['']
  el('phase').value=stage(r)
  el('deadline').value=s.deadline||''
  el('monthly').value=s.monthly??''
@@ -811,7 +859,8 @@ const suggestions={
 const nextStep=el('nextStep'),action=notes.elements.aktion
 function refreshSteps(){
  const phase=el('phase').value
- const list=suggestions[phase]||[]
+ const firstClubStep=current&&clubs.has(current[0])&&!phase
+ const list=firstClubStep?['Kontaktverlauf prüfen','Sportleitung anrufen','Trainerteam kontaktieren']:suggestions[phase]||[]
  const saved=action.value
  nextStep.replaceChildren(new Option('Schritt wählen',''))
  for(const label of list)nextStep.add(new Option(label,label))
