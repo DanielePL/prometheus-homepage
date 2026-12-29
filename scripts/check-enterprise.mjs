@@ -18,6 +18,9 @@ for (const { path, locale } of Object.values(languages)) {
   assert.equal(page.match(/<h1[ >]/g)?.length, 1)
   assert.equal(page.match(/class="layer"/g)?.length, 4)
   assert.equal(page.match(/class="pf-identity"/g)?.length, 7)
+  const portraits = [...page.matchAll(/class="pf-identity"><img [^>]*src="(\/images\/team\/[^"]+)"/g)]
+  assert.equal(new Set(portraits.map(match => match[1])).size, 7, path)
+  for (const [, file] of portraits) assert(readFileSync('dist' + file).length > 0, file)
   assert(page.includes('Severin Blindenbacher') && page.includes('Matt Lisowski'))
   assert(!page.includes('Matt Lisowsky'))
   const sections = ['pricing', 'support', 'rollen', 'kalender', 'zutritt', 'abschluss', 'team', 'switch']

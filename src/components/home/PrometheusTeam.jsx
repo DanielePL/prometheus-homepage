@@ -5,6 +5,7 @@ function profiles(t) {
   return [
     {
       name: 'Christopher Linter',
+      portrait: '/images/team/christopher-linter.webp',
       role: t(
         'Founder & Managing Director, Peakforce GmbH',
         'Gründer und Geschäftsführer der Peakforce GmbH',
@@ -36,6 +37,7 @@ function profiles(t) {
     },
     {
       name: 'Christian Billinger',
+      portrait: '/images/team/christian-billinger.webp',
       role: t(
         'Fitness Industry & Business Development',
         'Fitnessbranche und Geschäftsentwicklung',
@@ -83,6 +85,7 @@ function profiles(t) {
     },
     {
       name: 'Matt Lisowski',
+      portrait: '/images/team/matt-lisowski.webp',
       role: t('Sales & Strategic Partnerships', 'Vertrieb und strategische Partnerschaften', 'Ventes et partenariats stratégiques', 'Vendite e partnership strategiche'),
       bio: t(
         'Matt owns Tiger Fitness and equips gyms through LED Pro. His projects span dozens of commercial and military fitness facilities. He launched Street Barbell and built outdoor fitness parks in Miami.',
