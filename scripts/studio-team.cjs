@@ -46,7 +46,7 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  // The board opens first. The due filter leaves only what is late.
  assert.equal(id('due').textContent,'Fällig 1');id('due').click();assert.equal(all('.deal').length,1);assert.match(all('.deal')[0].textContent,/Alter VereinDemo nachfassenSeit 16\.01\.2026/)
  id('due').click();assert.equal(id('lead-team-5').draggable,true)
- id('lead-team-5').click();assert(!id('log').hidden&&id('take').hidden&&id('remove').hidden);assert.match(id('next').textContent,/Testleitung.*Noch offen/);assert.equal(id('step').value,'Rückmeldung prüfen')
+ id('lead-team-5').click();assert(!id('log').hidden&&id('take').hidden&&!id('remove').hidden);assert.match(id('next').textContent,/Testleitung.*Noch offen/);assert.equal(id('step').value,'Rückmeldung prüfen')
  id('leadClose').click()
  // Pipeline: six columns, shared lead under interest.
  go('pipeline');assert.deepEqual(all('.lane h3').map(h=>h.firstChild.textContent),['Neu','Kontakt','Interesse','Demo','Offerte','Testphase'])
@@ -69,7 +69,22 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  assert(![0,6].includes(new Date(saved[0].p_daten.datum).getUTCDay()));assert(!id('lead').open)
  // Undo writes the earlier state back.
  press('Rückgängig');await settle();assert.equal(saved[1].p_phase,'');assert.equal(saved[1].p_daten.aktion,undefined)
- id('lead-3').click();assert.equal(all('#history i').length,0);assert.match(id('history').textContent,/<i>Trainer/);assert(id('remove').hidden)
+ id('lead-3').click();assert.equal(all('#history i').length,0);assert.match(id('history').textContent,/<i>Trainer/)
+ // The step menu always shows every step, also when one is filled in.
+ id('step').value='Etwas anderes';id('stepOpen').click();assert(!id('stepList').hidden&&all('#stepList button').length>9)
+ all('#stepList button')[2].click();assert(id('stepList').hidden);assert.equal(id('step').value,'Demo durchführen');id('step').value=''
+ const drag=async(card,box)=>{
+  const fire=(node,type)=>{const e=new w.Event(type,{bubbles:true,cancelable:true});e.dataTransfer={setData(){}};node.dispatchEvent(e);return e}
+  fire(card,'dragstart');const over=fire(box,'dragover').defaultPrevented;if(over)fire(box,'drop');fire(card,'dragend');await settle();return over
+ }
+ // A card with a history goes back to the list and keeps it. Undo and + bring it back.
+ press('Zurück in die Liste');await settle();assert(!id('lead').open);assert.equal(saved.at(-1).p_phase,'list');assert(!id('lead-3'));assert(id('p-3').querySelector('.add'))
+ press('Rückgängig');await settle();assert(id('lead-3'));id('lead-3').querySelector('.back').click();await settle();assert(!id('lead-3'))
+ id('p-3').querySelector('.add').click();await settle();assert.match(all('.lane')[0].textContent,/Testclub/);assert.equal(saved.at(-1).p_phase,'')
+ // By dragging: board to list, list to column.
+ const aside=w.document.querySelector('aside');id('lead-3').ondragstart({dataTransfer:{setData(){}}});let ok=false;aside.ondragover({preventDefault(){ok=true}});await aside.ondrop({preventDefault(){}});await settle();assert(ok&&!id('lead-3'))
+ id('lead-3')||await drag(id('p-3'),all('.lane')[2]);await settle();assert.match(all('.lane')[2].textContent,/Testclub/)
+ id('lead-3').querySelector('.back').click();await settle();id('p-3').querySelector('.add').click();await settle();id('lead-3').click()
  // Demo needs date and time, collisions are explained.
  press('Demo vereinbart');await submit();assert.match(id('logError').textContent,/Datum/)
  id('date').value='2030-07-05';await submit();assert.match(id('logError').textContent,/Uhrzeit/)
@@ -92,15 +107,12 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  assert.match(all('.trays button')[2].textContent,/Verloren 1/);all('.trays button')[2].click();assert.match(id('content').textContent,/Testclub/)
  id('lead-3').click();press('Wieder aufnehmen');await settle();assert.equal(saved.at(-1).p_phase,'contact');assert.equal(all('.lane').length,7);all('.trays button')[2].click();assert.equal(all('.lane').length,6)
  // Dragging: saves at once with step and date, undo restores, own column is inert.
- const drag=async(card,box)=>{
-  const fire=(node,type)=>{const e=new w.Event(type,{bubbles:true,cancelable:true});e.dataTransfer={setData(){}};node.dispatchEvent(e);return e}
-  fire(card,'dragstart');const over=fire(box,'dragover').defaultPrevented;if(over)fire(box,'drop');fire(card,'dragend');await settle();return over
- }
+
  let n=saved.length
  // Shared cards move the same way, through their own endpoint.
  assert(await drag(id('lead-team-5'),all('.lane')[4]));assert.equal(saved.length,n);assert.equal(teamSaved[0].p_id,'5');assert.equal(teamSaved[0].p_revision,'t1');assert.equal(teamSaved[0].p_phase,'offer');assert.match(all('.lane')[4].textContent,/QA Partner/)
  press('Rückgängig');await settle();assert.equal(teamSaved[1].p_revision,'t2');assert.equal(teamSaved[1].p_phase,'interest');assert.equal(teamSaved[1].p_daten.aktion,'Rückmeldung prüfen')
- assert.equal(await drag(id('lead-3'),all('.lane')[1]),false);assert.equal(await drag(id('lead-3'),all('.lane')[0]),false);assert.equal(id('lead-3').querySelector('a').href,'tel:+41000000000');assert.equal(saved.length,n)
+ assert.equal(await drag(id('lead-3'),all('.lane')[1]),false);assert.equal(await drag(id('lead-3'),all('.lane')[1]),false);assert(await drag(id('lead-3'),all('.lane')[0]));assert.equal(saved.at(-1).p_phase,'');press('Rückgängig');await settle();assert.equal(id('lead-3').querySelector('a').href,'tel:+41000000000');assert.equal(saved.length,n+2)
  assert(await drag(id('lead-3'),all('.lane')[4]));assert.equal(saved.at(-1).p_phase,'offer');assert.equal(saved.at(-1).p_daten.aktion,'Offerte nachfassen');assert(saved.at(-1).p_daten.datum>today);assert.match(all('.lane')[4].textContent,/Testclub/)
  press('Rückgängig');await settle();assert.equal(saved.at(-1).p_phase,'contact');assert.match(all('.lane')[1].textContent,/Testclub/)
  // The date changes on the card itself.

@@ -10,6 +10,11 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-30 · Sales · Karten zurück in die Liste, Schrittauswahl
+- [ ] «×» auf der Karte, «Zurück in die Liste» im Fenster oder Ziehen auf die Kontaktliste nimmt jede Karte vom Board. Verlauf und Angaben bleiben, «+» holt sie zurück. Eine Karte lässt sich auch wieder auf «Neu» ziehen.
+- [ ] Der Pfeil bei «Nächster Schritt» zeigt immer alle Schritte, auch wenn schon einer eingetragen ist.
+  Automatisch geprüft (jsdom und Chromium mit Testdaten, 320 bis 1728 Pixel).
+
 ### 2026-12-30 · Sales · Interesse und Problemdruck von 1 bis 10
 - [ ] Karte öffnen, bei «Interesse» eine Zahl antippen und das Ergebnis wählen: Der Wert steht als Balken auf der Karte und im Verlauf. Erneut tippen löscht die Zahl. «Problemdruck» steht unter «Angaben zum Kunden».
   Automatisch geprüft (jsdom und Chromium mit Testdaten, 320 bis 1728 Pixel). Offen: Urteil von Severin und Christian.

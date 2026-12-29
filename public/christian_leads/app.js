@@ -30,7 +30,7 @@ function utcStamp(date,at){
  return new Date(2*guess-Date.parse(shown.replace(' ','T')+'Z'))
 }
 
-const phases={'':'Neu',contact:'Kontaktiert',interest:'Interesse',booked:'Demo geplant',demo:'Demo durchgeführt',offer:'Offerte gesendet',decision:'Entscheid ausstehend',trial:'Testphase läuft',won:'Gewonnen',lost:'Verloren',later:'Später',waiting:'Antwort ausstehend'}
+const phases={'':'Neu',contact:'Kontaktiert',interest:'Interesse',booked:'Demo geplant',demo:'Demo durchgeführt',offer:'Offerte gesendet',decision:'Entscheid ausstehend',trial:'Testphase läuft',won:'Gewonnen',lost:'Verloren',later:'Später',list:'In der Liste',waiting:'Antwort ausstehend'}
 // Columns: [name, phases shown, what dropping a card here means].
 const lanes=[['Neu',[''],''],['Kontakt',['contact'],'again'],['Interesse',['interest','waiting'],'interest'],['Demo',['booked','demo'],'booked'],['Offerte',['offer','decision'],'offer'],['Testphase',['trial'],'trial']]
 const trays=[['Gewonnen','won'],['Später','later'],['Verloren','lost']]
@@ -55,7 +55,7 @@ const outcomes={
 const choices={'':['none','interest','booked','later','lost'],contact:['none','interest','booked','later','lost'],
  interest:['none','booked','offer','later','lost'],booked:['held','moved','missed','lost'],
  demo:['offer','trial','later','lost'],offer:['won','trial','open','lost'],decision:['won','trial','open','lost'],
- trial:['won','check','lost'],won:[],lost:['again'],later:['again','none','booked','lost']}
+ trial:['won','check','lost'],won:[],lost:['again'],later:['again','none','booked','lost'],list:['none','interest','booked','later','lost']}
 
 let token='',account='',isSeverin=false,isLead=false,copyTo='',ready=false,saving=false
 let leads=[],clubs=new Map(),demos={},demosLoaded=false,view='pipeline',lane=0,limit=100,openId='',onlyDue=false,tray='',dragged=null
@@ -63,10 +63,12 @@ const byId=id=>leads.find(l=>l.id===id)
 const phaseOf=l=>l.sales?.phase??(l.tags.includes('kontakt')?'contact':'')
 // The sales lead sees everybody's cards and can narrow them to one person.
 const led=l=>l.team&&!l.team.selbst&&!(isLead&&l.team.leitung==='Daniele')?l.team.leitung:''
-const mine=l=>l.own&&(el('who').value?(led(l)||'Daniele')===el('who').value:!isLead||!led(l)||phaseOf(l)!=='')
+// A card put back keeps its history but lives in the list only.
+const onBoard=l=>l.own&&phaseOf(l)!=='list'
+const mine=l=>onBoard(l)&&(el('who').value?(led(l)||'Daniele')===el('who').value:!isLead||!led(l)||phaseOf(l)!=='')
 const canMail=l=>l.own&&(!l.team||isLead)
 const phoneOf=l=>((l.contact||l.club)?.telefon||'').trim()
-const active=l=>!['won','lost'].includes(phaseOf(l))
+const active=l=>!['won','lost','list'].includes(phaseOf(l))
 const due=l=>l.data.datum||''
 const trialEnd=l=>phaseOf(l)==='trial'?l.data.testende||'':''
 const nearest=l=>(active(l)?[due(l),trialEnd(l),l.sales?.deadline]:[due(l)]).filter(Boolean).sort()[0]||''
@@ -115,6 +117,11 @@ function card(l){
  b.append(foot)
  const extra=['demo','decision'].includes(phaseOf(l))?phases[phaseOf(l)]:demoState(l)
  if(extra)b.append(make('small',extra))
+ if(ready){
+  const back=button('×',e=>{e.stopPropagation();return release(l)},'back')
+  back.title='Zurück in die Liste';back.setAttribute('aria-label',l.name+' zurück in die Liste')
+  b.append(back)
+ }
  grab(b,l)
  return b
 }
@@ -139,14 +146,17 @@ function grab(b,l){
 }
 // A column or tray that accepts cards. A card dropped where it already is stays.
 function target(box,keys,key){
- const fits=()=>dragged&&(dragged.own?key&&!keys.includes(phaseOf(dragged)):true)
+ const fits=()=>dragged&&(!onBoard(dragged)||!keys.includes(phaseOf(dragged)))
  box.ondragover=e=>{if(fits()){e.preventDefault();box.classList.add('over')}}
  box.ondragleave=e=>{if(!box.contains(e.relatedTarget))box.classList.remove('over')}
  box.ondrop=e=>{e.preventDefault();box.classList.remove('over');if(fits())return move(dragged,key)}
 }
 async function move(l,key){
  if(!l.own&&!await claim(l))return
- if(!key){taken(l);return}
+ if(!key){
+  if(phaseOf(l)===''){taken(l);return}
+  return quickSave(l,{...l.data,aktion:'',datum:'',zeit:''},'',phaseOf(l)==='list'?'Wieder in der Pipeline':'Auf Neu gesetzt')
+ }
  // These need a date or a reason, so the card opens with the choice made.
  if(['booked','trial','lost'].includes(key)){render();openLead(l);pick(key);return}
  const o=outcomes[key]
@@ -164,7 +174,7 @@ async function quickSave(l,data,phase,note){
  el('notice').textContent=problem
  if(problem)return
  el('lead-'+l.id)?.focus({preventScroll:true})
- toast(l.name+': '+data.aktion+' am '+swiss(data.datum),()=>restore(l,before))
+ toast(l.name+': '+(data.datum?data.aktion+' am '+swiss(data.datum):note),()=>restore(l,before))
 }
 const stateOf=l=>({data:l.data,phase:phaseOf(l),monthly:l.sales?.monthly??null,deadline:l.sales?.deadline})
 async function restore(l,before){
@@ -211,7 +221,7 @@ function showList(){
  const q=fold(el('search').value.trim()).split(/\s+/).filter(Boolean),kind=el('kind').value,place=el('place').value
  const found=leads.filter(l=>{
   if(l.club?.teamLead&&!l.team&&!l.own)return false // Shown once, as the shared card.
-  if(kind==='mine'?!l.own:kind==='clubs'?!l.club:kind==='Studio'?l.club:kind&&l.club?.sport!==kind)return false
+  if(kind==='mine'?!onBoard(l):kind==='clubs'?!l.club:kind==='Studio'?l.club:kind&&l.club?.sport!==kind)return false
   if(place==='abroad'?!l.club||l.club.land==='CH':place&&l.kanton!==place)return false
   if(!q.length)return true
   const c=l.contact||l.club||{},text=fold([l.name,l.ort,l.kanton,l.data.entscheid,led(l),c.person,c.mail,...(c.ligen||[]),...(c.teams||[]),...(c.personen||[]).flatMap(p=>[p.name,p.funktion])].join(' '))
@@ -227,16 +237,16 @@ function entry(l){
   if(l.own){openLead(l);return}
   openId=openId===l.id?'':l.id;showList()
  })
- const phase=l.own?phases[phaseOf(l)]+(led(l)?' · '+led(l):''):''
+ const phase=onBoard(l)?phases[phaseOf(l)]+(led(l)?' · '+led(l):''):''
  open.append(make('strong',l.name),make('small',[l.team?'':kindOf(l),l.club?.ligen?.[0],l.ort].filter(Boolean).join(' · ')))
  if(phase)open.append(make('small',phase,'phase'))
  box.id='p-'+l.id;box.append(open);grab(box,l)
- if(!l.own){
+ if(!onBoard(l)){
   const add=button('+',()=>take(l),'add')
   add.disabled=!ready;add.setAttribute('aria-label',l.name+' in die Pipeline');add.title='In die Pipeline'
   box.append(add)
-  open.setAttribute('aria-expanded',String(openId===l.id))
-  if(openId===l.id){const info=make('div','','info');info.append(profileOf(l));box.append(info)}
+  if(!l.own)open.setAttribute('aria-expanded',String(openId===l.id))
+  if(!l.own&&openId===l.id){const info=make('div','','info');info.append(profileOf(l));box.append(info)}
  }
  return box
 }
@@ -290,7 +300,11 @@ const nextPhase=()=>{
  const o=outcomes[outcome]
  return !o?el('phase').value:outcome==='none'?phaseOf(current)||'contact':o[1]
 }
+function showSteps(open){el('stepList').hidden=!open;el('stepOpen').setAttribute('aria-expanded',String(open))}
+el('stepOpen').onclick=()=>showSteps(el('stepList').hidden)
+el('step').oninput=()=>showSteps(false)
 function refreshForm(){
+ showSteps(false)
  showScales()
  const phase=nextPhase(),closed=phase==='lost'
  el('reasonRow').hidden=outcome!=='lost'
@@ -300,7 +314,8 @@ function refreshForm(){
  el('dateLabel').textContent=phase==='booked'?'Demo am':phase==='later'?'Wieder melden am':'Wann?'
  el('timeLabel').textContent=phase==='booked'?'Uhrzeit (Schweiz)':'Uhrzeit, falls vereinbart'
  for(const b of el('outcomes').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.key===outcome))
- el('stepList').replaceChildren(...[...new Set((choices[phase]||[]).map(k=>outcomes[k][2]).filter(Boolean))].map(s=>new Option(s,s)))
+ // Always every step, the likely ones first.
+ el('stepList').replaceChildren(...[...new Set([...(choices[phase]||[]),...Object.keys(outcomes)].map(k=>outcomes[k][2]).filter(Boolean))].map(s=>button(s,()=>{el('step').value=s;showSteps(false);el('date').focus()})))
 }
 function pick(key){
  // A second tap takes the choice back.
@@ -383,18 +398,43 @@ function profileOf(l){
  add('Stand',swiss(c.stand))
  return dl.children.length?dl:make('p','Noch keine Angaben vorhanden.')
 }
+// Newest first. An entry that was taken back stays readable, but steps back.
+function timeline(log){
+ const list=[]
+ for(const e of log){
+  if(e.note?.endsWith(undone)&&list.length)list.at(-1).undone=true
+  else list.push({...e})
+ }
+ return list
+}
+const moment=at=>{
+ const d=new Date(at),iso=zurich.format(d),time=d.toLocaleTimeString('de-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit'})
+ return (iso===day()?'Heute':iso===shift(day(),-1)?'Gestern':words.format(asDate(iso))+(iso.slice(0,4)===day().slice(0,4)?'':' '+iso.slice(0,4)))+', '+time
+}
 function showHistory(l){
- const log=l.sales?.log||[]
- el('history').hidden=!log.length
- el('history').firstElementChild.textContent='Verlauf · '+log.length
- el('history').lastElementChild.replaceChildren(...log.slice().reverse().map(e=>{
-  const d=e.data||{},p=make('p')
-  p.append(make('time',e.at?new Date(e.at).toLocaleString('de-CH',{timeZone:'Europe/Zurich',dateStyle:'medium',timeStyle:'short'}):'Früherer Stand'),
-   [phases[e.phase],e.note,d.aktion&&'Danach: '+d.aktion+(d.datum?' am '+swiss(d.datum)+(d.zeit?', '+d.zeit:''):''),
-    e.phase==='trial'&&d.testende&&'Testphase bis '+swiss(d.testende),e.monthly!=null&&money(e.monthly)+' pro Monat',
-    [d.offen&&'Interesse '+d.offen+' von 10',d.druck&&'Problemdruck '+d.druck+' von 10'].filter(Boolean).join(', ')].filter(Boolean).join('\n'))
-  return p
- }))
+ const list=timeline(l.sales?.log||[]),labels=[...Object.values(outcomes).map(o=>o[0]),'Termin geändert','In Kontakt verschoben','Zurück in die Liste','Wieder in der Pipeline','Auf Neu gesetzt']
+ el('history').hidden=!list.length
+ el('history').firstElementChild.textContent='Verlauf'
+ el('history').lastElementChild.replaceChildren(...list.map((e,i)=>{
+  const before=list.slice(0,i).findLast(x=>!x.undone)||{},d=e.data||{},b=before.data||{},item=make('article','',e.undone?'undone':'')
+  const [,by,text]=/^(Daniele: )?([\s\S]*)$/.exec(e.note||''),[first,...rest]=text.split('\n')
+  const known=labels.includes(first)||first.startsWith('Kein Interesse: ')
+  const head=make('div','','head')
+  head.append(make('strong',known?first:text?'Notiz':phases[e.phase]||'Eintrag'),make('time',[e.at?moment(e.at):'Früher',by&&'Daniele'].filter(Boolean).join(' · ')))
+  item.append(head)
+  const note=known?rest.join('\n'):text
+  if(note)item.append(make('p',note))
+  const facts=[e.phase!==before.phase&&!known&&!!text&&'Phase: '+phases[e.phase],d.offen!==b.offen&&d.offen&&'Interesse '+d.offen+' von 10',d.druck!==b.druck&&d.druck&&'Problemdruck '+d.druck+' von 10',
+   e.monthly!=null&&e.monthly!==before.monthly&&money(e.monthly)+' pro Monat',e.phase==='trial'&&d.testende&&d.testende!==b.testende&&'Testphase bis '+swiss(d.testende)].filter(Boolean)
+  if(facts.length)item.append(make('small',facts.join(' · ')))
+  // The step is only news when it changed.
+  if(d.aktion&&(d.aktion!==b.aktion||d.datum!==b.datum)){
+   const next=make('div','','step')
+   next.append(make('small','Nächster Schritt'+(d.datum?' · '+swiss(d.datum)+(d.zeit?', '+d.zeit:''):'')),make('span',d.aktion));item.append(next)
+  }
+  if(e.undone)item.append(make('small','Zurückgenommen'))
+  return item
+ }).reverse())
 }
 // Scales from 1 to 10. A second tap on the same number clears it.
 const scales=['offen','druck']
@@ -440,7 +480,7 @@ function openLead(l,draft){
  el('logError').textContent=''
  el('facts').open=false
  el('profile').hidden=!!l.team&&!l.club&&!l.contact
- el('remove').hidden=!l.own||!!l.team||!!l.sales?.log?.length||Object.values(d).some(Boolean)
+ el('remove').hidden=!onBoard(l)||!ready
  showContact(l);showProfile(l);showHistory(l)
  refreshForm()
  original=snapshot()
@@ -488,25 +528,34 @@ function taken(l){
  showLane(l);render()
  toast(l.name+' ist in der Pipeline',()=>release(l))
 }
-async function take(l){if(await claim(l))taken(l)}
+async function take(l){return l.own?move(l,''):await claim(l)&&taken(l)}
 el('take').onclick=()=>{el('lead').close();return take(current)}
+// An untouched contact is free for everybody again, one with a history keeps it.
+const putBack=l=>quickSave(l,{...l.data,aktion:'',datum:'',zeit:''},'list','Zurück in die Liste')
 async function release(l){
  if(saving)return
+ if(el('lead').open)el('lead').close()
+ if(l.team||l.sales?.log?.length||Object.values(l.data).some(Boolean)||l.tags.length)return putBack(l)
  saving=true
  let problem=''
  try{
   const result=await api({p_id:l.id,p_wahl:false})
-  if(result?.verlauf)problem='Dieser Kontakt hat bereits einen Verlauf. Bitte «Kein Interesse» oder «Später wieder» wählen.'
-  else if(!result?.ok){expired();return}
+  if(result?.verlauf){saving=false;return putBack(l)}
+  if(!result?.ok){expired();return}
   else{l.own=false;l.sales=null;l.data={};l.tags=[];l.rev=null;if(!l.club)l.contact=null}
  }catch{problem='Verbindung unterbrochen. Bitte nochmals tippen.'}
  finally{saving=false}
- if(problem){el(el('lead').open?'logError':'notice').textContent=problem;return}
- if(el('lead').open)el('lead').close()
+ el('notice').textContent=problem
+ if(problem)return
  render()
  toast(l.name+' ist wieder frei',()=>take(l))
 }
 el('remove').onclick=()=>release(current)
+// Dropping a card on the list puts it back.
+const side=document.querySelector('aside')
+side.ondragover=e=>{if(dragged&&onBoard(dragged)){e.preventDefault();side.classList.add('over')}}
+side.ondragleave=e=>{if(!side.contains(e.relatedTarget))side.classList.remove('over')}
+side.ondrop=e=>{e.preventDefault();side.classList.remove('over');if(dragged&&onBoard(dragged))return release(dragged)}
 // Every change goes through here. Returns '' or a message for the user.
 async function store(l,data,phase,note,monthly,deadline){
  try{

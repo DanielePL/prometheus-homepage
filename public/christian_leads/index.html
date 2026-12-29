@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'self'; connect-src https://rzfqgjdnmbxsopeqfhth.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Prometheus Sales</title>
-<link rel="stylesheet" href="/christian_leads/sales.css?v=907">
+<link rel="stylesheet" href="/christian_leads/sales.css?v=908">
 </head>
 <body>
 <p id="boot" role="status">Wird geladen …</p>
@@ -66,7 +66,7 @@
 <label id="moneyRow">Prometheus pro Monat in CHF<input id="monthly" inputmode="numeric" maxlength="6"></label>
 <label id="trialRow">Testphase endet am<input id="trial" type="date" max="2099-12-31"></label>
 <div id="plan">
-<label>Nächster Schritt<input id="step" maxlength="200" list="stepList" autocomplete="off"></label><datalist id="stepList"></datalist>
+<div class="combo"><label for="step">Nächster Schritt</label><input id="step" maxlength="200" autocomplete="off"><button type="button" id="stepOpen" aria-label="Schritt auswählen" aria-expanded="false" aria-controls="stepList">▾</button><div id="stepList" hidden></div></div>
 <div class="pair"><label><span id="dateLabel">Wann?</span><input id="date" type="date" max="2099-12-31"></label>
 <label><span id="timeLabel">Uhrzeit</span><input id="time" type="time"></label></div>
 <div id="quick" role="group" aria-label="Datum schnell wählen"></div>
@@ -86,7 +86,7 @@
 </div><div class="side">
 <section id="profile"><h3>Kontakt</h3><div></div></section>
 <section id="history"><h3></h3><div></div></section>
-<button type="button" id="remove" class="quiet" hidden>Aus der Pipeline entfernen</button>
+<button type="button" id="remove" hidden>Zurück in die Liste</button>
 </div></div>
 </dialog>
 
@@ -121,6 +121,6 @@
 </dialog>
 
 <div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
-<script src="/christian_leads/app.js?v=907"></script>
+<script src="/christian_leads/app.js?v=908"></script>
 </body>
 </html>
