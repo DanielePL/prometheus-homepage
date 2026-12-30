@@ -400,7 +400,8 @@ Deutsch) ist überholt.
 
 - **`public/images/screenshots/` (25 MB) und `public/videos/` (10 MB)** sind
   Altlasten der Uralt-Seite. Die `forge-*.png` (Admin-Tool, mit Personendaten)
-  sind seit 2026-12-30 entfernt, nie wieder einbinden. Rest aufräumen (mit
+  sind seit 2026-12-30 leere 1×1-Platzhalter und müssen liegen bleiben: Render
+  liefert gelöschte Dateien weiter aus, erst Überschreiben wirkt. Rest aufräumen (mit
   Daniele abstimmen, was bleibt).
 - **Enterprise-Seite** ist seit 2026-09-18 als Pilot-Aufruf auf `/enterprise/`
   live: Danieles Entscheidung, weil Enterprise nur mit Pilot-Ketten lieferbar
