@@ -22,6 +22,13 @@ for (const { path, locale } of Object.values(languages)) {
   assert.equal(new Set(portraits.map(match => match[1])).size, 7, path)
   for (const [, file] of portraits) assert(readFileSync('dist' + file).length > 0, file)
   assert(page.includes('Severin Blindenbacher') && page.includes('Matt Lisowski'))
+  const contacts = [...page.matchAll(/href="mailto:management@prometheus\.coach\?subject=([^"]+)"/g)]
+    .map(match => decodeURIComponent(match[1]))
+    .filter(subject => subject.startsWith('Prometheus · '))
+  assert.equal(new Set(contacts).size, 7, path)
+  for (const [name, area] of [['Christian Billinger', /Switzerland|Schweiz|Suisse|Svizzera/], ['Matt Lisowski', /DACH/], ['Severin Blindenbacher', /Prometheus Teams/]]) {
+    assert(contacts.some(subject => subject.includes(name) && area.test(subject)), path)
+  }
   assert(!page.includes('Matt Lisowsky'))
   const sections = ['pricing', 'support', 'rollen', 'kalender', 'zutritt', 'abschluss', 'team', 'switch']
   let position = 0

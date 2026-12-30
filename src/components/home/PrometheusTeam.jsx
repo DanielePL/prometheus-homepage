@@ -39,10 +39,10 @@ function profiles(t) {
       name: 'Christian Billinger',
       portrait: '/images/team/portraits/christian-billinger.webp',
       role: t(
-        'Fitness Industry & Business Development',
-        'Fitnessbranche und Geschäftsentwicklung',
-        'Secteur du fitness et développement commercial',
-        'Settore fitness e sviluppo commerciale',
+        'Sales · Switzerland',
+        'Vertrieb Schweiz',
+        'Ventes · Suisse',
+        'Vendite · Svizzera',
       ),
       bio: t(
         'Active in fitness since the 1980s, Christian brings four decades of experience in gym operations, facility development and competitive sport. He has helped open dozens of gyms.',
@@ -71,10 +71,10 @@ function profiles(t) {
       name: 'Dr. Basil Achermann',
       portrait: '/images/team/portraits/basil-achermann.webp',
       role: t(
-        'Sports science & IT',
-        'Sportwissenschaft und IT',
-        'Sciences du sport et informatique',
-        'Scienze dello sport e informatica',
+        'Sports science & training data',
+        'Sportwissenschaft und Trainingsdaten',
+        'Sciences du sport et données d’entraînement',
+        'Scienze dello sport e dati di allenamento',
       ),
       bio: t(
         'Basil holds a PhD in sports science and is an IT specialist. His work connects how coaches measure performance with how software records and presents that data.',
@@ -86,7 +86,7 @@ function profiles(t) {
     {
       name: 'Matt Lisowski',
       portrait: '/images/team/portraits/matt-lisowski.webp',
-      role: t('Sales & Strategic Partnerships', 'Vertrieb und strategische Partnerschaften', 'Ventes et partenariats stratégiques', 'Vendite e partnership strategiche'),
+      role: t('Sales · DACH & USA', 'Vertrieb DACH und USA', 'Ventes · DACH et États-Unis', 'Vendite · DACH e Stati Uniti'),
       bio: t(
         'Matt has worked in fitness since 2010. He brought Streetbarbell strength equipment to Miami, sponsored Mr. Olympia and designed custom spaces for functional fitness. Since 2024, he has worked with LED Pro to design and install lighting for gyms across Europe and the US.',
         'Matt ist seit 2010 in der Fitnessbranche tätig. Er brachte Streetbarbell-Kraftgeräte nach Miami, war Sponsor von Mr. Olympia und entwickelte massgeschneiderte Raumkonzepte für Functional Fitness. Seit 2024 realisiert er mit LED Pro Lichtkonzepte für Fitnessstudios in Europa und den USA.',
@@ -100,10 +100,10 @@ function profiles(t) {
       role: t('Head of Prometheus Teams', 'Leitung Prometheus Teams', 'Responsable de Prometheus Teams', 'Responsabile di Prometheus Teams'),
       link: t('/ice-hockey/', '/eishockey/', '/hockey-sur-glace/', '/hockey-su-ghiaccio/'),
       bio: t(
-        'Severin represented Switzerland at three Winter Olympics and ten IIHF World Championships across the U18 and men’s competitions. He won U18 silver in 2001 and men’s silver in 2013. As a defenceman with the ZSC Lions, he won four Swiss titles.',
-        'Severin vertrat die Schweiz an drei Olympischen Winterspielen und insgesamt zehn IIHF-Weltmeisterschaften der U18 und der Männer. 2001 gewann er mit der U18 Silber, 2013 mit der A-Nationalmannschaft. Als Verteidiger der ZSC Lions wurde er viermal Schweizer Meister.',
-        'Severin a représenté la Suisse à trois Jeux olympiques d’hiver et à dix Mondiaux de l’IIHF dans les catégories U18 et seniors messieurs. Il a décroché l’argent avec les U18 en 2001 et avec la sélection nationale masculine en 2013. Défenseur des ZSC Lions, il a remporté quatre titres de champion de Suisse.',
-        'Severin ha rappresentato la Svizzera a tre Olimpiadi invernali e a dieci Mondiali IIHF tra U18 e nazionale maggiore maschile. Ha vinto l’argento con la U18 nel 2001 e con la nazionale maggiore nel 2013. Con gli ZSC Lions ha conquistato quattro titoli svizzeri da difensore.',
+        'Severin helps sports clubs and associations introduce Prometheus Teams to their coaches and athletes. A former Swiss international ice hockey defenceman, he played at three Winter Olympics, won World Championship silver in 2013 and earned four Swiss titles with the ZSC Lions.',
+        'Severin bringt Prometheus Teams in Clubs und Vereine und begleitet Trainerteams bei der Einführung. Der ehemalige Verteidiger der Schweizer Eishockey-Nationalmannschaft nahm an drei Olympischen Winterspielen teil, gewann 2013 WM-Silber und wurde mit den ZSC Lions viermal Schweizer Meister.',
+        'Severin accompagne les clubs et associations sportives dans la mise en place de Prometheus Teams avec leurs entraîneurs. Ancien défenseur de l’équipe suisse de hockey sur glace, il a participé à trois Jeux olympiques d’hiver, décroché l’argent mondial en 2013 et remporté quatre titres suisses avec les ZSC Lions.',
+        'Severin porta Prometheus Teams nei club e nelle associazioni sportive e affianca gli allenatori durante l’introduzione. Ex difensore della nazionale svizzera di hockey su ghiaccio, ha partecipato a tre Olimpiadi invernali, vinto l’argento mondiale nel 2013 e conquistato quattro titoli svizzeri con gli ZSC Lions.',
       ),
     },
   ]
@@ -193,11 +193,19 @@ export default function PrometheusTeam({ about = false, lang = 'en' }) {
               </div>
               <strong>{person.role}</strong>
               <p>{person.bio}</p>
-              {person.link && (
-                <a href={person.link}>
-                  {t('Prometheus for ice hockey', 'Prometheus für Eishockey', 'Prometheus pour le hockey sur glace', 'Prometheus per l’hockey su ghiaccio')} ↗
+              <div className='pf-team-links'>
+                <a
+                  href={`mailto:management@prometheus.coach?subject=${encodeURIComponent(`Prometheus · ${person.name} · ${person.role}`)}`}
+                  aria-label={`${t('Contact', 'Kontakt', 'Contacter', 'Contatta')} ${person.name}`}
+                >
+                  {t('Contact', 'Kontakt', 'Contacter', 'Contatta')} <span aria-hidden='true'>↗</span>
                 </a>
-              )}
+                {person.link && (
+                  <a href={person.link}>
+                    {t('Prometheus for ice hockey', 'Prometheus für Eishockey', 'Prometheus pour le hockey sur glace', 'Prometheus per l’hockey su ghiaccio')} ↗
+                  </a>
+                )}
+              </div>
             </article>
           ))}
         </div>
