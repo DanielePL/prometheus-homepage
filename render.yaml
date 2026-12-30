@@ -161,7 +161,7 @@ services:
         destination: /index.html
       - type: rewrite
         source: /growth
-        destination: /index.html
+        destination: /growth/index.html
       # No catch-all on purpose. Anything left over matches no file, and the
       # host answers with dist/404.html and a real 404 status. A blanket
       # "/* -> /index.html" turns every mistyped URL into a 200 that serves the

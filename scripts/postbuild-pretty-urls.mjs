@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /* Publish every prerendered page a second time as <path>/index.html.
@@ -41,6 +41,17 @@ for (const file of pages) {
   await mkdir(join(DIST, slug), { recursive: true })
   await copyFile(join(DIST, file), join(DIST, slug, 'index.html'))
 }
+
+/* /growth cannot be prerendered, so the host answered it with the homepage's
+   HTML: canonical "/" and no noindex. It gets its own copy of that shell with
+   both corrected; the browser still boots the same app from it. */
+const shell = await readFile(join(DIST, 'index.html'), 'utf8')
+const growth = shell
+  .replace(/<link[^>]*rel="(?:canonical|alternate)"[^>]*>/g, '')
+  .replace('</head>', '<meta data-rh="true" name="robots" content="noindex, nofollow"></head>')
+if (growth.includes('rel="canonical"') || !growth.includes('noindex')) throw new Error('[pretty-urls] /growth shell not patched')
+await mkdir(join(DIST, 'growth'), { recursive: true })
+await writeFile(join(DIST, 'growth', 'index.html'), growth)
 
 /* 404.html is deliberately NOT given the directory treatment: that exact
    filename at the root is what a static host looks for when a request matches

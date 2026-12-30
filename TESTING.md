@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-30 · Site · Interne Seiten nur noch per noindex aus der Suche
+- [ ] `prometheus.coach/robots.txt` nennt keine internen Seiten mehr. `/growth` öffnen: Codefeld erscheint, mit Code läuft der Pitch wie bisher. Im Seitenquelltext steht `noindex`.
+
 ### 2026-12-30 · Growth · Forge-Screenshots entfernt
 - [ ] `prometheus.coach/images/screenshots/forge-creators.png` zeigt kein Bild mehr. `/growth` mit Code öffnen: Der Abschnitt «The Forge» steht ohne Bilderreihe, keine kaputten Bilder.
 

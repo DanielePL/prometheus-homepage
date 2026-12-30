@@ -120,7 +120,10 @@ Seite hinzufügt oder entfernt, pflegt **alle drei**:
 2. `vite.config.js` → `ssgOptions.includedRoutes` — was vorgerendert wird
 3. `render.yaml` → `routes` — die Rewrites auf `<slug>/index.html`
 
-Dazu `public/sitemap.xml` und ggf. `public/robots.txt`.
+Dazu `public/sitemap.xml`. Interne Seiten bekommen `noindex` im `<Head>` und
+**keine** Zeile in `public/robots.txt` (seit 2026-12-30): Disallow schützt
+nichts, verrät die Adresse und hindert Google daran, das `noindex` zu lesen.
+Ältere Hinweise „robots-Disallow“ in dieser Datei und im Code sind überholt.
 
 **Nicht vorrendern:** `/auth/callback`, `/stripe/success` (lesen
 `window.location`, crashen in Node) und `/growth` (Investor-Pitch, soll nicht

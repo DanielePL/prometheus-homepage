@@ -1,33 +1,11 @@
-# Everything public is meant to be found. The exceptions below are pages that
-# exist for a person mid-flow, not for a search result:
-#   /goodbye   what you see after deleting your account
-#   /auth/     an OAuth return, renders nothing on its own
-#   /stripe/   a payment return, same
-#   /growth    the investor pitch — not secret, but not something we want
-#              surfacing above the product when someone searches the brand
-#   /praesentation, /praesentation-team, /balboa, /sportort, /z4p   presentations for one meeting, not for search
-#   /bestellen   the order form, sent to a gym after a conversation
-#   /business-case   the business case, sent to advisors as a link
-#   /nda   a non-disclosure agreement, sent to one person to sign
-#   /unterlagen   confidential material, opens only after a signed NDA
-#   /prognose   a forecast tool for one project, behind an access code
-#   /annagasse   a usage concept sent to one landlord as a link
+# No list of internal pages here: Disallow protects nothing, and it stops a
+# crawler from reading the noindex those pages carry. A page that should stay
+# out of search gets <meta name="robots" content="noindex">, not a line here.
+# /auth/ and /stripe/ render nothing on their own; /decks/ is raw deck data.
 User-agent: *
 Allow: /
-Disallow: /goodbye
 Disallow: /auth/
 Disallow: /stripe/
-Disallow: /growth
-Disallow: /praesentation
-Disallow: /balboa
-Disallow: /sportort
-Disallow: /z4p
-Disallow: /bestellen
-Disallow: /business-case
-Disallow: /nda
-Disallow: /unterlagen
-Disallow: /prognose
-Disallow: /annagasse
-Disallow: /crossfit
+Disallow: /decks/
 
 Sitemap: https://prometheus.coach/sitemap.xml

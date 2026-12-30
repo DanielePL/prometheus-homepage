@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
+import { Head } from 'vite-react-ssg'
 import { useScrollAnimation, useCountUp } from '../hooks/useScrollAnimation'
 import {
   Smartphone,
@@ -2552,6 +2553,10 @@ export default function GrowthPitch() {
   }, [])
 
   return (
+    <>
+    <Head>
+      <meta name="robots" content="noindex, nofollow" />
+    </Head>
     <AnimatePresence mode="wait">
       {!authenticated ? (
         <motion.div key="gate" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
@@ -2597,5 +2602,6 @@ export default function GrowthPitch() {
         </motion.div>
       )}
     </AnimatePresence>
+    </>
   )
 }
