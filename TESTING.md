@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-30 · Growth · Forge-Screenshots entfernt
+- [ ] `prometheus.coach/images/screenshots/forge-creators.png` zeigt kein Bild mehr. `/growth` mit Code öffnen: Der Abschnitt «The Forge» steht ohne Bilderreihe, keine kaputten Bilder.
+
 ### 2026-12-30 · Sales · Lead von, wer kommuniziert, Verlauf als Zeitstrahl
 - [ ] Karte ansehen: zwei Zeilen «Lead» und «Spricht» mit Namen, ebenso in der Kontaktliste. In der Karte beide Angaben ändern. Erwartet: sofort gespeichert, eine begonnene Notiz bleibt stehen, der Verlauf nennt die Änderung. Im Konto Daniele zeigt der Personenfilter jede Karte, an der die Person beteiligt ist.
 - [ ] Karte mit Verlauf öffnen. Erwartet: neuster Eintrag zuoberst, Notiz und nächster Schritt getrennt, Zurückgenommenes grau.

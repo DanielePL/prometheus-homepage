@@ -396,9 +396,9 @@ Deutsch) ist überholt.
 ## Offene Punkte
 
 - **`public/images/screenshots/` (25 MB) und `public/videos/` (10 MB)** sind
-  Altlasten der Uralt-Seite. Darunter liegen `forge-*.png`, Screenshots des
-  internen Admin-Tools, **öffentlich per URL erreichbar**, obwohl nicht
-  verlinkt. Aufräumen (mit Daniele abstimmen, was bleibt).
+  Altlasten der Uralt-Seite. Die `forge-*.png` (Admin-Tool, mit Personendaten)
+  sind seit 2026-12-30 entfernt, nie wieder einbinden. Rest aufräumen (mit
+  Daniele abstimmen, was bleibt).
 - **Enterprise-Seite** ist seit 2026-09-18 als Pilot-Aufruf auf `/enterprise/`
   live: Danieles Entscheidung, weil Enterprise nur mit Pilot-Ketten lieferbar
   wird und niemand sich für einen Piloten meldet, der nirgends steht. Keine
