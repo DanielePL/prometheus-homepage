@@ -113,6 +113,7 @@ dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-top:3px}
 .foot .when{white-space:normal}
 .deal{position:relative}
+.people{display:grid}
 .deal>strong{padding-right:22px;hyphens:auto}
 .back{position:absolute;top:0;right:0;width:40px;min-height:40px;padding:0;border:0;background:none;color:var(--soft);font-size:1.25rem;font-weight:400}
 .back:hover{color:var(--fire)}

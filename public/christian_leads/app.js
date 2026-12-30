@@ -63,9 +63,17 @@ const byId=id=>leads.find(l=>l.id===id)
 const phaseOf=l=>l.sales?.phase??(l.tags.includes('kontakt')?'contact':'')
 // The sales lead sees everybody's cards and can narrow them to one person.
 const led=l=>l.team&&!l.team.selbst&&!(isLead&&l.team.leitung==='Daniele')?l.team.leitung:''
+// Who brought the lead and who talks to the customer. Empty means whoever holds the card.
+const team=['Severin','Daniele','Christian','Severin und Daniele','Christian und Daniele']
+const holder=l=>l.team?.leitung||l.club?.teamLead?.leitung||(isLead?'Daniele':isSeverin?'Severin':'Christian')
+const leadOf=l=>l.data.lead||holder(l)
+const talksTo=l=>l.data.spricht||holder(l)
+// Christian works alone on his board, so only a second person is worth a line there.
+const people=l=>!isSeverin&&!isLead&&names(l).every(n=>n==='Christian')?[]:['Lead: '+leadOf(l),'Spricht: '+talksTo(l)]
+const names=l=>(leadOf(l)+' und '+talksTo(l)).split(' und ')
 // A card put back keeps its history but lives in the list only.
 const onBoard=l=>l.own&&phaseOf(l)!=='list'
-const mine=l=>onBoard(l)&&(el('who').value?(led(l)||'Daniele')===el('who').value:!isLead||!led(l)||phaseOf(l)!=='')
+const mine=l=>onBoard(l)&&(el('who').value?names(l).includes(el('who').value):!isLead||!led(l)||phaseOf(l)!=='')
 const canMail=l=>l.own&&(!l.team||isLead)
 const phoneOf=l=>((l.contact||l.club)?.telefon||'').trim()
 const active=l=>!['won','lost','list'].includes(phaseOf(l))
@@ -100,6 +108,7 @@ function card(l){
  b.onclick=()=>openLead(l)
  b.onkeydown=e=>{if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLead(l)}}
  b.append(make('strong',l.name),make('span',headline(l)))
+ const who=make('small','','people');who.append(...people(l).map(t=>make('span',t)));if(who.childNodes.length)b.append(who)
  const foot=make('div','','foot'),phone=phoneOf(l)
  foot.append(dateChip(l))
  if(l.sales?.monthly!=null)foot.append(make('small',money(l.sales.monthly)))
@@ -108,7 +117,6 @@ function card(l){
   bar.max=10;bar.value=Number(l.data.offen);bar.setAttribute('aria-hidden','true')
   s.append('Interesse '+l.data.offen,bar);b.append(s)
  }
- if(led(l))foot.append(make('small',led(l)))
  if(phone&&active(l)){
   const call=link('Anrufen',callUrl(phone),'call')
   call.draggable=false;call.setAttribute('aria-label',l.name+' anrufen');call.onclick=e=>e.stopPropagation()
@@ -224,7 +232,7 @@ function showList(){
   if(kind==='mine'?!onBoard(l):kind==='clubs'?!l.club:kind==='Studio'?l.club:kind&&l.club?.sport!==kind)return false
   if(place==='abroad'?!l.club||l.club.land==='CH':place&&l.kanton!==place)return false
   if(!q.length)return true
-  const c=l.contact||l.club||{},text=fold([l.name,l.ort,l.kanton,l.data.entscheid,led(l),c.person,c.mail,...(c.ligen||[]),...(c.teams||[]),...(c.personen||[]).flatMap(p=>[p.name,p.funktion])].join(' '))
+  const c=l.contact||l.club||{},text=fold([l.name,l.ort,l.kanton,l.data.entscheid,...(l.own?names(l):[]),c.person,c.mail,...(c.ligen||[]),...(c.teams||[]),...(c.personen||[]).flatMap(p=>[p.name,p.funktion])].join(' '))
   return q.every(w=>text.includes(w))
  }).sort((a,b)=>a.name.localeCompare(b.name,'de-CH'))
  el('found').textContent=found.length.toLocaleString('de-CH')
@@ -237,9 +245,9 @@ function entry(l){
   if(l.own){openLead(l);return}
   openId=openId===l.id?'':l.id;showList()
  })
- const phase=onBoard(l)?phases[phaseOf(l)]+(led(l)?' · '+led(l):''):''
+ const phase=onBoard(l)?phases[phaseOf(l)]:''
  open.append(make('strong',l.name),make('small',[l.team?'':kindOf(l),l.club?.ligen?.[0],l.ort].filter(Boolean).join(' · ')))
- if(phase)open.append(make('small',phase,'phase'))
+ if(phase)open.append(make('small',phase,'phase'),...(people(l).length?[make('small',people(l).join(' · '))]:[]))
  box.id='p-'+l.id;box.append(open);grab(box,l)
  if(!onBoard(l)){
   const add=button('+',()=>take(l),'add')
@@ -275,7 +283,7 @@ function fillFilters(){
  const add=(id,first,list)=>el(id).replaceChildren(...[['',first],...list].map(([v,t])=>new Option(t,v)))
  add('kind','Alle Kontakte',[['mine','In der Pipeline'],...(clubs.size?[['clubs','Vereine'],...[...new Set([...clubs.values()].map(c=>c.sport))].sort().map(s=>[s,s])]:[]),['Studio','Studios']])
  add('place','Alle Orte',[...[...new Set(leads.map(l=>l.kanton).filter(k=>/^[A-Z]{2}$/.test(k)))].sort().map(k=>[k,k]),...(clubs.size?[['abroad','Ausland']]:[])])
- add('who','Alle Personen',['Daniele',...new Set(leads.map(led).filter(Boolean))].map(n=>[n,n]))
+ add('who','Alle Personen',[...new Set(['Daniele',...leads.filter(l=>l.own).flatMap(names)])].map(n=>[n,n]))
  el('who').hidden=!isLead
 }
 let room='' // Link to the video call, known only after signing in.
@@ -418,7 +426,7 @@ function showHistory(l){
  el('history').lastElementChild.replaceChildren(...list.map((e,i)=>{
   const before=list.slice(0,i).findLast(x=>!x.undone)||{},d=e.data||{},b=before.data||{},item=make('article','',e.undone?'undone':'')
   const [,by,text]=/^(Daniele: )?([\s\S]*)$/.exec(e.note||''),[first,...rest]=text.split('\n')
-  const known=labels.includes(first)||first.startsWith('Kein Interesse: ')
+  const known=labels.includes(first)||/^(Kein Interesse|Lead): /.test(first)
   const head=make('div','','head')
   head.append(make('strong',known?first:text?'Notiz':phases[e.phase]||'Eintrag'),make('time',[e.at?moment(e.at):'Früher',by&&'Daniele'].filter(Boolean).join(' · ')))
   item.append(head)
@@ -449,6 +457,23 @@ function showScales(){
   box.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',String(i+1===v));b.classList.toggle('on',i<v)})
  }
 }
+function showOwners(l){
+ for(const [id,v] of [['leadFrom',leadOf(l)],['talks',talksTo(l)]]){
+  el(id).replaceChildren(...[...new Set([...team,v])].map(n=>new Option(n,n)));el(id).value=v
+ }
+}
+// Saved at once, whatever else is typed in the card stays as it is.
+el('leadFrom').onchange=el('talks').onchange=async()=>{
+ const l=current
+ if(saving||!ready){showOwners(l);return}
+ saving=true;el('logError').textContent=''
+ const data={...l.data,lead:el('leadFrom').value,spricht:el('talks').value}
+ const problem=await store(l,data,phaseOf(l),'Lead: '+data.lead+' · Spricht: '+data.spricht,l.sales?.monthly??null,l.sales?.deadline)
+ saving=false
+ if(problem==='expired'){keepDraft();expired();return}
+ el('logError').textContent=problem
+ showOwners(l);showHistory(l);render()
+}
 function openLead(l,draft){
  current=l;outcome=''
  const d=l.data,phase=phaseOf(l)
@@ -459,7 +484,8 @@ function openLead(l,draft){
  next.hidden=!l.own&&!l.club?.teamLead
  next.replaceChildren()
  const shared=l.team||l.club?.teamLead
- if(shared)next.append(make('small','Geführt von '+shared.leitung),...(shared.stand?[make('span',shared.stand)]:[]))
+ if(shared&&!l.own)next.append(make('small','Geführt von '+shared.leitung))
+ if(shared?.stand)next.append(make('span',shared.stand))
  if(l.own){
   if(trialEnd(l))next.append(make('small','Testphase bis '+swiss(trialEnd(l))))
   if(demoState(l))next.append(make('small',demoState(l)))
@@ -469,7 +495,8 @@ function openLead(l,draft){
  if(!next.childNodes.length)next.hidden=true
  el('take').hidden=mine(l)||!!l.club?.teamLead
  el('take').disabled=!ready
- el('log').hidden=!l.own||!ready
+ el('log').hidden=el('owners').hidden=!l.own||!ready
+ showOwners(l)
  el('outcomes').hidden=!choices[phase]?.length
  el('outcomes').lastElementChild.replaceChildren(...(choices[phase]||[]).map(key=>{const b=button(outcomes[key][0],()=>pick(key));b.dataset.key=key;return b}))
  el('note').value='';el('reason').value=''

@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-30 · Sales · Lead von, wer kommuniziert, Verlauf als Zeitstrahl
+- [ ] Karte ansehen: zwei Zeilen «Lead» und «Spricht» mit Namen, ebenso in der Kontaktliste. In der Karte beide Angaben ändern. Erwartet: sofort gespeichert, eine begonnene Notiz bleibt stehen, der Verlauf nennt die Änderung. Im Konto Daniele zeigt der Personenfilter jede Karte, an der die Person beteiligt ist.
+- [ ] Karte mit Verlauf öffnen. Erwartet: neuster Eintrag zuoberst, Notiz und nächster Schritt getrennt, Zurückgenommenes grau.
+
 ### 2026-12-30 · Sales · Karten zurück in die Liste, Schrittauswahl
 - [ ] «×» auf der Karte, «Zurück in die Liste» im Fenster oder Ziehen auf die Kontaktliste nimmt jede Karte vom Board. Verlauf und Angaben bleiben, «+» holt sie zurück. Eine Karte lässt sich auch wieder auf «Neu» ziehen.
 - [ ] Der Pfeil bei «Nächster Schritt» zeigt immer alle Schritte, auch wenn schon einer eingetragen ist.

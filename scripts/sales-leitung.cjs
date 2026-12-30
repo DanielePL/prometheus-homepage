@@ -21,7 +21,7 @@ w.fetch=async(url,o)=>{
  // The ticket leaves the address bar at once.
  assert.equal(w.location.hash,'');assert.equal(w.location.search,'?konto=daniele');assert(!id('app').hidden);assert.equal(id('user').textContent,'Daniele')
  // Own deals appear once. Untouched contacts of others stay in the list.
- assert.equal(all('.entry').length,5);assert.equal(all('.deal').length,3);assert.match(id('lead-team-b').textContent,/Severin/);assert.doesNotMatch(id('lead-team-a').textContent,/Daniele/)
+ assert.equal(all('.entry').length,5);assert.equal(all('.deal').length,3);assert.match(id('lead-team-b').textContent,/Severin/);assert.match(id('lead-team-a').textContent,/Lead: DanieleSpricht: Daniele/)
  assert(!id('who').hidden);assert.deepEqual(Array.from(id('who').options,o=>o.text),['Alle Personen','Daniele','Severin','Chloé']);id('who').value='Chloé';id('who').onchange();assert.equal(all('.deal').length,2);assert.match(all('.lane')[2].textContent,/Karte c/)
  id('who').value='Daniele';id('who').onchange();assert.equal(all('.deal').length,1);id('who').value='';id('who').onchange()
  // The history reads as a timeline: newest first, what changed, taken back entries marked.
@@ -31,5 +31,10 @@ w.fetch=async(url,o)=>{
  assert.equal(id('mailTo').value,'b@example.org');assert.match(id('mailBody').value,/Daniele Pauli\nGründer\nPeakforce GmbH/);assert(id('slotBox').hidden);assert.match(id('copyInfo').textContent,/Severin/)
  id('mailClose').click();Array.from(all('#outcomes button')).find(b=>b.textContent==='Noch kein Entscheid').click();await settle()
  assert.equal(saved[0].p_id,'b');assert.equal(saved[0].p_phase,'decision');assert(!id('lead').open)
+ // Who brought the lead and who talks to the customer are saved at once.
+ id('lead-team-b').click();assert.equal(id('leadFrom').value,'Severin');id('note').value='Entwurf';id('talks').value='Severin und Daniele';await id('talks').onchange()
+ assert.deepEqual([saved.at(-1).p_daten.lead,saved.at(-1).p_daten.spricht,saved.at(-1).p_phase],['Severin','Severin und Daniele','decision']);assert.equal(id('note').value,'Entwurf')
+ assert.match(id('lead-team-b').textContent,/Lead: SeverinSpricht: Severin und Daniele/);assert.match(id('p-team-b').textContent,/Lead: Severin/)
+ w.confirm=()=>true;id('leadClose').click();id('who').value='Daniele';id('who').onchange();assert.equal(all('.deal').length,2)
  console.log('Sales Leitung OK')
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>w.close())

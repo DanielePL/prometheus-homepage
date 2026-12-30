@@ -44,9 +44,9 @@ const submit=()=>id('log').onsubmit({preventDefault(){}})
  assert.equal(loginMethod,'studio_severin');assert.equal(id('pw').value,'')
  assert.deepEqual(JSON.parse(w.sessionStorage.getItem('prometheus.sales.session')),{account:'severin',token:'qa'})
  // The board opens first. The due filter leaves only what is late.
- assert.equal(id('due').textContent,'Fällig 1');id('due').click();assert.equal(all('.deal').length,1);assert.match(all('.deal')[0].textContent,/Alter VereinDemo nachfassenSeit 16\.01\.2026/)
+ assert.equal(id('due').textContent,'Fällig 1');id('due').click();assert.equal(all('.deal').length,1);assert.match(all('.deal')[0].textContent,/Alter VereinDemo nachfassenLead: SeverinSpricht: SeverinSeit 16\.01\.2026/)
  id('due').click();assert.equal(id('lead-team-5').draggable,true)
- id('lead-team-5').click();assert(!id('log').hidden&&id('take').hidden&&!id('remove').hidden);assert.match(id('next').textContent,/Testleitung.*Noch offen/);assert.equal(id('step').value,'Rückmeldung prüfen')
+ id('lead-team-5').click();assert(!id('log').hidden&&id('take').hidden&&!id('remove').hidden);assert.match(id('next').textContent,/Noch offen/);assert.equal(id('leadFrom').value,'Testleitung');assert.equal(id('step').value,'Rückmeldung prüfen')
  id('leadClose').click()
  // Pipeline: six columns, shared lead under interest.
  go('pipeline');assert.deepEqual(all('.lane h3').map(h=>h.firstChild.textContent),['Neu','Kontakt','Interesse','Demo','Offerte','Testphase'])
