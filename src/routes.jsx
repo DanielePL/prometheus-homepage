@@ -43,6 +43,7 @@ const EishockeyPage = lazy(() => import('./pages/EishockeyPage'))
 const HockeySurGlacePage = lazy(() => import('./pages/HockeySurGlacePage'))
 const HockeySuGhiaccioPage = lazy(() => import('./pages/HockeySuGhiaccioPage'))
 const IceHockeyPage = lazy(() => import('./pages/IceHockeyPage'))
+const GroupPage = lazy(() => import('./pages/GroupPage'))
 const CrossfitPage = lazy(() => import('./pages/CrossfitPage'))
 const TeamPresentation = lazy(() => import('./pages/TeamPresentation'))
 const DeckPresentation = lazy(() => import('./pages/DeckPresentation'))
@@ -127,6 +128,9 @@ export const routes = [
   /* Studio Light for CrossFit boxes in Asia, English, USD (2026-10-26). Unlinked,
      noindex, Disallow in robots.txt, not in the sitemap. */
   { path: '/crossfit', element: wrap(<CrossfitPage />) },
+  /* Group training and workshops, German, CHF (2026-12-31): the walk-through for a
+     call, then sent as a link. Unlinked, noindex, not in the sitemap. */
+  { path: '/group', element: wrap(<GroupPage />) },
   /* The team-sport presentation (2026-10-16). Unlinked, noindex, Disallow in
      robots.txt, not in the sitemap. Prerendered so the host serves it as a
      file; the club's name comes from ?fuer= in the browser only. */

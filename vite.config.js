@@ -66,6 +66,7 @@ export default defineConfig(({ isSsrBuild }) => ({
       '/hockey-su-ghiaccio',
       '/ice-hockey',
       '/crossfit',
+      '/group',
       '/praesentation-team',
       '/praesentation',
       '/balboa',

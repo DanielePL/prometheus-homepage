@@ -131,6 +131,9 @@ services:
         source: /crossfit
         destination: /crossfit/index.html
       - type: rewrite
+        source: /group
+        destination: /group/index.html
+      - type: rewrite
         source: /praesentation-team
         destination: /praesentation-team/index.html
       - type: rewrite

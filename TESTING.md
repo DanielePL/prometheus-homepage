@@ -10,6 +10,10 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2026-12-31 · /group/ · Gruppentraining und Workshops
+- [ ] Live `https://prometheus.coach/group/?fuer=Caterina` am Laptop und am Handy öffnen. Erwartet: Name im Kopf und am Schluss, die Punkte in der Navigation springen zum Schritt, jedes Bild öffnet gross und schliesst mit Escape.
+- [ ] «Gespräch vereinbaren» → Anfrage mit `[QA]` senden. Erwartet: Danke-Meldung, Mail im Postfach mit Quelle `prometheus.coach/group`.
+
 ### 2026-12-30 · Site · Interne Seiten nur noch per noindex aus der Suche
 - [ ] `prometheus.coach/robots.txt` nennt keine internen Seiten mehr. `/growth` öffnen: Codefeld erscheint, mit Code läuft der Pitch wie bisher. Im Seitenquelltext steht `noindex`.
 
