@@ -14,11 +14,12 @@ import { SIGNUP_STUDIO } from '../lib/links'
  * sign up, full is full, they pay, the day itself, afterwards. Unlinked,
  * noindex, not in the sitemap (and not in robots.txt, see its header). ?fuer=<Name> greets in the browser only.
  *
- * Checked against prometheus_coach on 2026-12-31. Do NOT claim:
- * - automatic reminders before a class (nothing sends them),
- * - a confirmation mail per booking (only the waitlist promotion mails),
+ * Checked against prometheus_coach on 2027-01-01. Live since then: a one-time
+ * date with price, confirmation and reminder mails (a switch per class, on for
+ * one-time dates). Do NOT claim:
  * - booking without the app or an account (buyer needs a login),
- * - a one-time date with a price in one step (the class form asks for weekdays).
+ * - ticking off and posting the workout in the app, until the app versions with
+ *   it are in both stores.
  * Card and TWINT are told as "set up with you": no real drop-in has been paid
  * yet (TESTING.md, "Book a class drop-in via Stripe test card" is open).
  * Price: 99, docs/PRICING_MODEL.md §9.
@@ -235,7 +236,7 @@ export default function GroupPage() {
 
         <Step n={2} id="anmelden" eyebrow="2 · Anmelden" title="Sie buchen selbst." accent="Du siehst, wie es sich füllt."
           media={<Shot src="/group/kalender.webp" alt="Wochenkalender mit Kursen und belegten Plätzen" onZoom={setZoom} />}>
-          <p>Deine Teilnehmenden sehen deine Termine in der Prometheus-App auf iPhone und Android und buchen ihren Platz.</p>
+          <p>Deine Teilnehmenden sehen deine Termine in der Prometheus-App auf iPhone und Android und buchen ihren Platz. Danach bekommen sie eine Bestätigung per E-Mail und am Tag davor eine Erinnerung.</p>
           <p>Im Kalender steht bei jedem Termin, wie viele Plätze belegt sind. Ruft jemand an, trägst du die Person selbst ein.</p>
         </Step>
 

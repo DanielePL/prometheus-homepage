@@ -10,6 +10,9 @@ Testkonten `qa-<vorname>+coach@…`, alles Angelegte mit Präfix `[QA]`.
 
 ## Offen
 
+### 2027-01-01 · /group/ · Bestätigung und Erinnerung per E-Mail
+- [ ] Live `https://prometheus.coach/group/`: Schritt 2 nennt Bestätigung und Erinnerung, sonst sieht die Seite aus wie vorher.
+
 ### 2026-12-31 · /group/ · Gruppentraining und Workshops
 - [ ] Live `https://prometheus.coach/group/?fuer=Caterina` am Laptop und am Handy öffnen. Erwartet: Name im Kopf und am Schluss, die Punkte in der Navigation springen zum Schritt, jedes Bild öffnet gross und schliesst mit Escape.
 - [ ] «Gespräch vereinbaren» → Anfrage mit `[QA]` senden. Erwartet: Danke-Meldung, Mail im Postfach mit Quelle `prometheus.coach/group`.
